@@ -126,11 +126,8 @@ def _write_annotation_sheet(scored: pd.DataFrame, catalog: pd.DataFrame, cfg: di
         return
     n = cfg["in_domain_eval"]["n_terms"]
     s = scored.sample(frac=1.0, random_state=cfg["seed"])
-    s = (
-        s.groupby("esci_label", group_keys=False)
-        .apply(lambda g: g.head(max(1, n // 4)), include_groups=True)
-        .head(n)
-    )
+    strat = s.groupby("esci_label").head(max(1, n // 4))  # stratified by ESCI class …
+    s = pd.concat([strat, s.drop(strat.index)]).head(n)  # … topped up at random (few C pairs exist)
     s = s.sample(frac=1.0, random_state=cfg["seed"] + 1)  # hide label order from annotators
     sheet = pd.DataFrame({
         "pair_id": np.arange(len(s)), "search_term": s["search_term"].to_numpy(), "product_id": s["product_id"].to_numpy(),
@@ -211,6 +208,17 @@ def train(config: str = "forecasting.yaml") -> None:
             "forecast_mae_truth_by_bucket",
             "Holdout MAE vs true CVR by click bucket",
         )
+    # EXP-F2: does the relevance feature help forecasting? (same protocol, feature removed)
+    if table["relevance_score"].notna().any():
+        res_nr = run_forecasting_experiment(table.assign(relevance_score=np.nan), cfg, truth)
+        a = res.test_metrics.query("bucket == 'all'").set_index("model")
+        b = res_nr.test_metrics.query("bucket == 'all'").set_index("model")
+        cmp_ = pd.DataFrame({"log_loss_with_relevance": a["log_loss"], "log_loss_without": b["log_loss"],
+                             "mae_vs_truth_with": a.get("mae_vs_truth"), "mae_vs_truth_without": b.get("mae_vs_truth")})  # fmt: skip
+        cmp_["delta_log_loss"] = cmp_["log_loss_without"] - cmp_["log_loss_with_relevance"]
+        write_table(cmp_.loc[["M3_logistic", "M4_lightgbm"]].reset_index(), "forecast_relevance_feature_ablation",
+                    "EXP-F2: forecasting with vs without the relevance feature (holdout, all buckets)",
+                    "delta > 0 means relevance helps.")  # fmt: skip
     # deployable forecaster: selected model refit on all complete weeks
     fc = Forecaster(res.selected, cfg, res.lgb_rounds).fit(table)
     fc.save(MODELS / "forecaster.pkl")
@@ -344,6 +352,86 @@ def evaluate(
     plots.unsafe_vs_profit(summary, "policy_unsafe_vs_profit")
     assert results["constraint_violations"].sum() == 0, "constraint violations in replay"
     _say(f"evaluation done in {time.perf_counter() - t0:.0f}s")
+
+
+SENSITIVITY = {
+    # (a) weak relevance→CVR link: ESCI classes much closer in latent CVR (threat R3)
+    "weak_relevance_link": {"latent_cvr": {"E": {"a": 3.0, "b": 22.0}, "S": {"a": 2.5, "b": 25.0},
+                                           "C": {"a": 2.0, "b": 28.0}, "I": {"a": 1.5, "b": 30.0}}},
+    # (b) high noise: 2× CVR drift and 2× structural-break rate
+    "high_noise": {"dynamics": {"cvr_drift_sigma": 0.04, "structural_break_prob": 0.06}},
+    # (c) short history: policies start after 9 instead of 18 weeks
+    "short_history": {"start_week": 9},
+}  # fmt: skip
+
+
+def _redraw_theta(terms: pd.DataFrame, catalog: pd.DataFrame, lat: dict, seed: int) -> pd.DataFrame:
+    rng = np.random.default_rng(seed)
+    eff = terms["product_id"].map(catalog.set_index("product_id")["product_effect"]).to_numpy()
+    a = terms["esci_label"].map({k: v["a"] for k, v in lat.items()}).to_numpy()
+    b = terms["esci_label"].map({k: v["b"] for k, v in lat.items()}).to_numpy()
+    return terms.assign(theta0=np.minimum(rng.beta(a, b) * eff, 0.6))
+
+
+@app.command()
+def sensitivity(config: str = "decision.yaml", replications: int = 5) -> None:
+    """Re-run the policy comparison under perturbed simulator assumptions (protocol §5)."""
+    import copy
+    import json
+
+    from ppc_optimizer.evaluation.ablation import run_ablations
+    from ppc_optimizer.evaluation.reporting import write_table
+    from ppc_optimizer.paths import TABLES
+
+    dcfg = load_config(config)
+    base_s = load_config("simulator.yaml")
+    fcfg = load_config("forecasting.yaml")
+    summ = json.loads((TABLES / "forecast_summary.json").read_text())
+    catalog = pd.read_parquet(SYNTHETIC / "products.parquet")
+    terms0 = pd.read_parquet(SYNTHETIC / "terms.parquet")
+    rel_p = PROCESSED / "relevance.parquet"
+    rel = pd.read_parquet(rel_p) if rel_p.exists() else None
+    pols = [
+        "full",
+        "full_asym",
+        "no_relevance",
+        "no_uncertainty",
+        "acos_only",
+        "fixed_rule",
+        "no_op",
+        "oracle",
+    ]
+    rows = []
+    for name, ov in SENSITIVITY.items():
+        scfg = copy.deepcopy(base_s)
+        terms, start = terms0, dcfg["evaluation"]["start_week"]
+        if "latent_cvr" in ov:
+            scfg["latent_cvr"].update(ov["latent_cvr"])
+            terms = _redraw_theta(terms0, catalog, scfg["latent_cvr"], scfg["seed"])
+        if "dynamics" in ov:
+            scfg["dynamics"].update(ov["dynamics"])
+        start = ov.get("start_week", start)
+        _say(f"sensitivity: {name}")
+        res, _ = run_ablations(catalog, terms, rel, scfg, fcfg, dcfg, summ["selected_model"], summ["lgb_rounds"],
+                               replications, start, dcfg["evaluation"]["horizon_weeks"], pols, seed0=5000)  # fmt: skip
+        m = res.groupby("policy", sort=False)[
+            ["true_profit", "unsafe_actions", "abstention_rate", "constraint_violations"]
+        ].mean()
+        rows.append(m.reset_index().assign(scenario=name))
+        assert res["constraint_violations"].sum() == 0
+    out = pd.concat(rows, ignore_index=True)[
+        [
+            "scenario",
+            "policy",
+            "true_profit",
+            "unsafe_actions",
+            "abstention_rate",
+            "constraint_violations",
+        ]
+    ]
+    write_table(out, "policy_sensitivity", "Sensitivity of the policy comparison to simulator assumptions",
+                f"SIMULATED; {replications} replications per scenario; means.", floatfmt="{:.3f}")  # fmt: skip
+    _say("sensitivity done")
 
 
 if __name__ == "__main__":

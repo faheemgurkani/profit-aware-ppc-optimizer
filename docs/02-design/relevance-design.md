@@ -21,12 +21,22 @@ Supervised scorers are not trained in the core scope. Every scorer is zero-shot,
 | ID | Scorer | Notes |
 |---|---|---|
 | R1 | **TF-IDF cosine** | Word 1–2-grams, sublinear TF. Fitted on the product corpus plus training queries |
-| R2 | **BM25** | `rank_bm25` with k1 = 1.5 and b = 0.75. Scores min–max normalised per query |
+| R2 | **BM25** | Sparse-matrix BM25 (k1 = 1.5, b = 0.75) with corpus-wide IDF; Platt-calibrated (see §4) |
 | R3 | **Bi-encoder** `sentence-transformers/all-MiniLM-L6-v2` | Normalised embeddings and cosine similarity. Product embeddings are cached in `data/processed/` |
 | R4 | Cross-encoder `cross-encoder/ms-marco-MiniLM-L-6-v2` (optional) | Upper-bound reference, run on a subsample if it is slow on CPU |
 | R5 | Hybrid (optional) | Logistic regression on [R1, R2, R3] fitted on ESCI-val. Checks whether lexical and semantic signals complement each other |
 
 ## 4. Evaluation
+
+> **As implemented (T-B5).** Raw scores (cosine, BM25, logits) are mapped to P(relevant) with **Platt
+> scaling fitted on ESCI-val**. This gives every scorer, and the engine's `max_relevance`, one shared
+> meaning. BM25 is implemented on sparse matrices with corpus-wide IDF (no per-query normalisation),
+> because simulator terms usually have one product each. The selected scorer is the one with the best
+> *val* macro-F1 among R1–R3. R5 (hybrid) and R4 (cross-encoder, 300-query subsample) are reported for
+> reference. The in-domain check uses the simulator terms' **real ESCI labels**. The 300-pair *human*
+> annotation sheet is generated at `data/labels/annotation_round1.csv` for the team. Its κ is
+> reported once the three annotators have filled it in. **No labels are invented.**
+
 
 - Threshold τ per scorer = arg max macro-F1 on ESCI-val. Scorers are then compared on ESCI-test at that τ.
 - Metrics: precision, recall and F1 for the *irrelevant* class, which matters most for negation; macro-F1; PR-AUC; ROC-AUC.

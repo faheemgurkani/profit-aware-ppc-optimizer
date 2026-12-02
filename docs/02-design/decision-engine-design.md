@@ -32,6 +32,8 @@ b_target   = p̂ · c · (1 − τ)       # τ = target_profit_share (0.30)
 | 7 | s < max_relevance (but rules 1–3 did not fire) | **REVIEW** | `LOW_RELEVANCE_UNCONFIRMED` |
 | 8 | Otherwise | **KEEP** | `WITHIN_TARGET` |
 
+**Post-hoc exploratory variant `full_asym`:** the evidence gate blocks only RAISE, NEGATE and HARVEST. LOWER remains allowed on thin evidence, because it is reversible and caps downside. This variant was added after the first smoke run showed that the symmetric gate also blocks bid decreases on unprofitable sparse terms. It is reported separately as **exploratory**. `full` remains the pre-specified primary policy.
+
 **Ablation `no_uncertainty`:** the low-evidence gate in rule 1 is removed, and p_lo = p_hi = p̂.
 **Ablation `no_relevance`:** s is treated as 1 for HARVEST and as 0 for NEGATE. That makes NEGATE depend only on EV_hi < 0 and clicks.
 
@@ -48,6 +50,9 @@ round to 0.01
 - The bid response is not assumed (SE-807 §5.4). The engine moves bids toward the target in bounded steps and relies on the next cycle's data, rather than predicting the click response.
 
 ## 5. Budget allocation (T-C5)
+
+> **As implemented.** The total defaults to the **current** total daily budget (`total_daily_budget: current`). Each campaign moves at most ±50 % per cycle (`max_change`), within [0.5 %, 10 %] of the total, and never above 2 × its trailing peak daily spend. Campaigns with a negative pessimistic value get `NEGATIVE_PESSIMISTIC_VALUE`.
+
 
 For each campaign *k* the engine estimates the marginal value per dollar v_k = Σ_terms EV_lo·clicks / Σ spend, using the pessimistic estimate. It then solves:
 

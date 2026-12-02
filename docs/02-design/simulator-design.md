@@ -4,6 +4,17 @@
 
 Historical logs cannot show what would have happened under a different bid (SE-807 §9; Bottou et al., 2013). A simulator whose **latent CVR and EV are known** lets us (i) score forecasts against the *true* rate, not only noisy observed rates, (ii) run recommendation policies in a **closed loop** and measure their *true* profit, and (iii) count **unsafe actions**, meaning decisions that are wrong given the ground truth. The price is that every result depends on the simulator's assumptions. We therefore state them (§7), validate them against benchmarks (§6) and run sensitivity checks.
 
+> **Implementation notes (v1.0, T-A4).** ESCI is *query-centric*: in the small version almost every
+> product is judged for only one query. The catalogue is therefore drawn from the **large** version
+> (60 products with ≥ 12 judged queries, chosen greedily so that query families do not overlap). At most 40
+> judged queries are kept per product. **Sampled negatives** are added at 20 % of that count: queries that are
+> Exact for *other* catalogue products, labelled I and `label_source = sampled`. They mimic loose
+> auto-targeting matches. Match types are **auto** (close-/loose-match) and **exact** (seller-created or
+> harvested). Phrase and broad are not simulated in v1.0. The simulator was tuned once against benchmarks
+> (T-A5). Final aggregates: account CTR 0.30 %, CVR 10.4 %, ACOS 32 %, CPC $0.94; 86 % of term-month
+> blocks have < 10 clicks; 15 % of unit-weeks are budget-limited. All configuration lives in
+> `configs/simulator.yaml`.
+
 ## 2. Entities
 
 - **Product** *j*: an ESCI product (US). Price P_j ~ LogNormal, clipped to [$8, $150]. COGS_j = s_j·P_j with s_j ~ U(0.25, 0.45). Referral fee = 0.15·P_j. FBA_j = min(3.20 + 0.02·P_j, 9.0). Contribution c_j = P_j − COGS_j − referral − FBA_j. Products with c_j ≤ 0 are re-drawn.
@@ -51,7 +62,7 @@ for week w in [W0, W0 + H):
 score: Σ true expected contribution − spend, plus observed profit; unsafe actions vs ground truth
 ```
 
-**Common random numbers.** Each (term, day) gets a seeded RNG stream, so two policies facing the same demand see the same random draws. This sharply reduces the variance of policy *differences*. Runs use 20 replications with different master seeds.
+**Common random numbers.** Each (week, day) gets a seeded RNG stream keyed only by (seed, week, day), and latent-CVR dynamics use a separate (seed, week) stream. Every policy therefore sees identical CVR paths and near-identical traffic draws. An earlier draft keyed streams by (term, day), so two policies facing the same demand see the same random draws. This sharply reduces the variance of policy *differences*. Runs use 20 replications with different master seeds.
 
 ## 6. Validation (T-A5, notebook `02_simulator_validation`)
 

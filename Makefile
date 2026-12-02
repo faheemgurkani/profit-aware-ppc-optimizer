@@ -1,5 +1,5 @@
 # profit-aware-ppc-optimizer — common tasks. Run `make help`.
-.PHONY: help setup lint format test esci simulate features train relevance recommend evaluate app all clean
+.PHONY: help setup lint format test esci simulate features train relevance recommend evaluate sensitivity app all clean
 
 SEED ?= 42
 
@@ -40,10 +40,13 @@ recommend:  ## Generate recommendations (T-C4)
 evaluate:  ## Policy evaluation + ablations in the simulator (T-C7, T-C8)
 	uv run ppc evaluate --config configs/decision.yaml
 
+sensitivity:  ## Policy comparison under perturbed simulator assumptions
+	uv run ppc sensitivity --config configs/decision.yaml
+
 app:  ## Launch the Streamlit dashboard (T-C9)
 	uv run streamlit run app/Home.py
 
-all: simulate relevance features train recommend evaluate  ## Full pipeline
+all: simulate relevance features train recommend evaluate sensitivity  ## Full pipeline
 
 clean:  ## Remove generated artefacts (keeps raw/external data)
 	rm -rf data/interim/* data/processed/* data/synthetic/* models/* reports/figures/* reports/tables/*

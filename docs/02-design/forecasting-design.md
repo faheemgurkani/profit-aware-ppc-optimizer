@@ -31,11 +31,21 @@ Every feature for target week *t* is computed from weeks ≤ t−1, through one 
 | M4 | **LightGBM** | `objective="cross_entropy"` (labels in [0, 1]) with `weight = clicks_t`. Early stopping on validation weighted log loss. Monotone constraint +1 on `eb_mean` (optional, tested) |
 | M5 | XGBoost (optional) | `reg:logistic` with the same weights. Run only if time allows |
 
-**Selection rule (from the config):** choose the *simplest* model whose click-weighted log loss improves on the next simpler one, with the 95 % paired-bootstrap CI excluding 0, **overall and in the 1–4 click bucket**. Otherwise keep the simpler model. This follows SE-807 §5.2: "the simplest model that provides a meaningful improvement".
+**Selection rule (as implemented):** move from the current choice to the next model only if its click-weighted log loss improves *overall* with the 95 % paired-bootstrap CI excluding 0, **and** it is not worse on average in the 1–4 click bucket. Otherwise keep the simpler model. This follows SE-807 §5.2: "the simplest model that provides a meaningful improvement".
 
 **Calibration step:** if the ECE of M3 or M4 is more than 0.01 on validation, fit isotonic regression on validation predictions and report both the raw and calibrated versions.
 
 ## 4. Uncertainty
+
+> **As implemented (T-A10).** The engine needs uncertainty about the **latent** CVR θ, not about next
+> week's noisy observed rate. The engine interval is therefore the **hybrid**: Beta-posterior
+> half-widths re-centred on the selected model's point estimate. Split-conformal intervals (Mondrian
+> by history-click bucket, scores normalised by binomial noise) are reported as a *predictive-coverage
+> diagnostic for observed CVR*. They are not used for decisions. EB priors fall back to the global
+> prior when a product has fewer than 8 terms with clicks, or when the between-term variance estimate
+> is ≤ 0. Without this fallback, 36 % of priors were over-confident and θ-coverage was 53 %. With it,
+> holdout θ-coverage of the engine interval is ≈ 81 % (nominal 80 %).
+
 
 The decision engine needs an interval [p_lo, p_hi] for each term. The default level is 80 % (α = 0.2, from the config).
 

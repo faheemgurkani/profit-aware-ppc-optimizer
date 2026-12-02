@@ -30,9 +30,12 @@ models/**
 !models/.gitkeep
 reports/figures/**
 !reports/figures/.gitkeep
+!reports/figures/*.png
 reports/tables/**
 !reports/tables/.gitkeep
 !reports/tables/*.md
+!reports/tables/*.json
+!reports/tables/*.csv
 
 # Streamlit
 .streamlit/secrets.toml

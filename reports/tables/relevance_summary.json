@@ -1,0 +1,16 @@
+{
+  "selected": "R3_minilm",
+  "val_macro_f1": {
+    "R1_tfidf": 0.6083555432139093,
+    "R2_bm25": 0.6023383786134193,
+    "R3_minilm": 0.64305440299484,
+    "R5_hybrid": 0.6416404584848703
+  },
+  "mcnemar_tfidf_vs_minilm": {
+    "a_only_correct": 1220,
+    "b_only_correct": 1220,
+    "p_value": 1.0
+  },
+  "label_balance": 0.7937414420732726,
+  "seconds": 303.9001690829755
+}

@@ -368,8 +368,9 @@ SENSITIVITY = {
 def _redraw_theta(terms: pd.DataFrame, catalog: pd.DataFrame, lat: dict, seed: int) -> pd.DataFrame:
     rng = np.random.default_rng(seed)
     eff = terms["product_id"].map(catalog.set_index("product_id")["product_effect"]).to_numpy()
-    a = terms["esci_label"].map({k: v["a"] for k, v in lat.items()}).to_numpy()
-    b = terms["esci_label"].map({k: v["b"] for k, v in lat.items()}).to_numpy()
+    cls = {k: v for k, v in lat.items() if k in ("E", "S", "C", "I")}
+    a = terms["esci_label"].map({k: v["a"] for k, v in cls.items()}).to_numpy()
+    b = terms["esci_label"].map({k: v["b"] for k, v in cls.items()}).to_numpy()
     return terms.assign(theta0=np.minimum(rng.beta(a, b) * eff, 0.6))
 
 

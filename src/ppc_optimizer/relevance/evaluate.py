@@ -15,7 +15,9 @@ import numpy as np  # noqa: F401
 import pandas as pd  # noqa: F401
 
 
-def evaluate_relevance(scores: dict[str, np.ndarray], labels: np.ndarray, thresholds: dict[str, float]) -> pd.DataFrame:
+def evaluate_relevance(
+    scores: dict[str, np.ndarray], labels: np.ndarray, thresholds: dict[str, float]
+) -> pd.DataFrame:
     """Return: Metrics table per scorer."""
     raise NotImplementedError("T-B5: evaluate_relevance")
 

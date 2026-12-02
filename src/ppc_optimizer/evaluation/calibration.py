@@ -15,6 +15,8 @@ import numpy as np  # noqa: F401
 import pandas as pd  # noqa: F401
 
 
-def expected_calibration_error(y: np.ndarray, p: np.ndarray, w: np.ndarray, n_bins: int = 10) -> float:
+def expected_calibration_error(
+    y: np.ndarray, p: np.ndarray, w: np.ndarray, n_bins: int = 10
+) -> float:
     """Return: Weighted ECE."""
     raise NotImplementedError("T-A11: expected_calibration_error")

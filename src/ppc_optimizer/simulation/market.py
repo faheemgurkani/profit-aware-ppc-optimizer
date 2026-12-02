@@ -15,6 +15,8 @@ import numpy as np  # noqa: F401
 import pandas as pd  # noqa: F401
 
 
-def simulate_day(state: pd.DataFrame, bids: pd.Series, day: pd.Timestamp, cfg: dict, rng: np.random.Generator) -> pd.DataFrame:
+def simulate_day(
+    state: pd.DataFrame, bids: pd.Series, day: pd.Timestamp, cfg: dict, rng: np.random.Generator
+) -> pd.DataFrame:
     """Return: One day of search-term-level rows."""
     raise NotImplementedError("T-A4: simulate_day")

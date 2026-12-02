@@ -13,7 +13,9 @@ app = typer.Typer(help="Profit-aware Amazon PPC optimizer pipeline.", no_args_is
 
 
 def _todo(task: str) -> None:
-    typer.secho(f"Not implemented yet ({task}). See docs/04-plan/implementation-plan.md", fg="yellow")
+    typer.secho(
+        f"Not implemented yet ({task}). See docs/04-plan/implementation-plan.md", fg="yellow"
+    )
     raise typer.Exit(code=1)
 
 

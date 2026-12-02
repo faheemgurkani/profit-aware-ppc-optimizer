@@ -15,6 +15,14 @@ import numpy as np  # noqa: F401
 import pandas as pd  # noqa: F401
 
 
-def fit_lightgbm(X_train: pd.DataFrame, y_train: np.ndarray, w_train: np.ndarray, X_val: pd.DataFrame, y_val: np.ndarray, w_val: np.ndarray, cfg: dict) -> object:
+def fit_lightgbm(
+    X_train: pd.DataFrame,
+    y_train: np.ndarray,
+    w_train: np.ndarray,
+    X_val: pd.DataFrame,
+    y_val: np.ndarray,
+    w_val: np.ndarray,
+    cfg: dict,
+) -> object:
     """Return: Fitted lightgbm.Booster with early stopping on validation log loss."""
     raise NotImplementedError("T-A9: fit_lightgbm")

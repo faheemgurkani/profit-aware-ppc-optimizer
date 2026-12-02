@@ -15,6 +15,8 @@ import numpy as np  # noqa: F401
 import pandas as pd  # noqa: F401
 
 
-def build_catalog(products: pd.DataFrame, examples: pd.DataFrame, cfg: dict, rng: np.random.Generator) -> tuple[pd.DataFrame, pd.DataFrame]:
+def build_catalog(
+    products: pd.DataFrame, examples: pd.DataFrame, cfg: dict, rng: np.random.Generator
+) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Return: (catalog with price/COGS/fees, query pool with ESCI class and latent CVR)."""
     raise NotImplementedError("T-A4: build_catalog")

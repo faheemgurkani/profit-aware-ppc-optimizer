@@ -20,6 +20,8 @@ def beta_interval(a: np.ndarray, b: np.ndarray, level: float) -> tuple[np.ndarra
     raise NotImplementedError("T-A10: beta_interval")
 
 
-def conformal_interval(pred: np.ndarray, calib_pred: np.ndarray, calib_y: np.ndarray, calib_w: np.ndarray, alpha: float) -> tuple[np.ndarray, np.ndarray]:
+def conformal_interval(
+    pred: np.ndarray, calib_pred: np.ndarray, calib_y: np.ndarray, calib_w: np.ndarray, alpha: float
+) -> tuple[np.ndarray, np.ndarray]:
     """Return: (lower, upper) clipped to [0, 1]."""
     raise NotImplementedError("T-A10: conformal_interval")

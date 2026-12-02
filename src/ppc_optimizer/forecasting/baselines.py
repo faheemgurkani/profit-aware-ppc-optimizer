@@ -20,6 +20,8 @@ def fit_beta_prior(orders: np.ndarray, clicks: np.ndarray) -> tuple[float, float
     raise NotImplementedError("T-A7: fit_beta_prior")
 
 
-def eb_posterior(orders: np.ndarray, clicks: np.ndarray, alpha: float, beta: float) -> tuple[np.ndarray, np.ndarray]:
+def eb_posterior(
+    orders: np.ndarray, clicks: np.ndarray, alpha: float, beta: float
+) -> tuple[np.ndarray, np.ndarray]:
     """Return: Posterior Beta parameters (alpha + orders, beta + clicks - orders)."""
     raise NotImplementedError("T-A7: eb_posterior")

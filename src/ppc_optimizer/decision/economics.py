@@ -15,7 +15,9 @@ import numpy as np  # noqa: F401
 import pandas as pd  # noqa: F401
 
 
-def contribution_per_unit(price: np.ndarray, cogs: np.ndarray, referral_fee_share: float, fba_fee: np.ndarray) -> np.ndarray:
+def contribution_per_unit(
+    price: np.ndarray, cogs: np.ndarray, referral_fee_share: float, fba_fee: np.ndarray
+) -> np.ndarray:
     """Return: c = price - cogs - referral - fba."""
     raise NotImplementedError("T-C1: contribution_per_unit")
 

@@ -15,6 +15,8 @@ import numpy as np  # noqa: F401
 import pandas as pd  # noqa: F401
 
 
-def score_policy(outcomes: pd.DataFrame, recs: pd.DataFrame, truth: pd.DataFrame, cfg: dict) -> dict[str, float]:
+def score_policy(
+    outcomes: pd.DataFrame, recs: pd.DataFrame, truth: pd.DataFrame, cfg: dict
+) -> dict[str, float]:
     """Return: Metric dict."""
     raise NotImplementedError("T-C7: score_policy")

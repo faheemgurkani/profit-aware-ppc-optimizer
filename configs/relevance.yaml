@@ -1,0 +1,22 @@
+# Search-term relevance — see docs/02-design/relevance-design.md
+seed: 42
+esci:
+  dir: data/external/esci
+  version: small                  # small | large
+  locale: us
+  sample_queries: 5000            # fixed-seed subsample for fast iteration
+  label_map: { E: 1, S: 1, C: 0, I: 0 }
+  split: { train: 0.7, val: 0.15, test: 0.15, group_by: query_id }
+product_text: [product_title, product_bullet_point, product_brand]
+models:
+  tfidf: { analyzer: word, ngram_range: [1, 2], sublinear_tf: true, min_df: 2 }
+  bm25: { enabled: true, k1: 1.5, b: 0.75 }
+  bi_encoder: { model: sentence-transformers/all-MiniLM-L6-v2, batch_size: 128, normalize: true }
+  cross_encoder: { enabled: false, model: cross-encoder/ms-marco-MiniLM-L-6-v2 }
+threshold:
+  tune_on: val
+  objective: macro_f1
+in_domain_eval:
+  labels_file: data/labels/search_term_relevance_labels.csv
+  n_terms: 300
+  annotators: 3

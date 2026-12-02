@@ -1,0 +1,35 @@
+# Profit-aware decision engine — see docs/02-design/decision-engine-design.md
+economics:
+  target_profit_share: 0.30       # keep 30 % of contribution as profit; spend ≤ 70 % on ads
+bids:
+  min_bid: 0.20
+  max_bid: 4.00
+  max_step_up: 0.20               # ≤ +20 % per cycle
+  max_step_down: 0.30             # ≤ −30 % per cycle
+  deadband: 0.05                  # |change| < 5 % → KEEP
+evidence:
+  min_clicks_bid_change: 15
+  min_clicks_negate: 25
+  max_interval_width: 0.08        # CVR interval width above which we abstain
+  interval: "80%"
+negation:
+  max_relevance: 0.35             # relevance must be LOW …
+  max_upper_cvr_vs_breakeven: 1.0 # … AND upper-bound EV/click < 0
+harvest:
+  min_orders: 3
+  min_relevance: 0.6
+budget:
+  enabled: true
+  total_daily_budget: 1000.0
+  min_campaign_share: 0.02
+  max_campaign_share: 0.30
+cycle:
+  frequency: weekly
+  lookback_weeks: 8
+baselines:
+  acos_rule: { target_acos: 0.30, step: 0.10 }
+  fixed_rule: { negate_after_clicks: 10, negate_if_orders: 0, raise_if_acos_below: 0.20, step: 0.10 }
+ablations: [full, no_margin, no_relevance, no_uncertainty]
+evaluation:
+  horizon_weeks: 4
+  replications: 20

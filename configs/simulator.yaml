@@ -1,0 +1,52 @@
+# Ground-truth PPC simulator — see docs/02-design/simulator-design.md
+seed: 42
+start_date: "2026-01-05"        # a Monday; weeks are ISO weeks
+n_weeks: 26
+currency: USD
+
+catalog:
+  source: esci                   # esci | csv (for a hand-made catalog)
+  locale: us
+  n_products: 40
+  min_esci_queries_per_product: 8
+  price_lognormal: { mean_log: 3.2, sigma_log: 0.5, min: 8.0, max: 150.0 }   # ~ $25 median
+  cogs_share: { low: 0.25, high: 0.45 }       # uniform share of price
+  referral_fee_share: 0.15
+  fba_fee: { base: 3.20, per_dollar: 0.02, max: 9.0 }
+
+campaigns:
+  structure: one_campaign_per_product          # each product: 1 auto + 1 manual ad group
+  match_types: [exact, phrase, broad, auto]
+  initial_bid: { low: 0.50, high: 1.50 }
+  daily_budget: { low: 15.0, high: 60.0 }
+
+latent_cvr:                       # Beta(a, b) by ESCI class; mean = a/(a+b)
+  E: { a: 3.0, b: 22.0 }          # ~12 %
+  S: { a: 2.0, b: 30.0 }          # ~6 %
+  C: { a: 1.0, b: 40.0 }          # ~2.4 %
+  I: { a: 0.5, b: 80.0 }          # ~0.6 %
+  product_effect_sigma: 0.25      # log-normal multiplier per product
+
+traffic:
+  query_volume_lognormal: { mean_log: 3.0, sigma_log: 1.4 }  # heavy tail → many sparse terms
+  impressions_dispersion: 2.0     # NegBin shape r
+  bid_response: { midpoint_bid: 0.9, steepness: 3.0 }        # logistic share of impressions won
+  base_ctr: { E: 0.006, S: 0.004, C: 0.003, I: 0.0015 }
+  cpc_discount: { low: 0.70, high: 0.95 }                    # CPC = bid × discount (second-price)
+
+dynamics:
+  weekly_seasonality_amplitude: 0.10
+  holiday_weeks: []               # e.g. [46, 47] for Q4 uplift
+  holiday_multiplier: 1.4
+  structural_break_prob: 0.03     # per term per week: latent CVR shifts
+  structural_break_sigma: 0.3
+  cvr_drift_sigma: 0.02           # weekly random walk on logit(CVR)
+
+attribution:
+  window_days: 7
+  lag_pmf: [0.55, 0.15, 0.08, 0.06, 0.06, 0.05, 0.05]   # P(order lands d days after click)
+
+output:
+  dir: data/synthetic
+  report_format: search_term_daily   # Amazon SP Search Term report columns
+  write_ground_truth: true           # latent CVR/EV per term-week, used ONLY for evaluation

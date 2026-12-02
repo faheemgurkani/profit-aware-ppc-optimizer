@@ -1,0 +1,39 @@
+# Conversion-rate forecasting — see docs/02-design/forecasting-design.md
+seed: 42
+input: data/synthetic/search_term_report.parquet
+grain: [campaign_id, ad_group_id, search_term]
+period: W-SUN                     # weekly aggregation
+target:
+  name: cvr_next
+  definition: orders_next / clicks_next
+  min_target_clicks: 1            # rows with 0 next-period clicks are excluded from the loss
+features:
+  windows_weeks: [1, 2, 4, 8]
+  aggregates: [clicks, impressions, orders, spend, sales]
+  derived: [cvr, ctr, cpc, acos, spend_trend, term_age_weeks]
+  static: [match_type, product_price, contribution_per_unit, relevance_score]
+split:
+  scheme: expanding_window
+  n_folds: 3
+  min_train_weeks: 10
+  test_weeks: 4                   # final holdout, never touched before final evaluation
+models:
+  rolling_mean: { window_weeks: 4 }
+  beta_binomial_eb: { prior_level: product, min_prior_strength: 2.0 }
+  logistic: { C: 1.0, sample_weight: clicks }
+  lightgbm:
+    objective: cross_entropy      # labels in [0,1], weight = clicks
+    learning_rate: 0.05
+    num_leaves: 31
+    min_data_in_leaf: 50
+    n_estimators: 2000
+    early_stopping_rounds: 100
+  xgboost: { enabled: false }
+uncertainty:
+  method: [beta_posterior, split_conformal]
+  alpha: 0.2                      # 80 % intervals used by the decision engine
+evaluation:
+  click_buckets: [[1, 4], [5, 19], [20, 1000000]]
+  calibration_bins: 10
+  bootstrap_reps: 1000
+selection_rule: "simplest model whose click-weighted log loss beats the next simpler model by a bootstrap-significant margin"

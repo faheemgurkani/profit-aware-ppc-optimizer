@@ -18,6 +18,7 @@ POLICIES = [
     "fixed_rule",
     "no_op",
     "oracle",
+    "full_asym",  # post-hoc exploratory variant (see decision/rules.py)
 ]
 
 

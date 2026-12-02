@@ -189,7 +189,10 @@ class Simulator:
         disc_mean = np.mean(
             [cfg["traffic"]["cpc_discount"]["low"], cfg["traffic"]["cpc_discount"]["high"]]
         )
-        week_tot = {k: np.zeros(len(bid)) for k in ("clicks", "spend", "exp_contrib", "limited")}
+        week_tot = {
+            k: np.zeros(len(bid))
+            for k in ("impressions", "clicks", "spend", "exp_contrib", "limited")
+        }
         frames = []
         for day in range(7):
             date = self.current_date() + pd.Timedelta(days=day)
@@ -208,6 +211,7 @@ class Simulator:
                 cfg=cfg,
                 rng=rng_d,
             )
+            week_tot["impressions"] += out["impressions"]
             week_tot["clicks"] += out["clicks"]
             week_tot["spend"] += out["spend"]
             week_tot["exp_contrib"] += theta_t * self._contrib * out["clicks"]
@@ -232,6 +236,7 @@ class Simulator:
                     "live": live,
                     "exp_cpc": exp_cpc,
                     "true_ev_click": theta_t * self._contrib - exp_cpc,
+                    "impressions": week_tot["impressions"],
                     "clicks": week_tot["clicks"],
                     "spend": week_tot["spend"],
                     "exp_contrib": week_tot["exp_contrib"],

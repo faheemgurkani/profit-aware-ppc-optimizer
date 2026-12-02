@@ -10,7 +10,7 @@ bids:
 evidence:
   min_clicks_bid_change: 15
   min_clicks_negate: 25
-  max_interval_width: 0.08        # CVR interval width above which we abstain
+  max_interval_width: 0.15        # abstain only on extreme uncertainty; EV_lo/EV_hi already encode the interval (set on dev data, see experiment_log)
   interval: "80%"
 negation:
   max_relevance: 0.35             # relevance must be LOW …
@@ -20,9 +20,10 @@ harvest:
   min_relevance: 0.6
 budget:
   enabled: true
-  total_daily_budget: 1000.0
-  min_campaign_share: 0.02
-  max_campaign_share: 0.30
+  total_daily_budget: current     # "current" = keep today's total; or a number
+  min_campaign_share: 0.005
+  max_campaign_share: 0.10
+  max_change: 0.5                 # each campaign budget moves at most ±50 % per cycle
 cycle:
   frequency: weekly
   lookback_weeks: 8

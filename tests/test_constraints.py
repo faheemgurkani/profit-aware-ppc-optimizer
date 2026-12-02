@@ -33,7 +33,7 @@ def random_table(n: int, seed: int = 0) -> pd.DataFrame:
 
 
 def test_bids_respect_limits_and_step_sizes(dcfg):
-    for abl in ["full", "no_margin", "no_relevance", "no_uncertainty"]:
+    for abl in ["full", "no_margin", "no_relevance", "no_uncertainty", "full_asym"]:
         recs = decide_actions(random_table(10_000), dcfg, abl)
         assert count_constraint_violations(recs, dcfg) == 0
         assert (
@@ -73,3 +73,14 @@ def test_seller_protected_keywords_are_never_negated(dcfg):
 def test_every_recommendation_has_reasons(dcfg):
     recs = decide_actions(random_table(2000), dcfg)
     assert recs["reason_codes"].map(len).gt(0).all()
+
+
+def test_asymmetric_gate_only_allows_decreases_on_thin_evidence(dcfg):
+    t = random_table(5000)
+    recs = decide_actions(t, dcfg, "full_asym")
+    low = t["clicks_8"] < dcfg["evidence"]["min_clicks_bid_change"]
+    assert set(recs.loc[low, "action"]) <= {
+        "COLLECT_MORE_DATA",
+        "LOWER",
+        "KEEP",
+    }  # KEEP = LOWER stuck at min bid

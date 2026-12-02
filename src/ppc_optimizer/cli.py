@@ -268,7 +268,8 @@ def recommend(config: str = "decision.yaml") -> None:
     assert viol == 0, f"{viol} constraint violations"
     recs.to_parquet(PROCESSED / "recommendations.parquet", index=False)
     daily = pd.read_parquet(SYNTHETIC / "search_term_report.parquet")
-    budget = allocate_budget(campaign_values(recs, daily), cfg)
+    current = pd.read_parquet(SYNTHETIC / "campaigns.parquet")
+    budget = allocate_budget(campaign_values(recs, daily, current), cfg)
     budget.to_parquet(PROCESSED / "budget.parquet", index=False)
     counts = recs["action"].value_counts().rename_axis("action").reset_index(name="count")
     write_table(

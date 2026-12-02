@@ -19,7 +19,7 @@ from ppc_optimizer.features.build import build_model_table
 from ppc_optimizer.forecasting.forecaster import Forecaster
 from ppc_optimizer.simulation.simulator import Simulator
 
-ENGINE_POLICIES = ("full", "no_margin", "no_relevance", "no_uncertainty", "oracle")
+ENGINE_POLICIES = ("full", "no_margin", "no_relevance", "no_uncertainty", "oracle", "full_asym")
 BASELINES = {"acos_only": acos_rule_policy, "fixed_rule": fixed_rule_policy, "no_op": no_op_policy}
 
 

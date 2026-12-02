@@ -16,17 +16,20 @@ def fit_beta_prior(
     orders: np.ndarray,
     clicks: np.ndarray,
     min_strength: float = 2.0,
-    max_strength: float = 2000.0,
+    max_strength: float = 300.0,
     fallback: tuple[float, float] | None = None,
+    min_units: int = 8,
 ) -> tuple[float, float]:
     """Method-of-moments Beta(α, β) prior for binomial rates, corrected for binomial noise.
 
     Between-unit variance = click-weighted variance of raw rates − expected sampling variance.
+    With fewer than ``min_units`` units, or a non-positive between-unit variance estimate (common
+    for small groups), the ``fallback`` prior is returned instead of an over-confident one.
     """
     orders = np.asarray(orders, float)
     clicks = np.asarray(clicks, float)
     m = clicks > 0
-    if m.sum() < 3 or clicks[m].sum() < 20:
+    if m.sum() < min_units or clicks[m].sum() < 20:
         return fallback or DEFAULT_PRIOR
     o, k = orders[m], clicks[m]
     mean = float(np.clip(o.sum() / k.sum(), 1e-4, 0.9))
@@ -34,7 +37,9 @@ def fit_beta_prior(
     v_w = float(np.sum(k * (r - mean) ** 2) / k.sum())
     sampling = mean * (1 - mean) * m.sum() / k.sum()
     between = v_w - sampling
-    s = max_strength if between <= 0 else mean * (1 - mean) / between - 1.0
+    if between <= 0:
+        return fallback or (mean * max_strength, (1 - mean) * max_strength)
+    s = mean * (1 - mean) / between - 1.0
     s = float(np.clip(s, min_strength, max_strength))
     return mean * s, (1 - mean) * s
 

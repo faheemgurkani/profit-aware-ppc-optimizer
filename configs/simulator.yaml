@@ -8,7 +8,7 @@ catalog:
   source: esci                   # esci | csv (for a hand-made catalog)
   locale: us
   esci_version: large            # large: many products have >=12 judged queries (small: ~1/product)
-  n_products: 40
+  n_products: 60
   min_esci_queries_per_product: 12
   max_terms_per_product: 40
   sampled_negative_share: 0.2    # extra auto-match terms drawn from other products' queries (label I, source=sampled)
@@ -22,7 +22,7 @@ campaigns:
   initial_exact_share: 0.3        # share of E/S terms that start with an exact keyword
   exact_demand_share: 0.7         # when a term has an active exact keyword it wins 70 % of that demand
   initial_bid: { low: 0.50, high: 1.50 }
-  daily_budget: { low: 40.0, high: 120.0 }
+  daily_budget: { low: 6.0, high: 25.0 }
   seller_bid_changes: { prob_per_week: 0.15, sigma: 0.15 }   # exogenous bid variation in history
 
 latent_cvr:                       # Beta(a, b) by ESCI class; mean = a/(a+b)
@@ -33,10 +33,10 @@ latent_cvr:                       # Beta(a, b) by ESCI class; mean = a/(a+b)
   product_effect_sigma: 0.25      # log-normal multiplier per product
 
 traffic:
-  query_volume_lognormal: { mean_log: 3.0, sigma_log: 1.4 }  # heavy tail → many sparse terms
+  query_volume_lognormal: { mean_log: 3.6, sigma_log: 1.4 }  # heavy tail → many sparse terms
   impressions_dispersion: 2.0     # NegBin shape r
   bid_response: { midpoint_bid: 0.9, steepness: 3.0, midpoint_sigma: 0.3 }  # logistic share won; per-term competition
-  base_ctr: { E: 0.006, S: 0.004, C: 0.003, I: 0.0015 }
+  base_ctr: { E: 0.0040, S: 0.0028, C: 0.0020, I: 0.0010 }
   ctr_sigma: 0.3                  # log-normal per-term CTR noise
   cpc_discount: { low: 0.70, high: 0.95 }                    # CPC = bid × discount (second-price)
   units_extra_poisson: 0.15

@@ -14,7 +14,10 @@ import pandas as pd
 
 from ppc_optimizer.decision.economics import ev_per_click, target_bid
 
-ABLATIONS = ("full", "no_margin", "no_relevance", "no_uncertainty", "oracle")
+ABLATIONS = ("full", "no_margin", "no_relevance", "no_uncertainty", "oracle", "full_asym")
+# full_asym (POST-HOC, exploratory): the evidence gate only blocks risky actions
+# (RAISE / NEGATE / HARVEST); bid decreases stay allowed on thin evidence because they are
+# reversible and cap downside. Added after the first smoke run — reported as exploratory.
 
 
 def clip_bid(proposed: np.ndarray, bid: np.ndarray, cfg: dict) -> np.ndarray:
@@ -77,9 +80,12 @@ def decide_actions(t: pd.DataFrame, cfg: dict, ablation: str = "full") -> pd.Dat
     r5 = (ev_lo > 0) & (b_target > bid * (1 + db))
     r6 = (ev < 0) & (b_target < bid * (1 - db))
     r7 = s < neg_cfg["max_relevance"]
-    conds = [gate, r2, r3, r4, r5, r6, r7]
     acts = ["COLLECT_MORE_DATA", "NEGATE", "LOWER", "HARVEST", "RAISE", "LOWER", "REVIEW"]
-    action = np.select(conds, acts, default="KEEP")
+    if ablation == "full_asym":
+        action = np.select([r2, r3, r4, r5, r6, r7], acts[1:], default="KEEP")
+        action = np.where(gate & (action != "LOWER"), "COLLECT_MORE_DATA", action)
+    else:
+        action = np.select([gate, r2, r3, r4, r5, r6, r7], acts, default="KEEP")
 
     new_bid = bid.copy()
     lower = action == "LOWER"

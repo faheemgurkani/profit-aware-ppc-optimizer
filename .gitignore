@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+build/
+dist/
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+
+# Data & artefacts (reproducible from scripts; never commit seller data)
+data/**
+!data/**/
+!data/README.md
+!data/**/.gitkeep
+!data/labels/*.csv
+models/**
+!models/.gitkeep
+reports/figures/**
+!reports/figures/.gitkeep
+reports/tables/**
+!reports/tables/.gitkeep
+!reports/tables/*.md
+
+# Streamlit
+.streamlit/secrets.toml

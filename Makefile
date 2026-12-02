@@ -49,5 +49,6 @@ app:  ## Launch the Streamlit dashboard (T-C9)
 all: simulate relevance features train recommend evaluate sensitivity  ## Full pipeline
 
 clean:  ## Remove generated artefacts (keeps raw/external data)
-	rm -rf data/interim/* data/processed/* data/synthetic/* models/* reports/figures/* reports/tables/*
+	rm -rf data/interim/* data/processed/* data/synthetic/* models/* reports/figures/*
+	find reports/tables -type f ! -name experiment_log.md ! -name .gitkeep -delete  # keep the hand-written decision log
 	touch data/interim/.gitkeep data/processed/.gitkeep data/synthetic/.gitkeep models/.gitkeep reports/figures/.gitkeep reports/tables/.gitkeep

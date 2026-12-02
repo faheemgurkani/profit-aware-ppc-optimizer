@@ -1,6 +1,6 @@
 # Sensitivity of the policy comparison to simulator assumptions
 
-_Generated from commit `d81c44e`._ SIMULATED; 5 replications per scenario; means.
+_Generated from commit `104b539`._ SIMULATED; 5 replications per scenario; means.
 
 | scenario | policy | true_profit | unsafe_actions | abstention_rate | constraint_violations |
 |---|---|---|---|---|---|

@@ -1,6 +1,6 @@
 # EXP-F2: forecasting with vs without the relevance feature (holdout, all buckets)
 
-_Generated from commit `b542112`._ delta > 0 means relevance helps.
+_Generated from commit `3064c7c`._ delta > 0 means relevance helps.
 
 | model | log_loss_with_relevance | log_loss_without | mae_vs_truth_with | mae_vs_truth_without | delta_log_loss |
 |---|---|---|---|---|---|

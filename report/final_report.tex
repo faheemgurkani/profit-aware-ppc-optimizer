@@ -1,0 +1,472 @@
+\documentclass[a4paper,10pt]{article}
+\usepackage[a4paper, left=2.3cm, right=2.3cm, top=2.7cm, bottom=2.5cm, headheight=14pt, headsep=18pt, footskip=24pt]{geometry}
+\usepackage{fontspec}
+\setmainfont{texgyrepagella}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold, ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\setsansfont{texgyreheros}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold, ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\setmonofont{Menlo}[Scale=0.82]
+\usepackage[table]{xcolor}
+\definecolor{blue}{HTML}{1F4E6B}
+\definecolor{teal}{HTML}{2A8C82}
+\definecolor{tealbg}{HTML}{DCEFEC}
+\definecolor{pg}{HTML}{2E7D6A}
+\definecolor{amber}{HTML}{C77F1A}
+\definecolor{amberbg}{HTML}{F5E7D3}
+\definecolor{red}{HTML}{9E2A2B}
+\definecolor{grey}{HTML}{6B7178}
+\definecolor{navy}{HTML}{1F4E6B}
+\definecolor{gridc}{HTML}{D5D9DD}
+\definecolor{boxbg}{HTML}{F1F3F6}
+\definecolor{hl}{HTML}{FBF1DD}
+\definecolor{good}{HTML}{2E7D4F}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{unicode-math}
+\setmathfont{texgyrepagella-math.otf}
+\usepackage{array,booktabs,longtable}
+\usepackage{enumitem}
+\setlist{nosep, leftmargin=1.6em}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[most]{tcolorbox}
+\usepackage{fancyhdr,lastpage}
+\usepackage{titlesec}
+\usepackage[titles]{tocloft}
+\usepackage[hidelinks, pdfauthor={Muhammad Faheem}, pdftitle={Machine Learning for Profit-Aware Amazon PPC Optimization}]{hyperref}
+\usepackage[labelfont={bf,color=blue}, font={small,color=grey}, labelsep=period, justification=raggedright, singlelinecheck=false, skip=6pt]{caption}
+\captionsetup[figure]{labelformat=default, name=Figure}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\tabcolsep}{4pt}
+\setlength{\LTpre}{6pt}\setlength{\LTpost}{6pt}
+\renewcommand{\headrulewidth}{0.3pt}\renewcommand{\footrulewidth}{0.3pt}
+\renewcommand{\headrule}{{\color{gridc}\hrule width\headwidth height\headrulewidth}}
+\renewcommand{\footrule}{{\color{gridc}\hrule width\headwidth height\footrulewidth}}
+\newcommand{\stpass}[1]{\textsf{\bfseries\scriptsize\color{good}#1}}
+\newcommand{\stwarn}[1]{\textsf{\bfseries\scriptsize\color{amber}#1}}
+\newcommand{\stfail}[1]{\textsf{\bfseries\scriptsize\color{red}#1}}
+\newcommand{\stblue}[1]{\textsf{\bfseries\scriptsize\color{blue}#1}}
+\newcommand{\stnone}[1]{\textsf{\bfseries\scriptsize\color{grey}#1}}
+\newtcolorbox{qabox}{enhanced, breakable, colback=boxbg, colframe=boxbg, boxrule=0pt, frame hidden, borderline west={2.4pt}{0pt}{blue}, left=9pt, right=8pt, top=6pt, bottom=6pt, before skip=8pt, after skip=8pt, sharp corners}
+\newtcolorbox{findingsbox}{enhanced, breakable, colback=boxbg, colframe=boxbg, boxrule=0pt, frame hidden, borderline west={2.4pt}{0pt}{amber}, left=11pt, right=10pt, top=7pt, bottom=7pt, before skip=8pt, after skip=8pt, sharp corners}
+\newtcolorbox{codebox}{enhanced jigsaw, breakable, colback=boxbg, colframe=gridc, boxrule=0.4pt, arc=2pt, left=6pt, right=6pt, top=4pt, bottom=4pt, before skip=6pt, after skip=8pt}
+\newtcolorbox{callout}[1]{enhanced, breakable, colback=white, colframe=teal, boxrule=0.5pt, arc=3pt, left=9pt, right=9pt, top=9pt, bottom=7pt, before skip=10pt, after skip=10pt,
+  attach boxed title to top left={xshift=8pt, yshift*=-3mm}, boxed title style={colback=teal, colframe=teal, arc=2pt, boxrule=0pt, left=4pt, right=4pt, top=1pt, bottom=1pt},
+  title=\textsf{\bfseries\scriptsize\color{white}#1}}
+% headings
+\titleformat{\section}{\sffamily\bfseries\Large\color{blue}}{\thesection}{0.7em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{blue}}{\thesubsection}{0.7em}{}
+\titlespacing*{\section}{0pt}{20pt}{8pt}\titlespacing*{\subsection}{0pt}{14pt}{6pt}
+% contents
+\renewcommand{\cftsecfont}{\sffamily\bfseries\small}\renewcommand{\cftsecpagefont}{\sffamily\small}
+\renewcommand{\cftsubsecfont}{\sffamily\small}\renewcommand{\cftsubsecpagefont}{\sffamily\small}
+\renewcommand{\cftfigfont}{\sffamily\small}\renewcommand{\cftfigpagefont}{\sffamily\small}
+\renewcommand{\cftdot}{.}\renewcommand{\cftdotsep}{1.2}
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+\setlength{\cftbeforesecskip}{3pt}\setlength{\cftbeforesubsecskip}{1pt}
+\renewcommand{\cftfigpresnum}{Figure~}\setlength{\cftfignumwidth}{4.4em}\setlength{\cftfigindent}{1.5em}
+\renewcommand{\cfttoctitlefont}{\sffamily\bfseries\Large\color{blue}}
+\renewcommand{\cftloftitlefont}{\sffamily\bfseries\Large\color{blue}}
+\setlength{\cftbeforeloftitleskip}{14pt}\setlength{\cftafterloftitleskip}{8pt}
+% header and footer (generated from the profile)
+\fancypagestyle{plain}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}
+  \fancyfoot[L]{\parbox[b]{0.72\textwidth}{\raggedright\sffamily\small\color{grey}MS Artificial Intelligence and Autonomous Systems, National University of Sciences and Technology (NUST)}}\fancyfoot[R]{\sffamily\small\color{grey}Page \thepage{} of \pageref{LastPage}}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\parbox[b]{0.72\textwidth}{\raggedright\sffamily\small SE-807 Machine Learning}}\fancyhead[R]{\sffamily\small\color{grey}Muhammad Faheem}
+\fancyfoot[L]{\parbox[b]{0.72\textwidth}{\raggedright\sffamily\small\color{grey}MS Artificial Intelligence and Autonomous Systems, National University of Sciences and Technology (NUST)}}\fancyfoot[R]{\sffamily\small\color{grey}Page \thepage{} of \pageref{LastPage}}
+\renewcommand{\sectionmark}[1]{\markright{#1}}
+\setcounter{tocdepth}{2}
+\makeatletter\let\@mkboth\@gobbletwo\makeatother
+\raggedbottom
+\begin{document}
+\thispagestyle{empty}
+{\raggedright
+\vspace*{18mm}
+{\sffamily\bfseries \large National University of Sciences and Technology (NUST)\par}\vspace{3pt}
+{\sffamily\bfseries \normalsize\color{grey} MS Artificial Intelligence and Autonomous Systems\par}\vspace{3pt}
+\vspace{16mm}{\color{blue}\rule{12mm}{2pt}}\par\vspace{8pt}
+{\sffamily\fontsize{30}{35}\selectfont\color{blue} Machine Learning for Profit-Aware Amazon PPC Optimization\par}
+\vspace{10pt}
+{\sffamily\large\color{grey} Project Final: Machine Learning (SE-807)\par}
+\vspace{14mm}
+{\color{gridc}\rule{\linewidth}{0.4pt}}\par\vspace{-4pt}
+\begingroup\small\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}>{\sffamily\bfseries\scriptsize}p{2.3cm}>{\raggedright\arraybackslash}p{\dimexpr\linewidth-2.3cm-16pt\relax}@{}}
+Student & Muhammad Faheem (583671) \\[5pt]
+Team member & Abdul Ahad (538491) \\[5pt]
+Team member & Abdul Wahab (624118) \\[5pt]
+Date & 2nd December, 2026 \\[5pt]
+\end{tabular}\endgroup\par
+\vspace{2pt}{\color{gridc}\rule{\linewidth}{0.4pt}}\par
+}
+\clearpage
+\begin{findingsbox}\textbf{Abstract.} Amazon sellers often judge advertising keywords by ACOS alone and act on very little data. We built an end-to-end pipeline that forecasts next-week conversion per search term with calibrated uncertainty, scores query–product relevance, and turns both into bounded, explained bid and keyword actions based on expected contribution per click. Using Amazon's public ESCI data and a ground-truth simulator built on it, the selected forecaster (M3 logistic (click-weighted)) reached a holdout log loss of 0.3193 and its intervals covered the true conversion rate 82.6\% of the time. MiniLM embeddings beat TF-IDF on ESCI (macro-F1 0.609 vs 0.583). In closed-loop simulation the engine earned \$1,177 versus \$434 for an ACOS-only rule, with 5.0 versus 424.1 unsafe actions and no constraint violations. All policy results are simulated scenario estimates.\end{findingsbox}
+\tableofcontents
+\listoffigures
+\bigskip
+\clearpage
+\section{Summary of results}
+
+\begin{qabox}\textsf{\textbf{\color{blue}Question}}\quad What was done, and what was found?\par\smallskip\textsf{\textbf{\color{teal}Short answer}}\quad We built an end-to-end, explainable decision-support pipeline for Amazon Sponsored Products: next-week conversion forecasting with calibrated uncertainty, query–product relevance scoring, and a profit-aware rule engine that may abstain. In a ground-truth simulator built on Amazon's public ESCI data, the engine earned far more contribution profit than ACOS-only and fixed-rule baselines while taking only a small fraction of their unsafe actions, with zero bid-constraint violations.\end{qabox}
+{\footnotesize
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr 0.1800\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.2400\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.3200\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.2600\linewidth-2\tabcolsep\relax}}
+\toprule
+\textsf{\textbf{Component}} & \textsf{\textbf{Chosen method}} & \textsf{\textbf{Key result (held-out / simulated)}} & \textsf{\textbf{Reference point}} \\ \midrule
+\endfirsthead
+\multicolumn{4}{l}{\textsf{\scriptsize\color{grey}(continued)}} \\ \toprule
+\textsf{\textbf{Component}} & \textsf{\textbf{Chosen method}} & \textsf{\textbf{Key result (held-out / simulated)}} & \textsf{\textbf{Reference point}} \\ \midrule
+\endhead
+\bottomrule
+\endlastfoot
+Conversion forecast & M3 logistic (click-weighted) & log loss 0.3193, ECE 0.0078 & rolling mean 0.6197 \\
+Uncertainty & EB posterior, re-centred & true-CVR coverage 82.6\% & nominal 80\% \\
+\rowcolor{hl}Decision engine & Profit-aware rules + gates & true profit \$1,177, unsafe 5.0 & ACOS-only \$434, unsafe 424.1 \\
+Relevance & MiniLM bi-encoder & ESCI macro-F1 0.609, PR-AUC 0.879 & TF-IDF 0.583 / 0.836 \\
+\end{longtable}
+}\begin{itemize}
+\item \textbf{Data.} ESCI (Reddy et al. [1]) for relevance; a 26-week simulated account of 60 real ESCI products and 1,412 search terms whose aggregates fall inside published benchmark ranges (CTR 0.31\%, CVR 10.4\%, ACOS 33.3\%).
+\item \textbf{Best forecaster.} M3 logistic (click-weighted): the simplest model that beat empirical Bayes with a significant log-loss gain; LightGBM added no significant improvement.
+\item \textbf{Decisions.} The full engine beat the ACOS-only rule by \$743 and the fixed rule by \$612 per 4-week horizon (20 replications, Holm-adjusted p < 0.001), with 5.0 unsafe actions vs 424.1 and 289.7.
+\item \textbf{Weak spot.} The symmetric evidence gate abstains on 87\% of terms and leaves profit on the table: removing it earns \$871 more but with 154 unsafe actions; margin and relevance contributed little in this simulator.
+\end{itemize}
+
+\begin{callout}{How to read these numbers}All policy results are simulated scenario estimates. The simulator's assumptions (Section 7.1) drive them, so they show how the method behaves, not what a real seller would gain; a real-world claim needs a controlled live test [2].\end{callout}
+
+\section{Problem, data and simulator}
+
+\begin{qabox}\textsf{\textbf{\color{blue}Question}}\quad What decision is being supported, and on what data?\par\smallskip\textsf{\textbf{\color{teal}Short answer}}\quad Weekly bid, negative-keyword and harvesting decisions for search terms in Sponsored Products campaigns, judged by contribution profit rather than ACOS. With no authorised seller data, we used Amazon's public ESCI relevance data and a simulator seeded by it, which also provides the ground truth that historical logs lack.\end{qabox}
+\subsection{Why ACOS alone misleads}
+Contribution per unit is c = price \textminus{} COGS \textminus{} referral fee \textminus{} fulfilment fee, and break-even ACOS equals the contribution margin c/price. A 20\% ACOS keyword is profitable for a 33\%-margin product and loses money for a 9\%-margin one. The decision signal is the expected contribution per click:
+
+\begin{equation}\mathrm{EV/click} = \hat p \cdot c - \mathrm{CPC}\end{equation}\par\nopagebreak{\small\color{grey}Expected contribution per click (SE-807 proposal §5.4).}
+\subsection{ESCI and the simulated account}
+ESCI labels Amazon query–product pairs as Exact, Substitute, Complement or Irrelevant [1]. The relevance benchmark uses a 5,000-query sample of the small US version (29,943 val + test pairs, split by query). The simulator draws 60 products that each have \ensuremath{\geq} 12 judged queries from the large version and keeps their real queries as search terms; the ESCI class sets each term's latent conversion rate. Daily traffic follows a saturating bid response, negative-binomial impressions, binomial clicks and orders, second-price CPCs, campaign budgets and a 7-day attribution lag.
+
+{\small
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr 0.4000\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1800\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.2400\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1800\linewidth-2\tabcolsep\relax}}
+\toprule
+\textsf{\textbf{Simulated aggregate (26 weeks)}} & \textsf{\textbf{Value}} & \textsf{\textbf{Plausible range}} & \textsf{\textbf{Status}} \\ \midrule
+\endfirsthead
+\multicolumn{4}{l}{\textsf{\scriptsize\color{grey}(continued)}} \\ \toprule
+\textsf{\textbf{Simulated aggregate (26 weeks)}} & \textsf{\textbf{Value}} & \textsf{\textbf{Plausible range}} & \textsf{\textbf{Status}} \\ \midrule
+\endhead
+\bottomrule
+\endlastfoot
+Account CTR & 0.31\% & 0.2–0.8\% & \stpass{PASS} \\
+Conversion rate & 10.4\% & 6–15\% & \stpass{PASS} \\
+ACOS & 33.3\% & 15–45\% & \stpass{PASS} \\
+CPC & \$0.94 & \$0.4–1.5 & \stpass{PASS} \\
+Term-months with < 10 clicks & 85\% & \ensuremath{\geq} 60\% & \stpass{PASS} \\
+Unit-weeks budget-limited & 15\% & — & \stwarn{REPORTED} \\
+\end{longtable}
+}\begin{itemize}
+\item Ranges come from third-party seller-tool benchmark reports (secondary sources; see datasets.md).
+\item The heavy click tail is the core difficulty: most terms cannot be judged from their own history alone.
+\end{itemize}
+
+
+\section{Method}
+
+\begin{qabox}\textsf{\textbf{\color{blue}Question}}\quad How are forecasts, relevance and decisions produced and evaluated?\par\smallskip\textsf{\textbf{\color{teal}Short answer}}\quad Leakage-safe weekly features feed five forecasters compared under rolling-origin cross-validation; three relevance scorers are calibrated on ESCI-val; a rule engine turns forecasts, intervals, relevance and margins into bounded actions, and every policy is replayed in closed loop inside the simulator.\end{qabox}
+\subsection{Conversion forecasting}
+The unit is a targeting row (campaign, ad group, targeting, match type, search term) per week; the target is next-week orders/clicks, weighted by clicks. Features use only weeks before the target (1/2/4/8-week windows, cumulative counts, trends, margin, relevance, and as-of empirical-Bayes priors); a unit test perturbs future data and checks features do not change — it caught a negative-index wrap-around bug during development. Models: global mean, rolling mean, Beta–Binomial empirical Bayes [3], click-weighted logistic regression, and LightGBM with a cross-entropy objective [4].
+
+\begin{equation}\hat p_{\mathrm{EB}} = \frac{\alpha_g + O}{\alpha_g + \beta_g + K}\end{equation}\par\nopagebreak{\small\color{grey}Empirical-Bayes posterior mean for O orders in K clicks with a per-product prior.}
+Selection moves to a more complex model only if its per-click log loss is lower with a 95\% paired-bootstrap interval excluding zero and it is not worse on terms with 1–4 clicks. Uncertainty for decisions is the EB posterior's 80\% interval, re-centred on the selected model's prediction; split-conformal intervals are reported as a diagnostic [5].
+
+\subsection{Search-term relevance}
+TF-IDF cosine, BM25 [6] and a MiniLM sentence-embedding bi-encoder [7] score each query against product title, bullets and brand. Each score is Platt-calibrated to P(relevant) on ESCI-val (E+S = relevant), the macro-F1 threshold is tuned on val, and the best val scorer is used downstream. A cross-encoder on a 300-query subsample and a logistic hybrid serve as references.
+
+\subsection{Profit-aware decision engine}
+With pessimistic and optimistic values EV\_lo and EV\_hi from the interval, rules fire in priority order: too little evidence (< 15 clicks in 8 weeks or a very wide interval) \ensuremath{\rightarrow} collect more data; EV\_hi < 0 with low relevance and \ensuremath{\geq} 25 clicks \ensuremath{\rightarrow} negate; EV\_hi < 0 \ensuremath{\rightarrow} lower; EV\_lo > 0 with \ensuremath{\geq} 3 orders and high relevance \ensuremath{\rightarrow} harvest as exact; EV\_lo > 0 with headroom \ensuremath{\rightarrow} raise; otherwise keep or review. New bids move toward p̂\textperiodcentered{}c\textperiodcentered{}(1 \textminus{} 0.3), capped at +20\% / \textminus{}30\% per week and [\$0.20, \$4.00]. Every action carries reason codes and a plain-English explanation; a linear programme reallocates campaign budgets.
+
+\subsection{Evaluation protocol}
+Forecasts: three expanding-window folds and a final 4-week holdout touched once. Policies: each replication simulates 18 weeks of history, fits the forecaster on that history only, then runs every policy for 4 weeks from the same snapshot with common random numbers (20 replications). True profit uses the latent conversion rate; an unsafe action is a negation of a truly profitable term or a raise on a truly unprofitable one. Differences are tested with the Wilcoxon signed-rank test and Holm correction [8].
+
+
+\section{Results: conversion forecasting}
+
+\begin{qabox}\textsf{\textbf{\color{blue}Question}}\quad Does ML forecast keyword conversion better than historical averages? (RQ 1)\par\smallskip\textsf{\textbf{\color{teal}Short answer}}\quad Yes, modestly. Empirical Bayes already beats the rolling average by a wide margin; the click-weighted logistic model adds a small but significant gain and is selected. LightGBM is not significantly better than the logistic model.\end{qabox}
+\subsection{Holdout accuracy and calibration}
+{\footnotesize
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr 0.3000\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1300\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1700\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1200\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1200\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1600\linewidth-2\tabcolsep\relax}}
+\toprule
+\textsf{\textbf{Model}} & \textsf{\textbf{Log loss}} & \textsf{\textbf{Log loss (1–4 clicks)}} & \textsf{\textbf{Brier}} & \textsf{\textbf{ECE}} & \textsf{\textbf{MAE vs true CVR}} \\ \midrule
+\endfirsthead
+\multicolumn{6}{l}{\textsf{\scriptsize\color{grey}(continued)}} \\ \toprule
+\textsf{\textbf{Model}} & \textsf{\textbf{Log loss}} & \textsf{\textbf{Log loss (1–4 clicks)}} & \textsf{\textbf{Brier}} & \textsf{\textbf{ECE}} & \textsf{\textbf{MAE vs true CVR}} \\ \midrule
+\endhead
+\bottomrule
+\endlastfoot
+M0 global mean & 0.3506 & 0.3257 & 0.0994 & 0.0040 & 0.0678 \\
+M1 rolling mean (4 w) & 0.6197 & 0.8253 & 0.1013 & 0.0489 & 0.0655 \\
+M2 Beta–Binomial EB & 0.3248 & 0.3123 & 0.0932 & 0.0161 & 0.0367 \\
+\rowcolor{hl}M3 logistic (click-weighted) & 0.3193 & 0.3046 & 0.0927 & 0.0078 & 0.0306 \\
+M4 LightGBM (cross-entropy) & 0.3202 & 0.3076 & 0.0926 & 0.0089 & 0.0307 \\
+\end{longtable}
+}\begin{figure}[H]\centering
+\includegraphics[width=0.8\linewidth]{/Users/muhammadfaheem/Local Projects/MS-AIAS (NUST)/Semester 1/ML/Project/profit-aware-ppc-optimizer/reports/figures/forecast_logloss_by_bucket.png}
+\caption{Holdout log loss by clicks in the target week: the rolling mean is worst on sparse terms, where shrinkage matters most.}\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=0.55\linewidth]{/Users/muhammadfaheem/Local Projects/MS-AIAS (NUST)/Semester 1/ML/Project/profit-aware-ppc-optimizer/reports/figures/forecast_reliability_test.png}
+\caption{Reliability on the holdout: the shrinkage-based models track the diagonal; the raw rolling mean over-predicts high rates.}\end{figure}
+\subsection{Model selection}
+{\footnotesize
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr 0.1400\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1400\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1600\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.2600\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1600\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1400\linewidth-2\tabcolsep\relax}}
+\toprule
+\textsf{\textbf{Current}} & \textsf{\textbf{Candidate}} & \textsf{\textbf{Δ log loss}} & \textsf{\textbf{95\% CI}} & \textsf{\textbf{Δ (1–4 clicks)}} & \textsf{\textbf{Accepted}} \\ \midrule
+\endfirsthead
+\multicolumn{6}{l}{\textsf{\scriptsize\color{grey}(continued)}} \\ \toprule
+\textsf{\textbf{Current}} & \textsf{\textbf{Candidate}} & \textsf{\textbf{Δ log loss}} & \textsf{\textbf{95\% CI}} & \textsf{\textbf{Δ (1–4 clicks)}} & \textsf{\textbf{Accepted}} \\ \midrule
+\endhead
+\bottomrule
+\endlastfoot
+M0 & M1 & -0.2668 & {}[-0.3194, -0.2256] & -0.5292 & \stfail{FAIL} \\
+M0 & M2 & 0.0291 & {}[0.0200, 0.0387] & 0.0116 & \stpass{PASS} \\
+M2 & M3 & 0.0040 & {}[0.0015, 0.0066] & 0.0083 & \stpass{PASS} \\
+M3 & M4 & 0.0009 & {}[-0.0014, 0.0031] & 0.0010 & \stfail{FAIL} \\
+\end{longtable}
+}\begin{callout}{Why the simplest adequate model}The proposal asks for the simplest model that gives a meaningful improvement. Positive Δ means the candidate is better; a candidate is accepted only when the whole interval is above zero.\end{callout}
+\subsection{Interval coverage}
+{\footnotesize
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr 0.1800\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1000\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1600\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.2000\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.2000\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1600\linewidth-2\tabcolsep\relax}}
+\toprule
+\textsf{\textbf{History clicks}} & \textsf{\textbf{n}} & \textsf{\textbf{Engine (θ)}} & \textsf{\textbf{EB posterior (θ)}} & \textsf{\textbf{Conformal (observed)}} & \textsf{\textbf{Mean width}} \\ \midrule
+\endfirsthead
+\multicolumn{6}{l}{\textsf{\scriptsize\color{grey}(continued)}} \\ \toprule
+\textsf{\textbf{History clicks}} & \textsf{\textbf{n}} & \textsf{\textbf{Engine (θ)}} & \textsf{\textbf{EB posterior (θ)}} & \textsf{\textbf{Conformal (observed)}} & \textsf{\textbf{Mean width}} \\ \midrule
+\endhead
+\bottomrule
+\endlastfoot
+all & 2171 & 82.6\% & 70.2\% & 80.5\% & 0.130 \\
+h20-49 & 397 & 85.6\% & 73.8\% & 79.1\% & 0.097 \\
+h5-19 & 865 & 84.3\% & 68.9\% & 79.3\% & 0.132 \\
+h50+ & 186 & 71.5\% & 73.7\% & 80.6\% & 0.068 \\
+h<5 & 723 & 81.9\% & 68.9\% & 82.6\% & 0.162 \\
+\end{longtable}
+}\begin{itemize}
+\item Engine intervals cover the true conversion rate 82.6\% of the time (nominal 80\%). Before priors fell back to the global prior for small products, coverage was 53\% (experiment log).
+\item Adding the relevance score as a forecasting feature changed holdout log loss by -0.0002 — no measurable gain.
+\item Top LightGBM drivers by mean |SHAP|: cvr\_all, relevance\_score, eb\_mean, prod\_cvr\_8.
+\end{itemize}
+
+
+\section{Results: search-term relevance}
+
+\begin{qabox}\textsf{\textbf{\color{blue}Question}}\quad Do sentence embeddings beat TF-IDF for query–product relevance?\par\smallskip\textsf{\textbf{\color{teal}Short answer}}\quad Yes, on ranking quality and on the irrelevant class: MiniLM has the best validation macro-F1 and test PR-AUC. Absolute scores are modest because every ESCI product was already retrieved for its query, so irrelevant items are hard negatives.\end{qabox}
+{\footnotesize
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr 0.1600\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1200\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1800\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1200\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1400\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1600\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1200\linewidth-2\tabcolsep\relax}}
+\toprule
+\textsf{\textbf{Scorer}} & \textsf{\textbf{Macro-F1}} & \textsf{\textbf{95\% CI}} & \textsf{\textbf{PR-AUC}} & \textsf{\textbf{F1 (irrelevant)}} & \textsf{\textbf{Recall (irrelevant)}} & \textsf{\textbf{Pairs/s}} \\ \midrule
+\endfirsthead
+\multicolumn{7}{l}{\textsf{\scriptsize\color{grey}(continued)}} \\ \toprule
+\textsf{\textbf{Scorer}} & \textsf{\textbf{Macro-F1}} & \textsf{\textbf{95\% CI}} & \textsf{\textbf{PR-AUC}} & \textsf{\textbf{F1 (irrelevant)}} & \textsf{\textbf{Recall (irrelevant)}} & \textsf{\textbf{Pairs/s}} \\ \midrule
+\endhead
+\bottomrule
+\endlastfoot
+R1 tfidf & 0.583 & {}[0.564, 0.602] & 0.836 & 0.333 & 0.328 & 7,931 \\
+R2 bm25 & 0.578 & {}[0.560, 0.598] & 0.850 & 0.334 & 0.344 & 21,953 \\
+\rowcolor{hl}R3 minilm & 0.609 & {}[0.589, 0.630] & 0.879 & 0.390 & 0.419 & 368 \\
+R5 hybrid & 0.611 & {}[0.590, 0.630] & 0.880 & 0.394 & 0.430 & — \\
+\end{longtable}
+}\begin{figure}[H]\centering
+\includegraphics[width=0.6\linewidth]{/Users/muhammadfaheem/Local Projects/MS-AIAS (NUST)/Semester 1/ML/Project/profit-aware-ppc-optimizer/reports/figures/relevance_macro_f1.png}
+\caption{Macro-F1 on ESCI test: semantic scorers lead, and the hybrid adds almost nothing over MiniLM.}\end{figure}
+{\small
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr 0.3200\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1700\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1700\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1700\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1700\linewidth-2\tabcolsep\relax}}
+\toprule
+\textsf{\textbf{Scorer}} & \textsf{\textbf{E}} & \textsf{\textbf{S}} & \textsf{\textbf{C}} & \textsf{\textbf{I}} \\ \midrule
+\endfirsthead
+\multicolumn{5}{l}{\textsf{\scriptsize\color{grey}(continued)}} \\ \toprule
+\textsf{\textbf{Scorer}} & \textsf{\textbf{E}} & \textsf{\textbf{S}} & \textsf{\textbf{C}} & \textsf{\textbf{I}} \\ \midrule
+\endhead
+\bottomrule
+\endlastfoot
+R1 tfidf & 85\% & 82\% & 87\% & 60\% \\
+R2 bm25 & 83\% & 80\% & 86\% & 59\% \\
+R3 minilm & 83\% & 79\% & 79\% & 51\% \\
+R5 hybrid & 82\% & 79\% & 77\% & 50\% \\
+\end{longtable}
+}\begin{itemize}
+\item The table above gives the share predicted relevant per ESCI class: all scorers separate Irrelevant from Exact, but Complements are mostly scored as relevant.
+\item Cross-encoder on a 300-query subsample: macro-F1 0.601 vs MiniLM 0.594 — no gain for \textasciitilde{}100\texttimes{} the cost.
+\item In-domain (simulator terms with real ESCI labels): MiniLM macro-F1 0.660, PR-AUC 0.954.
+\item A 300-pair human annotation sheet is prepared for the team; agreement (κ) is reported once it is labelled.
+\end{itemize}
+
+
+\section{Results: decisions and ablations}
+
+\begin{qabox}\textsf{\textbf{\color{blue}Question}}\quad Does the combined engine make better and safer decisions than ACOS-only or fixed rules?\par\smallskip\textsf{\textbf{\color{teal}Short answer}}\quad Yes in this simulator: it earned \$1,177 of true contribution profit per 4-week horizon versus \$434 (ACOS-only) and \$565 (fixed rule), with far fewer unsafe actions and no constraint violations in any run.\end{qabox}
+\subsection{Policy comparison (20 replications \texttimes{} 4 weeks)}
+{\footnotesize
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr 0.2700\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1100\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.2000\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.0900\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1000\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1000\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1300\linewidth-2\tabcolsep\relax}}
+\toprule
+\textsf{\textbf{Policy}} & \textsf{\textbf{True profit}} & \textsf{\textbf{Δ vs full [95\% CI]}} & \textsf{\textbf{Unsafe}} & \textsf{\textbf{Abstain}} & \textsf{\textbf{ACOS}} & \textsf{\textbf{Violations}} \\ \midrule
+\endfirsthead
+\multicolumn{7}{l}{\textsf{\scriptsize\color{grey}(continued)}} \\ \toprule
+\textsf{\textbf{Policy}} & \textsf{\textbf{True profit}} & \textsf{\textbf{Δ vs full [95\% CI]}} & \textsf{\textbf{Unsafe}} & \textsf{\textbf{Abstain}} & \textsf{\textbf{ACOS}} & \textsf{\textbf{Violations}} \\ \midrule
+\endhead
+\bottomrule
+\endlastfoot
+\rowcolor{hl}Full engine (proposed) & \$1,177 & — & 5.0 & 87\% & 25.6\% & 0 \\
+Full, asymmetric gate (post-hoc) & \$1,942 & \$765 [703, 827] & 4.3 & 39\% & 21.4\% & 0 \\
+\textminus{} margin (ACOS proxy) & \$1,140 & \textminus{}\$37 [-103, 29] & 5.7 & 88\% & 25.1\% & 0 \\
+\textminus{} relevance & \$1,392 & \$215 [149, 280] & 5.7 & 90\% & 24.4\% & 0 \\
+\textminus{} uncertainty gates & \$2,048 & \$871 [801, 941] & 153.8 & 0\% & 21.4\% & 0 \\
+Baseline: ACOS-only rule & \$434 & \textminus{}\$743 [-824, -662] & 424.1 & 0\% & 29.3\% & 0 \\
+Baseline: fixed click rule & \$565 & \textminus{}\$612 [-696, -528] & 289.7 & 0\% & 28.8\% & 0 \\
+No-op (keep bids) & \textminus{}\$556 & \textminus{}\$1,733 [-1835, -1632] & 0.0 & 0\% & 34.5\% & 0 \\
+Oracle (true CVR, ceiling) & \$2,281 & \$1,104 [1010, 1198] & 0.0 & 0\% & 20.3\% & 0 \\
+\end{longtable}
+}\begin{figure}[H]\centering
+\includegraphics[width=0.9\linewidth]{/Users/muhammadfaheem/Local Projects/MS-AIAS (NUST)/Semester 1/ML/Project/profit-aware-ppc-optimizer/reports/figures/policy_profit_distribution.png}
+\caption{True profit per replication: the engine variants separate clearly from the rule baselines; the oracle shows the remaining headroom.}\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=0.6\linewidth]{/Users/muhammadfaheem/Local Projects/MS-AIAS (NUST)/Semester 1/ML/Project/profit-aware-ppc-optimizer/reports/figures/policy_unsafe_vs_profit.png}
+\caption{Profit against unsafe actions: the gated engines sit at the safe end; removing the gates buys profit with many more unsafe actions.}\end{figure}
+\subsection{What each component contributes (RQ 2, RQ 3)}
+\begin{itemize}
+\item \textbf{Uncertainty gates.} Removing them raised profit by \$871 but unsafe actions rose from 5.0 to 153.8 per horizon. The gates do prevent premature changes, at a profit cost.
+\item \textbf{Asymmetric gate (post-hoc, exploratory).} Letting bid decreases through on thin evidence recovered \$765 with 4.3 unsafe actions — the best trade-off observed, but chosen after seeing a smoke run, so it needs confirmation.
+\item \textbf{Margin.} The ACOS-proxy ablation differed by \textminus{}\$37 (Holm p = 0.312): not significant here, because simulated margins cluster near the 30\% ACOS target.
+\item \textbf{Relevance.} Dropping relevance from the negation and harvest rules raised profit by \$215: calibrated relevance for irrelevant terms is rarely below the 0.35 cut-off, so the full engine almost never negates.
+\end{itemize}
+
+\clearpage
+\subsection{Sensitivity to simulator assumptions}
+{\footnotesize
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr 0.2200\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1300\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1400\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1400\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1300\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.2400\linewidth-2\tabcolsep\relax}}
+\toprule
+\textsf{\textbf{Scenario}} & \textsf{\textbf{Full}} & \textsf{\textbf{ACOS-only}} & \textsf{\textbf{Fixed rule}} & \textsf{\textbf{\textminus{} gates}} & \textsf{\textbf{Unsafe: full / \textminus{} gates}} \\ \midrule
+\endfirsthead
+\multicolumn{6}{l}{\textsf{\scriptsize\color{grey}(continued)}} \\ \toprule
+\textsf{\textbf{Scenario}} & \textsf{\textbf{Full}} & \textsf{\textbf{ACOS-only}} & \textsf{\textbf{Fixed rule}} & \textsf{\textbf{\textminus{} gates}} & \textsf{\textbf{Unsafe: full / \textminus{} gates}} \\ \midrule
+\endhead
+\bottomrule
+\endlastfoot
+weak relevance link & \$1,715 & \$1,144 & \$1,094 & \$2,494 & 4.6 / 165.0 \\
+high noise & \$1,359 & \$746 & \$770 & \$2,368 & 4.0 / 171.4 \\
+short history & \$1,301 & \$714 & \$824 & \$2,045 & 8.6 / 331.6 \\
+\end{longtable}
+}Five replications per scenario. The ordering of policies is unchanged when the relevance–conversion link is weakened, when conversion rates drift twice as fast, and when only 9 weeks of history are available.
+
+\subsection{The live recommendation set}
+For the upcoming week of the main simulated account the engine produced 1,341 COLLECT\_MORE\_DATA, 119 LOWER, 26 HARVEST, 22 KEEP, 13 RAISE, 2 NEGATE. A typical explanation reads: “LOWER bid: even the optimistic conversion estimate loses money at the current CPC (predicted CVR, 80\% range, margin and CPC shown; clicks and orders in 8 weeks).” The Streamlit dashboard shows each recommendation with its evidence.
+
+
+\section{Discussion}
+
+\begin{qabox}\textsf{\textbf{\color{blue}Question}}\quad Can ML forecast keyword-level conversion more reliably than simple historical averages or fixed rules?\par\smallskip\textsf{\textbf{\color{teal}Short answer}}\quad Yes. Shrinkage is the decisive step for sparse terms, and a click-weighted logistic model adds a small significant gain with well-calibrated probabilities. Gradient boosting did not justify its complexity at this data size.\end{qabox}
+\begin{qabox}\textsf{\textbf{\color{blue}Question}}\quad Does combining semantic relevance and product margin give more useful recommendations?\par\smallskip\textsf{\textbf{\color{teal}Short answer}}\quad Not measurably in this simulator. Margin awareness made no significant difference because margins cluster near the ACOS target, and the relevance gate was too strict to matter. Both are design findings, not proof that the ideas fail.\end{qabox}
+\begin{qabox}\textsf{\textbf{\color{blue}Question}}\quad Can uncertainty checks prevent premature bid changes and negative keywords when evidence is weak?\par\smallskip\textsf{\textbf{\color{teal}Short answer}}\quad Yes — unsafe actions fell by more than an order of magnitude. The symmetric gate is too conservative on bid decreases; an asymmetric gate kept the safety and recovered most of the profit, which should be confirmed in a pre-registered rerun.\end{qabox}
+\subsection{Limitations and next steps}
+\begin{itemize}
+\item \textbf{Simulated outcomes.} The bid response, CPC model, attribution and the relevance–conversion link are assumptions; no real seller data was used.
+\item \textbf{Attributed, not incremental, profit.} The simulator treats attributed sales as incremental; field studies show this overstates real returns [2].
+\item \textbf{Relevance threshold.} The 0.35 negation cut-off was set before calibration; tune it on validation data with the team's annotated sample.
+\item \textbf{Human annotation pending.} The 300-pair in-domain sheet still needs the three annotators; κ will be added when complete.
+\item \textbf{Next.} Confirm the asymmetric gate in a fresh pre-registered run; test on authorised real reports through the existing adapter; extensions (LLM explainer, bandits, Ads API) follow the roadmap.
+\end{itemize}
+
+
+\section{Appendix A: code excerpts}
+
+\begin{qabox}\textsf{\textbf{\color{blue}Question}}\quad Where is the code?\par\smallskip\textsf{\textbf{\color{teal}Short answer}}\quad The full pipeline is in the project repository (package ppc\_optimizer, CLI ppc, Makefile). The excerpts below are copied from the source files.\end{qabox}
+\subsection*{A.1 Leakage-safe window sums (features/windows.py)}
+\begin{codebox}\scriptsize\ttfamily\raggedright\setlength{\parskip}{0pt}
+def window\_sum(cs: np.ndarray, t: np.ndarray, w: int, rows: np.ndarray) -> np.ndarray:\\
+\hspace*{2.20em}"""Σ over weeks [t\textminus{}w, t\textminus{}1] for each (row, t) pair, using prefix sums ``cs``.\\
+\mbox{}\\
+\hspace*{2.20em}Indices are clamped at 0: a window starting before the data begins only sums what exists\\
+\hspace*{2.20em}(and a negative ``t`` yields 0 — never a wrapped-around read of *future* columns).\\
+\hspace*{2.20em}"""\\
+\hspace*{2.20em}t = np.maximum(t, 0)\\
+\hspace*{2.20em}return cs[rows, t] - cs[rows, np.maximum(t - w, 0)]
+\end{codebox}
+\subsection*{A.2 Empirical-Bayes prior with fallback (forecasting/baselines.py)}
+\begin{codebox}\scriptsize\ttfamily\raggedright\setlength{\parskip}{0pt}
+def fit\_beta\_prior(\\
+\hspace*{2.20em}orders: np.ndarray,\\
+\hspace*{2.20em}clicks: np.ndarray,\\
+\hspace*{2.20em}min\_strength: float = 2.0,\\
+\hspace*{2.20em}max\_strength: float = 300.0,\\
+\hspace*{2.20em}fallback: tuple[float, float] | None = None,\\
+\hspace*{2.20em}min\_units: int = 8,\\
+) -> tuple[float, float]:\\
+\hspace*{2.20em}"""Method-of-moments Beta(α, β) prior for binomial rates, corrected for binomial noise.\\
+\mbox{}\\
+\hspace*{2.20em}Between-unit variance = click-weighted variance of raw rates \textminus{} expected sampling variance.\\
+\hspace*{2.20em}With fewer than ``min\_units`` units, or a non-positive between-unit variance estimate (common\\
+\hspace*{2.20em}for small groups), the ``fallback`` prior is returned instead of an over-confident one.\\
+\hspace*{2.20em}"""\\
+\hspace*{2.20em}orders = np.asarray(orders, float)\\
+\hspace*{2.20em}clicks = np.asarray(clicks, float)\\
+\hspace*{2.20em}m = clicks > 0\\
+\hspace*{2.20em}if m.sum() < min\_units or clicks[m].sum() < 20:\\
+\hspace*{4.40em}return fallback or DEFAULT\_PRIOR\\
+\hspace*{2.20em}o, k = orders[m], clicks[m]\\
+\hspace*{2.20em}mean = float(np.clip(o.sum() / k.sum(), 1e-4, 0.9))\\
+\hspace*{2.20em}r = o / k\\
+\hspace*{2.20em}v\_w = float(np.sum(k * (r - mean) ** 2) / k.sum())\\
+\hspace*{2.20em}sampling = mean * (1 - mean) * m.sum() / k.sum()\\
+\hspace*{2.20em}between = v\_w - sampling\\
+\hspace*{2.20em}if between <= 0:\\
+\hspace*{4.40em}return fallback or (mean * max\_strength, (1 - mean) * max\_strength)\\
+\hspace*{2.20em}s = mean * (1 - mean) / between - 1.0\\
+\hspace*{2.20em}s = float(np.clip(s, min\_strength, max\_strength))\\
+\hspace*{2.20em}return mean * s, (1 - mean) * s
+\end{codebox}
+\subsection*{A.3 Bid clipping (decision/rules.py)}
+\begin{codebox}\scriptsize\ttfamily\raggedright\setlength{\parskip}{0pt}
+def clip\_bid(proposed: np.ndarray, bid: np.ndarray, cfg: dict) -> np.ndarray:\\
+\hspace*{2.20em}"""Step limits relative to the current bid, then absolute [min\_bid, max\_bid]; 2 decimals."""\\
+\hspace*{2.20em}b = cfg["bids"]\\
+\hspace*{2.20em}new = np.clip(proposed, bid * (1 - b["max\_step\_down"]), bid * (1 + b["max\_step\_up"]))\\
+\hspace*{2.20em}new = np.clip(new, b["min\_bid"], b["max\_bid"])\\
+\hspace*{2.20em}return np.round(new, 2)
+\end{codebox}
+
+\section{Appendix B: deliverables and reproducibility}
+
+\begin{qabox}\textsf{\textbf{\color{blue}Question}}\quad Is every commitment of the proposal delivered, and can it be rerun?\par\smallskip\textsf{\textbf{\color{teal}Short answer}}\quad Yes for the committed core scope; the human annotation sample is prepared but not yet labelled. One command rebuilds every table and figure.\end{qabox}
+{\small
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr 0.5000\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.3200\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1800\linewidth-2\tabcolsep\relax}}
+\toprule
+\textsf{\textbf{Requirement of the proposal}} & \textsf{\textbf{Where}} & \textsf{\textbf{Status}} \\ \midrule
+\endfirsthead
+\multicolumn{3}{l}{\textsf{\scriptsize\color{grey}(continued)}} \\ \toprule
+\textsf{\textbf{Requirement of the proposal}} & \textsf{\textbf{Where}} & \textsf{\textbf{Status}} \\ \midrule
+\endhead
+\bottomrule
+\endlastfoot
+Historical-report ingestion (Amazon Search Term schema) & §2.2, data/report\_adapter.py & \stpass{MET} \\
+Exploratory PPC analysis & §2.2, notebooks 01–02, dashboard & \stpass{MET} \\
+Conversion forecasting vs baselines, calibration & §4 & \stpass{MET} \\
+Search-term relevance (TF-IDF vs embeddings) & §5 & \stpass{MET} \\
+Documented labelled evaluation sample & §5 (ESCI); human sheet & \stwarn{PARTLY} \\
+Profit-aware constrained engine with explanations & §3.3, §6 & \stpass{MET} \\
+Comparative evaluation with ablations & §6 & \stpass{MET} \\
+Constraint checks and no-action outcomes recorded & §6.1 & \stpass{MET} \\
+Interactive dashboard with evidence & app/ (Streamlit) & \stpass{MET} \\
+Final report with limitations & this report, §7 & \stpass{MET} \\
+\end{longtable}
+}Rerun: \texttt{make setup esci all} then \texttt{make app} (Python 3.12, uv lockfile, seed 42; about 15 minutes on a laptop from a clean state, most of it relevance encoding and model downloads). Experiment decisions are logged in reports/tables/experiment\_log.md.
+
+
+\subsection*{References}
+\begin{description}[leftmargin=2.6em, labelwidth=2.2em, font=\sffamily\small]\small
+\item[{[1]}] C. K. Reddy et al., “Shopping Queries Dataset: A large-scale ESCI benchmark for improving product search,” arXiv:2206.06588, 2022 (preprint).
+\item[{[2]}] T. Blake, C. Nosko, and S. Tadelis, “Consumer heterogeneity and paid search effectiveness: A large-scale field experiment,” Econometrica, vol. 83, no. 1, pp. 155–174, 2015.
+\item[{[3]}] G. Casella, “An introduction to empirical Bayes data analysis,” The American Statistician, vol. 39, no. 2, pp. 83–87, 1985.
+\item[{[4]}] G. Ke et al., “LightGBM: A highly efficient gradient boosting decision tree,” in Advances in Neural Information Processing Systems, 2017.
+\item[{[5]}] A. N. Angelopoulos and S. Bates, “A gentle introduction to conformal prediction and distribution-free uncertainty quantification,” arXiv:2107.07511, 2021 (preprint).
+\item[{[6]}] S. Robertson and H. Zaragoza, “The probabilistic relevance framework: BM25 and beyond,” Foundations and Trends in Information Retrieval, vol. 3, no. 4, pp. 333–389, 2009.
+\item[{[7]}] N. Reimers and I. Gurevych, “Sentence-BERT: Sentence embeddings using Siamese BERT-networks,” in Proc. EMNLP-IJCNLP, 2019.
+\item[{[8]}] J. Demšar, “Statistical comparisons of classifiers over multiple data sets,” Journal of Machine Learning Research, vol. 7, pp. 1–30, 2006.
+\end{description}
+
+\end{document}

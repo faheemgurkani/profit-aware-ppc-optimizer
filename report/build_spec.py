@@ -525,6 +525,7 @@ decisions = {
                 "calibrated relevance for irrelevant terms is rarely below the 0.35 cut-off, so the full engine almost never negates.",
             ],
         },  # fmt: skip
+        {"type": "pagebreak"},
         {"type": "subsection", "title": "Sensitivity to simulator assumptions", "numbered": True},
         {
             "type": "table",
@@ -658,8 +659,8 @@ appendix_b = {
         },  # fmt: skip
         {
             "type": "p",
-            "text": "Rerun: `make setup esci all` then `make app` (Python 3.12, uv lockfile, seed 42; about 10 minutes on a laptop, most of it "
-            "relevance encoding). Experiment decisions are logged in reports/tables/experiment_log.md.",
+            "text": "Rerun: `make setup esci all` then `make app` (Python 3.12, uv lockfile, seed 42; about 15 minutes on a laptop from a clean state, most of it "
+            "relevance encoding and model downloads). Experiment decisions are logged in reports/tables/experiment_log.md.",
         },  # fmt: skip
     ],
 }

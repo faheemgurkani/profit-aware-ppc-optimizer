@@ -1,6 +1,6 @@
 # Policy metrics (mean over replications)
 
-_Generated from commit `d81c44e`._ SIMULATED scenario estimates; 20 replications × 4 weeks from week 18; common random numbers.
+_Generated from commit `104b539`._ SIMULATED scenario estimates; 20 replications × 4 weeks from week 18; common random numbers.
 
 | policy | true_profit | realised_profit | acos | roas | profit_per_ad_dollar | n_actions | n_negate | n_raise | n_lower | n_harvest | abstention_rate | unsafe_actions | unsafe_per_100_actions | direction_accuracy | false_negation_cost | constraint_violations |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|

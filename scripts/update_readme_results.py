@@ -29,7 +29,7 @@ def main() -> None:
     for p, n in names.items():
         r = pm.loc[p]
         rows.append(
-            f"| {n} | ${r.true_profit:,.0f} | {r.unsafe_actions:.1f} | {r.abstention_rate:.0%} | {int(r.constraint_violations)} |"
+            f"| {n} | {'−' if r.true_profit < 0 else ''}${abs(r.true_profit):,.0f} | {r.unsafe_actions:.1f} | {r.abstention_rate:.0%} | {int(r.constraint_violations)} |"
         )
     block = "\n".join([
         START,

@@ -1,6 +1,6 @@
 # Forecasting — rolling-origin CV (validation folds pooled)
 
-_Generated from commit `b542112`._ SIMULATED data; click-weighted metrics; buckets = clicks in the target week.
+_Generated from commit `3064c7c`._ SIMULATED data; click-weighted metrics; buckets = clicks in the target week.
 
 | model | bucket | n_rows | clicks | mae | rmse | log_loss | brier | ece | mae_vs_truth |
 |---|---|---|---|---|---|---|---|---|---|

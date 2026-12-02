@@ -1,6 +1,6 @@
 # Relevance on the simulator's ESCI-labelled terms (in-domain)
 
-_Generated from commit `b542112`._ n = 1178 pairs.
+_Generated from commit `3064c7c`._ n = 1178 pairs.
 
 | scorer | threshold | precision_rel | recall_rel | f1_rel | precision_irr | recall_irr | f1_irr | macro_f1 | pr_auc | roc_auc |
 |---|---|---|---|---|---|---|---|---|---|---|

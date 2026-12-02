@@ -1,6 +1,6 @@
 # Policy comparison and ablations
 
-_Generated from commit `d81c44e`._ SIMULATED scenario estimates; 20 replications × 4 weeks from week 18; common random numbers.
+_Generated from commit `104b539`._ SIMULATED scenario estimates; 20 replications × 4 weeks from week 18; common random numbers.
 
 | policy | true_profit_mean | unsafe_actions_mean | abstention_rate_mean | acos_mean | profit_diff_vs_full | profit_diff_ci95 | wilcoxon_p | wilcoxon_p_holm |
 |---|---|---|---|---|---|---|---|---|

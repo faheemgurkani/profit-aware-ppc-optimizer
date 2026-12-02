@@ -1,0 +1,166 @@
+{
+ "name": "coursework",
+ "label": "Coursework report for any course (assignment, lab, project, term paper): cover page, abstract, contents, list of figures, Question / Short answer sections, appendices",
+ "layout": "cover",
+ "outputs": [
+  "pdf"
+ ],
+ "citations": "ieee",
+ "fields": [
+  {
+   "key": "university",
+   "ask": "Which university or institution?",
+   "saved": true
+  },
+  {
+   "key": "degree",
+   "ask": "Which degree and programme?",
+   "saved": true
+  },
+  {
+   "key": "student",
+   "ask": "Your name?",
+   "saved": true
+  },
+  {
+   "key": "student_id",
+   "ask": "Your student ID or registration number?",
+   "saved": true
+  },
+  {
+   "key": "course_code",
+   "ask": "Course code?",
+   "saved": "last"
+  },
+  {
+   "key": "course_name",
+   "ask": "Course name?",
+   "saved": "last"
+  },
+  {
+   "key": "professor",
+   "ask": "Professor or instructor?",
+   "saved": "last",
+   "required": false,
+   "default": ""
+  },
+  {
+   "key": "work_type",
+   "ask": "What kind of work is it?",
+   "options": [
+    "Assignment",
+    "Lab",
+    "Project",
+    "Report"
+   ],
+   "default": "Assignment",
+   "required": false
+  },
+  {
+   "key": "assignment_no",
+   "ask": "Assignment, lab or project number (or a word such as Final)?"
+  },
+  {
+   "key": "assignment_title",
+   "ask": "Title of the report?"
+  },
+  {
+   "key": "team_members",
+   "ask": "Is it a group submission? Give each other member's name and ID, separated by semicolons (leave empty if you work alone).",
+   "required": false,
+   "default": ""
+  },
+  {
+   "key": "date",
+   "ask": "Date?",
+   "default": "today"
+  },
+  {
+   "key": "page_limit",
+   "ask": "Page limit set by the course, if any? (decides the layout)",
+   "required": false,
+   "default": ""
+  },
+  {
+   "key": "layout",
+   "ask": "Layout: full (cover page, abstract, contents, list of figures) or compact (no cover or contents, for page-limited work)?",
+   "options": [
+    "full",
+    "compact"
+   ],
+   "required": false,
+   "default": ""
+  },
+  {
+   "key": "citation_style",
+   "ask": "Citation style?",
+   "options": [
+    "IEEE",
+    "APA",
+    "Harvard"
+   ],
+   "default": "IEEE",
+   "saved": true
+  },
+  {
+   "key": "declaration",
+   "ask": "Include a declaration of originality on the cover?",
+   "options": [
+    "no",
+    "yes"
+   ],
+   "default": "no",
+   "saved": true
+  }
+ ],
+ "header": {
+  "left": "{course_code} {course_name}",
+  "centre": "",
+  "right": "{student}"
+ },
+ "footer": {
+  "left": "{degree}, {university}",
+  "centre": "",
+  "right": "Page {page} of {pages}"
+ },
+ "first_page": "none",
+ "cover": {
+  "top": [
+   "{university}",
+   "{degree}"
+  ],
+  "title": "{assignment_title}",
+  "subtitle": "{work_label}: {course_name} ({course_code})",
+  "rows": [
+   [
+    "Student",
+    "{student} ({student_id})"
+   ],
+   [
+    "Team member",
+    "{team_members}"
+   ],
+   [
+    "Date",
+    "{date}"
+   ]
+  ]
+ },
+ "declaration_text": "I, {student} ({student_id}), declare that this assignment is my own work. Every source I used is cited in the references.",
+ "layouts": {
+  "full": [
+   "cover",
+   "abstract",
+   "contents",
+   "list_of_figures",
+   "pagebreak"
+  ],
+  "compact": [
+   "compact_title",
+   "abstract"
+  ]
+ },
+ "compact_page_limit": 5,
+ "float_placement": "H",
+ "wrap_left": true
+}

@@ -1,6 +1,6 @@
 # Model selection (paired bootstrap on per-click log loss)
 
-_Generated from commit `b542112`._ delta > 0 means the candidate is better.
+_Generated from commit `3064c7c`._ delta > 0 means the candidate is better.
 
 | current | candidate | delta_logloss | ci_low | ci_high | delta_sparse_1_4 | accepted |
 |---|---|---|---|---|---|---|

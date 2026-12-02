@@ -1,6 +1,6 @@
 # Interval coverage on the holdout (80 % nominal)
 
-_Generated from commit `b542112`._ beta/engine coverage is of the latent CVR θ (simulator truth); conformal coverage is of observed next-week CVR.
+_Generated from commit `3064c7c`._ beta/engine coverage is of the latent CVR θ (simulator truth); conformal coverage is of observed next-week CVR.
 
 | history_bucket | n | conformal_cov_observed | width_engine | beta_cov_theta | engine_cov_theta |
 |---|---|---|---|---|---|

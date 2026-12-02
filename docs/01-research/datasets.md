@@ -22,13 +22,16 @@
 1. **Relevance task (WS-B).** Use the US locale and the small version. Labels are binarised as E+S → 1 and C+I → 0, and the split is grouped by `query_id` so that no query appears in two splits.
 2. **Simulator seed (WS-A).** Real product titles and descriptions form the catalogue. Each product's *real* judged queries become its search terms, and the ESCI class drives the latent CVR. This gives realistic text, a realistic relevance mix, and a known link between relevance and conversion. The strength of that link is a *simulator assumption*, which is stated in `simulator-design.md` §7.
 
-**Provenance log (fill in during T-A1)**
+**Provenance log (T-A1)**
 | Field | Value |
 |---|---|
-| Download date | |
-| Repo commit hash | |
-| File sizes / row counts | |
-| Subset used (seed, n queries) | |
+| Download date | 2026-12-02 |
+| Source | `media.githubusercontent.com/media/amazon-science/esci-data/main/shopping_queries_dataset/` (Git LFS objects, `main` branch on that date) |
+| File sizes | examples 51,286,808 B; products 1,108,857,465 B (checked by `scripts/download_esci.py`) |
+| Row counts (US) | small: 601,354 pairs / 29,844 queries / 482,105 products; large: 1,818,825 pairs / 97,345 queries / 1,215,851 products |
+| Label mix (US) | small: E 43.5 %, S 35.1 %, I 16.9 %, C 4.5 %; large: E 68.6 %, S 20.3 %, I 8.9 %, C 2.2 % |
+| Judged queries per product | small: median 1 (only 1,683 products with ≥ 8); large: 14,203 products with ≥ 8. **This is why the simulator catalogue uses the large version** |
+| Subsets used | relevance: 5,000 small/US queries (seed 42), grouped 70/15/15 split; simulator: 60 large/US products with ≥ 12 judged queries (seed 42) |
 
 ## 2. Synthetic Sponsored Products reports (simulator output)
 

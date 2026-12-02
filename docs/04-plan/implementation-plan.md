@@ -6,6 +6,18 @@
 
 ---
 
+## Execution status (updated 2 Dec 2026)
+
+The full pipeline has been implemented and run end to end (`make all`), ahead of the schedule below. Results are in `reports/tables/` and `reports/figures/`, and the decisions taken along the way are in `reports/tables/experiment_log.md`.
+
+| Status | Tasks |
+|---|---|
+| **Done** | T-X0, T-A1–T-A11, T-B1–T-B5, T-B7, T-C1–T-C11, T-X2 (references re-checked for the report), T-X3 (report generated from tables), T-X5 prerequisites |
+| **Prepared, team action needed** | **T-B6** 300-pair annotation sheet at `data/labels/annotation_round1.csv`. Three annotators must fill it in, then run notebook 04's κ cell. **T-X1** add collaborators, protect `main`, create the board. **T-X2b** optional classmate rating of explanations. **T-X4** slides and demo recording. Add the course instructor's name to the report cover (`report/answers.json`) |
+| **Deviations** | The catalogue comes from ESCI *large* (ESCI small judges almost every product for one query only). Phrase and broad match are not simulated. `full_asym` is a post-hoc exploratory variant. All are documented in the design docs and the experiment log |
+
+---
+
 ## 0. How we work
 
 - **Workstreams:** **WS-A** data, simulator and forecasting · **WS-B** NLP relevance and annotation · **WS-C** decision engine, dashboard and integration · **X** shared. The team confirms owners in `work-breakdown.md` at the M0 kick-off.

@@ -18,9 +18,11 @@
 | **ECE** | Expected calibration error |
 | **ESCI** | Amazon Shopping Queries Dataset; labels Exact / Substitute / Complement / Irrelevant |
 | **EV/click** | Expected contribution per click = p̂·c − CPC |
+| **full_asym** | Post-hoc exploratory engine variant whose evidence gate blocks only RAISE/NEGATE/HARVEST, letting reversible bid decreases through |
 | **Harvesting** | Promoting a converting search term to its own exact-match keyword |
 | **Match type** | Exact / phrase / broad / auto targeting rule |
 | **Negative keyword** | Term excluded so the ad no longer shows for it |
+| **Hybrid interval** | Engine uncertainty interval: Beta-posterior half-widths re-centred on the selected model's prediction |
 | **Oracle policy** | Simulator-only policy that knows true CVR — an upper bound |
 | **ROAS** | Return on ad spend = sales / spend = 1/ACOS |
 | **Search Term report** | Amazon Ads report of customer queries that produced clicks, per targeting |

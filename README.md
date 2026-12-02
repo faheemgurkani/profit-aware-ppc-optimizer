@@ -4,7 +4,7 @@
 
 SE-807 Machine Learning project (MS-AIAS, NUST) by **Abdul Ahad** (538491), **Abdul Wahab** (624118) and **Muhammad Faheem** (583671).
 
-> **Status:** M0 Bootstrap. The repository structure, research and design docs, and execution plan are in place. Modules are stubs. See [`docs/04-plan/implementation-plan.md`](docs/04-plan/implementation-plan.md).
+> **Status:** the core scope is implemented and evaluated end to end. `make all` rebuilds every table and figure. The work still needing the team is listed in [`docs/04-plan/implementation-plan.md`](docs/04-plan/implementation-plan.md#execution-status-updated-2-dec-2026): the human annotation round, slides and demo, and the instructor name on the report.
 
 ---
 
@@ -46,14 +46,14 @@ flowchart LR
 ## Quickstart
 
 ```bash
-# prerequisites: uv (https://docs.astral.sh/uv/), git
+# prerequisites: uv (https://docs.astral.sh/uv/), git, ~2 GB disk
 make setup        # uv sync + pre-commit hooks
-make test lint    # sanity checks
-make esci         # download ESCI (T-A1)
-make all          # simulate → features → train → relevance → recommend → evaluate
-make app          # Streamlit dashboard
+make test lint    # unit + dashboard smoke tests, ruff
+make esci         # download ESCI (~1.2 GB, Git LFS objects)
+make all          # simulate → relevance → features → train → recommend → evaluate → sensitivity
+make app          # Streamlit dashboard at http://localhost:8501
 ```
-Commands for stages that are not implemented yet exit with a pointer to their task ID.
+A full `make all` takes about 10 minutes on a laptop. Most of that is sentence-embedding encoding, plus a one-time model download from Hugging Face. Every stage is also a CLI command: `uv run ppc --help`.
 
 ## Repository map
 
@@ -76,12 +76,12 @@ Commands for stages that are not implemented yet exit with a pointer to their ta
 
 | Milestone | Target | Status |
 |---|---|---|
-| M0 Bootstrap | 4 Dec 2026 | In progress |
-| M1 Data foundation | 11 Dec 2026 | — |
-| M2 Models | 20 Dec 2026 | — |
-| M3 Decision engine + evaluation | 28 Dec 2026 | — |
-| M4 Dashboard + integration | 1 Jan 2027 | — |
-| M5 Report + release v1.0 | 6 Jan 2027 | — |
+| M0 Bootstrap | 4 Dec 2026 | Done |
+| M1 Data foundation | 11 Dec 2026 | Done |
+| M2 Models | 20 Dec 2026 | Done (human annotation round pending) |
+| M3 Decision engine + evaluation | 28 Dec 2026 | Done |
+| M4 Dashboard + integration | 1 Jan 2027 | Done |
+| M5 Report + release v1.0 | 6 Jan 2027 | Report generated; slides/demo and v1.0 tag pending |
 
 ## Responsible use
 

@@ -1,18 +1,75 @@
-"""Decision-engine safety constraints (T-C2/T-C4). Enabled once the engine exists."""
+"""Decision-engine safety properties (T-C2/T-C4)."""
 
-import pytest
+import numpy as np
+import pandas as pd
 
-
-@pytest.mark.skip(reason="T-C4: enable when decision.engine.recommend is implemented")
-def test_bids_respect_limits_and_step_sizes() -> None:
-    """new_bid ∈ [min_bid, max_bid]; relative change within max_step_up / max_step_down."""
+from ppc_optimizer.decision.rules import count_constraint_violations, decide_actions
 
 
-@pytest.mark.skip(reason="T-C2: enable when decision.rules.decide_action is implemented")
-def test_low_evidence_terms_abstain() -> None:
-    """Terms below min_clicks or with wide intervals get COLLECT_MORE_DATA, never NEGATE."""
+def random_table(n: int, seed: int = 0) -> pd.DataFrame:
+    rng = np.random.default_rng(seed)
+    p = rng.beta(1, 15, n)
+    width = rng.uniform(0, 0.2, n)
+    clicks = rng.integers(0, 200, n)
+    return pd.DataFrame(
+        {
+            "bid": rng.uniform(0.2, 4.0, n).round(2),
+            "clicks_8": clicks,
+            "orders_8": rng.binomial(clicks, p),
+            "spend_8": clicks * 0.8,
+            "sales_8": rng.uniform(0, 500, n),
+            "cpc_est": rng.uniform(0.1, 3, n),
+            "p_hat": p,
+            "p_lo": np.clip(p - width / 2, 0, 1),
+            "p_hi": np.clip(p + width / 2, 0, 1),
+            "contribution": rng.uniform(1, 30, n),
+            "price": rng.uniform(10, 100, n),
+            "relevance_score": rng.uniform(0, 1, n),
+            "match_type": rng.choice(["auto", "exact"], n),
+            "exact_active": rng.random(n) < 0.3,
+            "seller_protected": rng.random(n) < 0.1,
+        }
+    )
 
 
-@pytest.mark.skip(reason="T-C2: relevance alone must never negate")
-def test_relevance_alone_never_negates() -> None:
-    """Low relevance with insufficient conversion evidence must not yield NEGATE."""
+def test_bids_respect_limits_and_step_sizes(dcfg):
+    for abl in ["full", "no_margin", "no_relevance", "no_uncertainty"]:
+        recs = decide_actions(random_table(10_000), dcfg, abl)
+        assert count_constraint_violations(recs, dcfg) == 0
+        assert (
+            recs.loc[recs["action"] == "RAISE", "new_bid"]
+            .ge(recs.loc[recs["action"] == "RAISE", "current_bid"])
+            .all()
+        )
+        assert (
+            recs.loc[recs["action"] == "LOWER", "new_bid"]
+            .lt(recs.loc[recs["action"] == "LOWER", "current_bid"])
+            .all()
+        )
+
+
+def test_low_evidence_terms_abstain(dcfg):
+    t = random_table(5000)
+    recs = decide_actions(t, dcfg)
+    low = t["clicks_8"] < dcfg["evidence"]["min_clicks_bid_change"]
+    assert (recs.loc[low, "action"] == "COLLECT_MORE_DATA").all()
+    assert not (recs.loc[low, "action"] == "NEGATE").any()
+
+
+def test_relevance_alone_never_negates(dcfg):
+    t = random_table(5000)
+    t["relevance_score"] = 0.0
+    t["p_lo"], t["p_hi"] = 0.0, 0.9  # irrelevant but conversion evidence inconclusive
+    recs = decide_actions(t, dcfg)
+    assert not (recs["action"] == "NEGATE").any()
+
+
+def test_seller_protected_keywords_are_never_negated(dcfg):
+    t = random_table(5000)
+    t["seller_protected"] = True
+    assert not (decide_actions(t, dcfg)["action"] == "NEGATE").any()
+
+
+def test_every_recommendation_has_reasons(dcfg):
+    recs = decide_actions(random_table(2000), dcfg)
+    assert recs["reason_codes"].map(len).gt(0).all()

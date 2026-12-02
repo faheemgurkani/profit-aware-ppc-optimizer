@@ -43,7 +43,7 @@ evaluate:  ## Policy evaluation + ablations in the simulator (T-C7, T-C8)
 app:  ## Launch the Streamlit dashboard (T-C9)
 	uv run streamlit run app/Home.py
 
-all: simulate features train relevance recommend evaluate  ## Full pipeline
+all: simulate relevance features train recommend evaluate  ## Full pipeline
 
 clean:  ## Remove generated artefacts (keeps raw/external data)
 	rm -rf data/interim/* data/processed/* data/synthetic/* models/* reports/figures/* reports/tables/*

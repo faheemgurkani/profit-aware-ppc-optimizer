@@ -28,8 +28,9 @@ cycle:
   lookback_weeks: 8
 baselines:
   acos_rule: { target_acos: 0.30, step: 0.10 }
-  fixed_rule: { negate_after_clicks: 10, negate_if_orders: 0, raise_if_acos_below: 0.20, step: 0.10 }
+  fixed_rule: { negate_after_clicks: 10, negate_if_orders: 0, raise_if_acos_below: 0.20, lower_if_acos_above: 0.40, step: 0.10 }
 ablations: [full, no_margin, no_relevance, no_uncertainty]
 evaluation:
+  start_week: 18                  # policies act from week 18 (weeks 0–17 = history with seller drift)
   horizon_weeks: 4
   replications: 20

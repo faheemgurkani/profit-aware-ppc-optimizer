@@ -1,34 +1,42 @@
 """Download the Amazon ESCI Shopping Queries Dataset into data/external/esci (T-A1).
 
-Source: https://github.com/amazon-science/esci-data (Apache-2.0).
-Files: shopping_queries_dataset_{examples,products}.parquet, shopping_queries_dataset_sources.csv
+Source: https://github.com/amazon-science/esci-data (Apache-2.0). The parquet files are
+stored with Git LFS, so they are fetched from the media.githubusercontent.com endpoint.
+
+    uv run python scripts/download_esci.py
 """
 
 from __future__ import annotations
 
+import shutil
 import sys
 import urllib.request
 
 from ppc_optimizer.paths import ESCI
 
-BASE = "https://github.com/amazon-science/esci-data/raw/main/shopping_queries_dataset/"
-FILES = [
-    "shopping_queries_dataset_examples.parquet",
-    "shopping_queries_dataset_products.parquet",
-    "shopping_queries_dataset_sources.csv",
-]
+BASE = "https://media.githubusercontent.com/media/amazon-science/esci-data/main/shopping_queries_dataset/"
+FILES = {
+    "shopping_queries_dataset_examples.parquet": 51_286_808,
+    "shopping_queries_dataset_products.parquet": 1_108_857_465,
+}
 
 
 def main() -> int:
     ESCI.mkdir(parents=True, exist_ok=True)
-    for name in FILES:
+    for name, size in FILES.items():
         dest = ESCI / name
-        if dest.exists():
-            print(f"exists: {dest}")
+        if dest.exists() and dest.stat().st_size == size:
+            print(f"ok (cached): {dest.name}")
             continue
-        print(f"downloading {name} …")
-        urllib.request.urlretrieve(BASE + name, dest)  # noqa: S310 (fixed, trusted URL)
-    print("done; verify file sizes and record the commit hash in docs/01-research/datasets.md")
+        print(f"downloading {name} ({size / 1e6:.0f} MB) …", flush=True)
+        tmp = dest.with_suffix(".part")
+        with urllib.request.urlopen(BASE + name) as r, tmp.open("wb") as fh:  # noqa: S310
+            shutil.copyfileobj(r, fh, length=1 << 20)
+        if tmp.stat().st_size != size:
+            print(f"size mismatch for {name}: {tmp.stat().st_size} != {size}", file=sys.stderr)
+            return 1
+        tmp.rename(dest)
+    print("done")
     return 0
 
 

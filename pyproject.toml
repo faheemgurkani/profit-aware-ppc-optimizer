@@ -59,7 +59,7 @@ extend-exclude = ["notebooks"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "N", "SIM", "NPY", "PD"]
-ignore = ["E501", "N803", "N806"]  # long lines handled by formatter; X_train-style ML names allowed
+ignore = ["E501", "N803", "N806", "PD010"]  # long lines handled by formatter; X_train-style ML names allowed
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -4,7 +4,7 @@
 
 SE-807 Machine Learning project (MS-AIAS, NUST) by **Abdul Ahad** (538491), **Abdul Wahab** (624118) and **Muhammad Faheem** (583671).
 
-> **Status:** the core scope is implemented and evaluated end to end. `make all` rebuilds every table and figure. The work still needing the team is listed in [`docs/04-plan/implementation-plan.md`](docs/04-plan/implementation-plan.md#execution-status-updated-2-dec-2026): the human annotation round, slides and demo, and the instructor name on the report.
+> **Status:** the core scope is implemented and evaluated end to end. `make all` rebuilds every table and figure. Open items (slides and demo, collaborators, optional human annotation round) are tracked as [GitHub issues](https://github.com/faheemgurkani/profit-aware-ppc-optimizer/issues).
 
 ---
 
@@ -100,10 +100,10 @@ A full `make all` takes about 15 minutes on a laptop from a clean state. Most of
 |---|---|---|
 | M0 Bootstrap | 4 Dec 2026 | Done |
 | M1 Data foundation | 11 Dec 2026 | Done |
-| M2 Models | 20 Dec 2026 | Done (human annotation round pending) |
+| M2 Models | 20 Dec 2026 | Done (annotation by a disclosed automated pass) |
 | M3 Decision engine + evaluation | 28 Dec 2026 | Done |
 | M4 Dashboard + integration | 1 Jan 2027 | Done |
-| M5 Report + release v1.0 | 6 Jan 2027 | Report generated; slides/demo and v1.0 tag pending |
+| M5 Report + release v1.0 | 6 Jan 2027 | Report and v1.0 released; slides/demo deferred |
 
 ## Responsible use
 

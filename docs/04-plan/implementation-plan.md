@@ -12,9 +12,9 @@ The full pipeline has been implemented and run end to end (`make all`), ahead of
 
 | Status | Tasks |
 |---|---|
-| **Done** | T-X0, T-A1–T-A11, T-B1–T-B5, T-B7, T-C1–T-C11, T-X2 (all 37 references verified against Crossref, arXiv, JMLR, NeurIPS or publisher records; see literature-review.md §9), T-X3 (report generated from tables), T-X5 prerequisites |
+| **Done** | T-X0, T-A1–T-A11, T-B1–T-B5, T-B7, T-C1–T-C11, T-X2 (all 37 references verified against Crossref, arXiv, JMLR, NeurIPS or publisher records; see literature-review.md §9), T-X3 (report generated from tables), T-X5 (release v1.0) |
 | **Done with a disclosed deviation** | **T-B6**: the 300-pair sample was labelled by an automated pass (`label_assistant`). Binary κ against the human ESCI labels is ≈ 0.69 (`reports/tables/annotation_agreement.md`). The human columns remain open |
-| **Team action / deferred** | **T-X1** add collaborators (usernames needed). **T-X2b** optional classmate rating of explanations. **T-X4** slides and demo recording (deferred) |
+| **Team action / deferred** | **T-X1** done except collaborators and the Projects board: `main` is protected (1 approving review; admins may push) and issues #1–#39 track every task. Collaborators need GitHub usernames; the board needs `gh auth refresh -s project`. **T-X2b** optional classmate rating of explanations. **T-X4** slides and demo recording (deferred) |
 | **Deviations** | The catalogue comes from ESCI *large* (ESCI small judges almost every product for one query only). Phrase and broad match are not simulated. `full_asym` is a post-hoc exploratory variant. All are documented in the design docs and the experiment log |
 
 ---

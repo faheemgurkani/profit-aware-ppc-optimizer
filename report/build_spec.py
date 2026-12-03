@@ -696,12 +696,12 @@ spec = {
     ],
     "references": [
         "C. K. Reddy et al., “Shopping Queries Dataset: A large-scale ESCI benchmark for improving product search,” arXiv:2206.06588, 2022 (preprint).",
-        "T. Blake, C. Nosko, and S. Tadelis, “Consumer heterogeneity and paid search effectiveness: A large-scale field experiment,” Econometrica, vol. 83, no. 1, pp. 155–174, 2015.",
-        "G. Casella, “An introduction to empirical Bayes data analysis,” The American Statistician, vol. 39, no. 2, pp. 83–87, 1985.",
-        "G. Ke et al., “LightGBM: A highly efficient gradient boosting decision tree,” in Advances in Neural Information Processing Systems, 2017.",
+        "T. Blake, C. Nosko, and S. Tadelis, “Consumer heterogeneity and paid search effectiveness: A large-scale field experiment,” Econometrica, vol. 83, no. 1, pp. 155–174, 2015, doi: 10.3982/ECTA12423.",
+        "G. Casella, “An introduction to empirical Bayes data analysis,” The American Statistician, vol. 39, no. 2, pp. 83–87, 1985, doi: 10.1080/00031305.1985.10479400.",
+        "G. Ke et al., “LightGBM: A highly efficient gradient boosting decision tree,” in Advances in Neural Information Processing Systems 30, 2017, pp. 3146–3154.",
         "A. N. Angelopoulos and S. Bates, “A gentle introduction to conformal prediction and distribution-free uncertainty quantification,” arXiv:2107.07511, 2021 (preprint).",
-        "S. Robertson and H. Zaragoza, “The probabilistic relevance framework: BM25 and beyond,” Foundations and Trends in Information Retrieval, vol. 3, no. 4, pp. 333–389, 2009.",
-        "N. Reimers and I. Gurevych, “Sentence-BERT: Sentence embeddings using Siamese BERT-networks,” in Proc. EMNLP-IJCNLP, 2019.",
+        "S. Robertson and H. Zaragoza, “The probabilistic relevance framework: BM25 and beyond,” Foundations and Trends in Information Retrieval, vol. 3, no. 4, pp. 333–389, 2009, doi: 10.1561/1500000019.",
+        "N. Reimers and I. Gurevych, “Sentence-BERT: Sentence embeddings using Siamese BERT-networks,” in Proc. EMNLP-IJCNLP, 2019, pp. 3980–3990, doi: 10.18653/v1/D19-1410.",
         "J. Demšar, “Statistical comparisons of classifiers over multiple data sets,” Journal of Machine Learning Research, vol. 7, pp. 1–30, 2006.",
     ],
 }

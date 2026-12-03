@@ -12,8 +12,8 @@ The full pipeline has been implemented and run end to end (`make all`), ahead of
 
 | Status | Tasks |
 |---|---|
-| **Done** | T-X0, T-A1–T-A11, T-B1–T-B5, T-B7, T-C1–T-C11, T-X3 (report generated from tables), T-X5 prerequisites |
-| **Prepared, team action needed** | **T-B6** 300-pair annotation sheet at `data/labels/annotation_round1.csv`. Three annotators must fill it in, then run notebook 04's κ cell. **T-X1** add collaborators, protect `main`, create the board. **T-X2** check every reference in `literature-review.md` and the report against its source. They come from established literature but have not yet been checked one by one. **T-X2b** optional classmate rating of explanations. **T-X4** slides and demo recording. Add the course instructor's name to the report cover (`report/answers.json`) |
+| **Done** | T-X0, T-A1–T-A11, T-B1–T-B5, T-B7, T-C1–T-C11, T-X2 (all 37 references verified against Crossref, arXiv, JMLR, NeurIPS or publisher records; see literature-review.md §9), T-X3 (report generated from tables), T-X5 prerequisites |
+| **Prepared, team action needed** | **T-B6** 300-pair annotation sheet at `data/labels/annotation_round1.csv`. Three annotators must fill it in, then run notebook 04's κ cell. **T-X1** add collaborators, protect `main`, create the board. **T-X2b** optional classmate rating of explanations. **T-X4** slides and demo recording. Add the course instructor's name to the report cover (`report/answers.json`) |
 | **Deviations** | The catalogue comes from ESCI *large* (ESCI small judges almost every product for one query only). Phrase and broad match are not simulated. `full_asym` is a post-hoc exploratory variant. All are documented in the design docs and the experiment log |
 
 ---

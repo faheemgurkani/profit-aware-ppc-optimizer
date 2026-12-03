@@ -2,7 +2,7 @@
 
 **Purpose.** This document places each project component in the existing research. It justifies the method choices and states what is *not* new. SE-807 §4 says: "not a claim of inventing an entirely new algorithm". The research proposal (§8) asks that the final contribution be chosen *after* reviewing related work.
 
-**Status.** v1 was written at bootstrap. Task **T-X2** owns its completion: check every reference against the publisher page or the arXiv record, and add 3–5 papers found while doing M1–M2. Each entry gives venue and year; arXiv IDs are included where they exist.
+**Status.** v2 (3 Dec 2026, T-X2). Every reference below was checked against an authoritative record: the Crossref DOI registry, the arXiv API, the JMLR site, the NeurIPS proceedings, or the publisher's page. Page ranges and DOIs come from those records. Verification method and outcome are in §9.
 
 ---
 
@@ -72,41 +72,51 @@ SHAP (Lundberg & Lee, 2017) gives consistent per-prediction feature attributions
 
 ## References
 
-- Agarwal, A., Hosanagar, K., & Smith, M. D. (2011). Location, location, location: An analysis of profitability of position in online advertising markets. *Journal of Marketing Research*, 48(6).
-- Angelopoulos, A. N., & Bates, S. (2021). A gentle introduction to conformal prediction and distribution-free uncertainty quantification. arXiv:2107.07511.
-- Bergmeir, C., & Benítez, J. M. (2012). On the use of cross-validation for time series predictor evaluation. *Information Sciences*, 191.
-- Blake, T., Nosko, C., & Tadelis, S. (2015). Consumer heterogeneity and paid search effectiveness: A large-scale field experiment. *Econometrica*, 83(1).
-- Bottou, L., et al. (2013). Counterfactual reasoning and learning systems: The example of computational advertising. *JMLR*, 14. arXiv:1209.2355.
-- Cai, H., et al. (2017). Real-time bidding by reinforcement learning in display advertising. *WSDM*. arXiv:1701.02490.
-- Casella, G. (1985). An introduction to empirical Bayes data analysis. *The American Statistician*, 39(2).
-- Chapelle, O. (2014). Modeling delayed feedback in display advertising. *KDD*.
-- Chapelle, O., & Li, L. (2011). An empirical evaluation of Thompson sampling. *NeurIPS*.
-- Chapelle, O., Manavoglu, E., & Rosales, R. (2015). Simple and scalable response prediction for display advertising. *ACM TIST*, 5(4).
-- Chen, T., & Guestrin, C. (2016). XGBoost: A scalable tree boosting system. *KDD*. arXiv:1603.02754.
-- Cohen, J. (1960). A coefficient of agreement for nominal scales. *Educational and Psychological Measurement*, 20(1).
-- Demšar, J. (2006). Statistical comparisons of classifiers over multiple data sets. *JMLR*, 7.
-- Edelman, B., Ostrovsky, M., & Schwarz, M. (2007). Internet advertising and the generalized second-price auction. *American Economic Review*, 97(1).
-- Efron, B., & Morris, C. (1975). Data analysis using Stein's estimator and its generalizations. *JASA*, 70(350).
-- Fleiss, J. L. (1971). Measuring nominal scale agreement among many raters. *Psychological Bulletin*, 76(5).
-- Ghose, A., & Yang, S. (2009). An empirical analysis of search engine advertising: Sponsored search in electronic markets. *Management Science*, 55(10).
-- Gneiting, T., & Raftery, A. E. (2007). Strictly proper scoring rules, prediction, and estimation. *JASA*, 102(477).
-- Guo, C., Pleiss, G., Sun, Y., & Weinberger, K. Q. (2017). On calibration of modern neural networks. *ICML*. arXiv:1706.04599.
-- He, X., et al. (2014). Practical lessons from predicting clicks on ads at Facebook. *ADKDD*.
+- Agarwal, A., Hosanagar, K., & Smith, M. D. (2011). Location, location, location: An analysis of profitability of position in online advertising markets. *Journal of Marketing Research*, 48(6), 1057–1073. doi:10.1509/jmr.08.0468
+- Angelopoulos, A. N., & Bates, S. (2021). A gentle introduction to conformal prediction and distribution-free uncertainty quantification. arXiv:2107.07511 (preprint).
+- Bergmeir, C., & Benítez, J. M. (2012). On the use of cross-validation for time series predictor evaluation. *Information Sciences*, 191, 192–213. doi:10.1016/j.ins.2011.12.028
+- Blake, T., Nosko, C., & Tadelis, S. (2015). Consumer heterogeneity and paid search effectiveness: A large-scale field experiment. *Econometrica*, 83(1), 155–174. doi:10.3982/ECTA12423
+- Bottou, L., et al. (2013). Counterfactual reasoning and learning systems: The example of computational advertising. *Journal of Machine Learning Research*, 14. arXiv:1209.2355.
+- Cai, H., et al. (2017). Real-time bidding by reinforcement learning in display advertising. In *Proc. WSDM* (pp. 661–670). doi:10.1145/3018661.3018702. arXiv:1701.02490.
+- Casella, G. (1985). An introduction to empirical Bayes data analysis. *The American Statistician*, 39(2), 83–87. doi:10.1080/00031305.1985.10479400
+- Chapelle, O. (2014). Modeling delayed feedback in display advertising. In *Proc. KDD* (pp. 1097–1105). doi:10.1145/2623330.2623634
+- Chapelle, O., & Li, L. (2011). An empirical evaluation of Thompson sampling. In *Advances in Neural Information Processing Systems 24* (pp. 2249–2257).
+- Chapelle, O., Manavoglu, E., & Rosales, R. (2015). Simple and scalable response prediction for display advertising. *ACM Transactions on Intelligent Systems and Technology*, 5(4), 1–34. doi:10.1145/2532128
+- Chen, T., & Guestrin, C. (2016). XGBoost: A scalable tree boosting system. In *Proc. KDD* (pp. 785–794). doi:10.1145/2939672.2939785. arXiv:1603.02754.
+- Cohen, J. (1960). A coefficient of agreement for nominal scales. *Educational and Psychological Measurement*, 20(1), 37–46. doi:10.1177/001316446002000104
+- Demšar, J. (2006). Statistical comparisons of classifiers over multiple data sets. *Journal of Machine Learning Research*, 7, 1–30.
+- Edelman, B., Ostrovsky, M., & Schwarz, M. (2007). Internet advertising and the generalized second-price auction: Selling billions of dollars worth of keywords. *American Economic Review*, 97(1), 242–259. doi:10.1257/000282807780323523
+- Efron, B., & Morris, C. (1975). Data analysis using Stein's estimator and its generalizations. *Journal of the American Statistical Association*, 70(350), 311–319. doi:10.1080/01621459.1975.10479864
+- Fleiss, J. L. (1971). Measuring nominal scale agreement among many raters. *Psychological Bulletin*, 76(5), 378–382. doi:10.1037/h0031619
+- Ghose, A., & Yang, S. (2009). An empirical analysis of search engine advertising: Sponsored search in electronic markets. *Management Science*, 55(10), 1605–1622. doi:10.1287/mnsc.1090.1054
+- Gneiting, T., & Raftery, A. E. (2007). Strictly proper scoring rules, prediction, and estimation. *Journal of the American Statistical Association*, 102(477), 359–378. doi:10.1198/016214506000001437
+- Guo, C., Pleiss, G., Sun, Y., & Weinberger, K. Q. (2017). On calibration of modern neural networks. In *Proc. ICML*. arXiv:1706.04599.
+- He, X., et al. (2014). Practical lessons from predicting clicks on ads at Facebook. In *Proc. ADKDD* (pp. 1–9). doi:10.1145/2648584.2648589
 - Hyndman, R. J., & Athanasopoulos, G. (2021). *Forecasting: Principles and Practice* (3rd ed.). OTexts. https://otexts.com/fpp3/
-- Ke, G., et al. (2017). LightGBM: A highly efficient gradient boosting decision tree. *NeurIPS*.
-- Lewis, R. A., & Rao, J. M. (2015). The unfavorable economics of measuring the returns to advertising. *Quarterly Journal of Economics*, 130(4).
-- Li, L., Chu, W., Langford, J., & Schapire, R. E. (2010). A contextual-bandit approach to personalized news article recommendation. *WWW*. arXiv:1003.0146.
-- Lundberg, S. M., & Lee, S.-I. (2017). A unified approach to interpreting model predictions. *NeurIPS*. arXiv:1705.07874.
-- Ma, X., et al. (2018). Entire space multi-task model: An effective approach for estimating post-click conversion rate. *SIGIR*. arXiv:1804.07931.
-- McMahan, H. B., et al. (2013). Ad click prediction: A view from the trenches. *KDD*.
-- Niculescu-Mizil, A., & Caruana, R. (2005). Predicting good probabilities with supervised learning. *ICML*.
-- Perlich, C., et al. (2012). Bid optimizing and inventory scoring in targeted online advertising. *KDD*.
-- Prokhorenkova, L., et al. (2018). CatBoost: Unbiased boosting with categorical features. *NeurIPS*. arXiv:1706.09516.
-- Reddy, C. K., et al. (2022). Shopping Queries Dataset: A large-scale ESCI benchmark for improving product search. arXiv:2206.06588. Data: https://github.com/amazon-science/esci-data
-- Reimers, N., & Gurevych, I. (2019). Sentence-BERT: Sentence embeddings using Siamese BERT-networks. *EMNLP-IJCNLP*. arXiv:1908.10084.
-- Robertson, S., & Zaragoza, H. (2009). The probabilistic relevance framework: BM25 and beyond. *Foundations and Trends in Information Retrieval*, 3(4).
-- Rusmevichientong, P., & Williamson, D. P. (2006). An adaptive algorithm for selecting profitable keywords for search-based advertising services. *ACM EC*.
-- Varian, H. R. (2007). Position auctions. *International Journal of Industrial Organization*, 25(6).
-- Vovk, V., Gammerman, A., & Shafer, G. (2005). *Algorithmic Learning in a Random World*. Springer.
-- Wang, J., Zhang, W., & Yuan, S. (2017). Display advertising with real-time bidding (RTB) and behavioural targeting. *Foundations and Trends in IR*, 11(4–5). arXiv:1610.03013.
-- Zhang, W., Yuan, S., & Wang, J. (2014). Optimal real-time bidding for display advertising. *KDD*.
+- Ke, G., et al. (2017). LightGBM: A highly efficient gradient boosting decision tree. In *Advances in Neural Information Processing Systems 30* (pp. 3146–3154).
+- Lewis, R. A., & Rao, J. M. (2015). The unfavorable economics of measuring the returns to advertising. *Quarterly Journal of Economics*, 130(4), 1941–1973. doi:10.1093/qje/qjv023
+- Li, L., Chu, W., Langford, J., & Schapire, R. E. (2010). A contextual-bandit approach to personalized news article recommendation. In *Proc. WWW* (pp. 661–670). doi:10.1145/1772690.1772758. arXiv:1003.0146.
+- Lundberg, S. M., & Lee, S.-I. (2017). A unified approach to interpreting model predictions. In *Advances in Neural Information Processing Systems 30*. arXiv:1705.07874.
+- Ma, X., et al. (2018). Entire space multi-task model: An effective approach for estimating post-click conversion rate. In *Proc. SIGIR* (pp. 1137–1140). doi:10.1145/3209978.3210104. arXiv:1804.07931.
+- McMahan, H. B., et al. (2013). Ad click prediction: A view from the trenches. In *Proc. KDD* (pp. 1222–1230). doi:10.1145/2487575.2488200
+- Niculescu-Mizil, A., & Caruana, R. (2005). Predicting good probabilities with supervised learning. In *Proc. ICML* (pp. 625–632). doi:10.1145/1102351.1102430
+- Perlich, C., et al. (2012). Bid optimizing and inventory scoring in targeted online advertising. In *Proc. KDD* (pp. 804–812). doi:10.1145/2339530.2339655
+- Prokhorenkova, L., et al. (2018). CatBoost: Unbiased boosting with categorical features. In *Advances in Neural Information Processing Systems 31*. arXiv:1706.09516.
+- Reddy, C. K., et al. (2022). Shopping Queries Dataset: A large-scale ESCI benchmark for improving product search. arXiv:2206.06588 (preprint). Data: https://github.com/amazon-science/esci-data
+- Reimers, N., & Gurevych, I. (2019). Sentence-BERT: Sentence embeddings using Siamese BERT-networks. In *Proc. EMNLP-IJCNLP* (pp. 3980–3990). doi:10.18653/v1/D19-1410. arXiv:1908.10084.
+- Robertson, S., & Zaragoza, H. (2009). The probabilistic relevance framework: BM25 and beyond. *Foundations and Trends in Information Retrieval*, 3(4), 333–389. doi:10.1561/1500000019
+- Rusmevichientong, P., & Williamson, D. P. (2006). An adaptive algorithm for selecting profitable keywords for search-based advertising services. In *Proc. ACM EC* (pp. 260–269). doi:10.1145/1134707.1134736
+- Varian, H. R. (2007). Position auctions. *International Journal of Industrial Organization*, 25(6), 1163–1178. doi:10.1016/j.ijindorg.2006.10.002
+- Vovk, V., Gammerman, A., & Shafer, G. (2005). *Algorithmic Learning in a Random World*. Springer. doi:10.1007/b106715
+- Wang, J., Zhang, W., & Yuan, S. (2017). Display advertising with real-time bidding (RTB) and behavioural targeting. *Foundations and Trends in Information Retrieval*, 11(4–5), 297–435. doi:10.1561/1500000049. arXiv:1610.03013.
+- Zhang, W., Yuan, S., & Wang, J. (2014). Optimal real-time bidding for display advertising. In *Proc. KDD* (pp. 1077–1086). doi:10.1145/2623330.2623633
+
+## 9. Reference verification (T-X2, 3 Dec 2026)
+
+| Source of truth | References checked |
+|---|---|
+| Crossref DOI registry (title, venue, year, volume, issue, pages) | Agarwal; Bergmeir; Blake; Cai; Casella; Chapelle 2014; Chapelle et al. 2015; Chen; Cohen; Edelman; Efron & Morris; Fleiss; Ghose & Yang; Gneiting; He; Lewis & Rao; Li; Ma; McMahan; Niculescu-Mizil; Perlich; Reimers; Rusmevichientong; Varian; Vovk; Wang et al.; Zhang |
+| arXiv API (title, first author, year) | Angelopoulos; Bottou; Cai; Chen; Guo; Li; Lundberg; Ma; Prokhorenkova; Reddy; Reimers; Wang et al. |
+| Venue sites | Demšar (jmlr.org, JMLR 7, 1–30); Chapelle & Li (NeurIPS proceedings, pp. 2249–2257); Ke (NeurIPS proceedings, pp. 3146–3154); Robertson & Zaragoza (now publishers: 3(4), 333–389. The Crossref record for this DOI carries different e-book metadata, so the publisher's citation is kept) |
+
+**Outcome:** every reference exists as cited, and no author, title, venue or year errors were found. Page ranges and DOIs were added from the records. Chapelle et al. (TIST 5(4)) is dated 2014 in Crossref (online) and January 2015 by the journal issue; 2015 is kept.

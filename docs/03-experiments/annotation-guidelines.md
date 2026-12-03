@@ -38,3 +38,9 @@ These match the ESCI definitions (Reddy et al., 2022), so our in-domain labels c
 ## File format
 
 `pair_id, search_term, product_id, product_title, label_ahad, label_wahab, label_faheem, unsure_ahad, unsure_wahab, unsure_faheem, final_label, notes`
+
+## Status (3 Dec 2026)
+
+`data/labels/annotation_round1.csv` contains 300 pairs. Column `label_assistant` holds a **disclosed automated annotation**: an AI assistant applied this rubric using only the search term and the product title, and **did not** see the ESCI labels. The three human columns are still empty and can be filled at any time. Afterwards, `make annotation` reports Fleiss' and Cohen's κ.
+
+Agreement of the automated pass with Amazon's human ESCI labels (255 pairs that have one) is in `reports/tables/annotation_agreement.md`: binary (E+S vs C+I) κ ≈ 0.69, 4-class κ ≈ 0.56. The automated labels must not be presented as human judgements.

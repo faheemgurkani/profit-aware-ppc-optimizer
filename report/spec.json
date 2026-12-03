@@ -582,7 +582,7 @@
       "The table above gives the share predicted relevant per ESCI class: all scorers separate Irrelevant from Exact, but Complements are mostly scored as relevant.",
       "Cross-encoder on a 300-query subsample: macro-F1 0.601 vs MiniLM 0.594 — no gain for ~100× the cost.",
       "In-domain (simulator terms with real ESCI labels): MiniLM macro-F1 0.660, PR-AUC 0.954.",
-      "A 300-pair human annotation sheet is prepared for the team; agreement (κ) is reported once it is labelled."
+      "In-domain annotation sample: 300 (term, product) pairs were labelled E/S/C/I by a disclosed **automated** pass (an AI assistant following the team's guidelines, without seeing the ESCI labels). On the 255 pairs with human ESCI labels it agrees 93% of the time on relevant vs not (Cohen's κ 0.69; 4-class κ 0.56). The three human annotation columns remain available for the team."
      ]
     }
    ]
@@ -832,7 +832,7 @@
       "**Simulated outcomes.** The bid response, CPC model, attribution and the relevance–conversion link are assumptions; no real seller data was used.",
       "**Attributed, not incremental, profit.** The simulator treats attributed sales as incremental; field studies show this overstates real returns [2].",
       "**Relevance threshold.** The 0.35 negation cut-off was set before calibration; tune it on validation data with the team's annotated sample.",
-      "**Human annotation pending.** The 300-pair in-domain sheet still needs the three annotators; κ will be added when complete.",
+      "**Annotation.** The in-domain sample was labelled by an automated pass, not by people; its agreement with Amazon's human labels is substantial but not perfect, and human labels would strengthen it.",
       "**Next.** Confirm the asymmetric gate in a fresh pre-registered run; test on authorised real reports through the existing adapter; extensions (LLM explainer, bandits, Ads API) follow the roadmap."
      ]
     }
@@ -918,8 +918,8 @@
       ],
       [
        "Documented labelled evaluation sample",
-       "§5 (ESCI); human sheet",
-       "{{partly}}"
+       "§5 (ESCI + 300-pair automated sample)",
+       "{{met}}"
       ],
       [
        "Profit-aware constrained engine with explanations",

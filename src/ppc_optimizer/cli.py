@@ -354,6 +354,56 @@ def evaluate(
     _say(f"evaluation done in {time.perf_counter() - t0:.0f}s")
 
 
+@app.command()
+def annotation(config: str = "relevance.yaml") -> None:
+    """Agreement statistics for the in-domain annotation sheet (T-B6).
+
+    Compares the disclosed automated pass (``label_assistant``) with Amazon's human ESCI labels on
+    the pairs whose label comes from ESCI (sampled negatives carry an *assumed* label and are
+    reported separately), checks the selected relevance scorer against the annotations, and — once
+    the three human columns are filled — computes Fleiss' and pairwise Cohen's kappa.
+    """
+    from ppc_optimizer.evaluation.reporting import write_table
+    from ppc_optimizer.relevance.evaluate import cohen_kappa, evaluate_relevance, fleiss_kappa
+
+    load_config(config)  # validates the config path
+    sheet = pd.read_csv(LABELS / "annotation_round1.csv", dtype=str).fillna("")
+    rel = pd.read_parquet(PROCESSED / "relevance.parquet")
+    df = sheet.merge(rel, on=["product_id", "search_term"], how="left")
+    rows = []
+    binar = lambda s: s.isin(["E", "S"]).astype(int).to_numpy()  # noqa: E731
+    for src, g in [
+        ("ESCI human label", df[df["label_source"] == "esci"]),
+        ("sampled negative (assumed I)", df[df["label_source"] == "sampled"]),
+    ]:
+        a, gold = g["label_assistant"], g["esci_label"]
+        rows.append({"comparison": f"assistant vs {src}", "n": len(g), "accuracy_4class": float((a == gold).mean()),
+                     "kappa_4class": cohen_kappa(a.to_numpy(), gold.to_numpy()) if src.startswith("ESCI") else float("nan"),
+                     "accuracy_binary": float((binar(a) == binar(gold)).mean()),
+                     "kappa_binary": cohen_kappa(binar(a), binar(gold)) if src.startswith("ESCI") else float("nan")})  # fmt: skip
+    write_table(pd.DataFrame(rows), "annotation_agreement",
+                "In-domain annotation: automated (assistant) pass vs Amazon ESCI labels",
+                "Assistant labels are a disclosed automated annotation, not human labels. Binary: E+S = relevant.")  # fmt: skip
+    import pickle
+
+    with open(MODELS / "relevance_calibrators.pkl", "rb") as fh:
+        art = pickle.load(fh)
+    y = binar(df["label_assistant"])
+    sc = {n: df[f"{n}_prob"].to_numpy() for n in ["R1_tfidf", "R2_bm25", "R3_minilm"]}
+    m = evaluate_relevance(sc, y, {n: art["thresholds"][n] for n in sc})
+    write_table(m, "relevance_vs_assistant_labels", "Relevance scorers on the 300 in-domain pairs (assistant labels as reference)",
+                f"n = {len(df)}; thresholds from ESCI-val.")  # fmt: skip
+    human = ["label_ahad", "label_wahab", "label_faheem"]
+    done = df[(df[human] != "").all(axis=1)]
+    if len(done):
+        cats = ["E", "S", "C", "I"]
+        counts = np.stack([sum((done[c] == k).astype(int) for c in human) for k in cats], axis=1)
+        _say(f"human annotation: n={len(done)}, Fleiss kappa={fleiss_kappa(counts):.3f}")
+    else:
+        _say("human annotation columns are empty — Fleiss kappa not computed")
+    _say(f"annotation agreement written ({len(df)} pairs)")
+
+
 SENSITIVITY = {
     # (a) weak relevance→CVR link: ESCI classes much closer in latent CVR (threat R3)
     "weak_relevance_link": {"latent_cvr": {"E": {"a": 3.0, "b": 22.0}, "S": {"a": 2.5, "b": 25.0},

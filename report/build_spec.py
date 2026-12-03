@@ -71,6 +71,8 @@ ab = csv("policy_ablation_summary").set_index("policy")
 sens = csv("policy_sensitivity")
 shap = csv("forecast_shap_importance")
 acts = csv("recommendation_action_counts")
+ann = csv("annotation_agreement").set_index("comparison")
+ann_e = ann.loc["assistant vs ESCI human label"]
 
 rep = pd.read_parquet(ROOT / "data" / "synthetic" / "search_term_report.parquet")
 gt = pd.read_parquet(ROOT / "data" / "synthetic" / "ground_truth.parquet")
@@ -438,7 +440,10 @@ relevance = {
                 f"{f(rel_ce.set_index('scorer').loc['R3_minilm', 'macro_f1'])} — no gain for ~100× the cost.",
                 f"In-domain (simulator terms with real ESCI labels): MiniLM macro-F1 {f(rel_in.set_index('scorer').loc['R3_minilm', 'macro_f1'])}, PR-AUC "
                 f"{f(rel_in.set_index('scorer').loc['R3_minilm', 'pr_auc'])}.",
-                "A 300-pair human annotation sheet is prepared for the team; agreement (κ) is reported once it is labelled.",
+                f"In-domain annotation sample: 300 (term, product) pairs were labelled E/S/C/I by a disclosed **automated** pass (an AI assistant "
+            f"following the team's guidelines, without seeing the ESCI labels). On the {int(ann_e['n'])} pairs with human ESCI labels it agrees "
+            f"{pct(ann_e['accuracy_binary'], 0)} of the time on relevant vs not (Cohen's κ {f(ann_e['kappa_binary'], 2)}; 4-class κ {f(ann_e['kappa_4class'], 2)}). "
+            "The three human annotation columns remain available for the team.",
             ],
         },  # fmt: skip
     ],
@@ -590,7 +595,7 @@ discussion = {
                 "**Simulated outcomes.** The bid response, CPC model, attribution and the relevance–conversion link are assumptions; no real seller data was used.",
                 "**Attributed, not incremental, profit.** The simulator treats attributed sales as incremental; field studies show this overstates real returns [2].",
                 "**Relevance threshold.** The 0.35 negation cut-off was set before calibration; tune it on validation data with the team's annotated sample.",
-                "**Human annotation pending.** The 300-pair in-domain sheet still needs the three annotators; κ will be added when complete.",
+                "**Annotation.** The in-domain sample was labelled by an automated pass, not by people; its agreement with Amazon's human labels is substantial but not perfect, and human labels would strengthen it.",
                 "**Next.** Confirm the asymmetric gate in a fresh pre-registered run; test on authorised real reports through the existing adapter; extensions "
                 "(LLM explainer, bandits, Ads API) follow the roadmap.",
             ],
@@ -653,7 +658,7 @@ appendix_b = {
                 ["Exploratory PPC analysis", "§2.2, notebooks 01–02, dashboard", "{{met}}"],
                 ["Conversion forecasting vs baselines, calibration", "§4", "{{met}}"],
                 ["Search-term relevance (TF-IDF vs embeddings)", "§5", "{{met}}"],
-                ["Documented labelled evaluation sample", "§5 (ESCI); human sheet", "{{partly}}"],
+                ["Documented labelled evaluation sample", "§5 (ESCI + 300-pair automated sample)", "{{met}}"],
                 ["Profit-aware constrained engine with explanations", "§3.3, §6", "{{met}}"],
                 ["Comparative evaluation with ablations", "§6", "{{met}}"],
                 ["Constraint checks and no-action outcomes recorded", "§6.1", "{{met}}"],

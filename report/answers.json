@@ -5,7 +5,7 @@
   "student_id": "583671",
   "course_code": "SE-807",
   "course_name": "Machine Learning",
-  "professor": "",
+  "professor": "Dr. Neelma Naz",
   "work_type": "Project",
   "assignment_no": "Final",
   "assignment_title": "Machine Learning for Profit-Aware Amazon PPC Optimization",
@@ -14,5 +14,6 @@
   "page_limit": "",
   "layout": "full",
   "citation_style": "IEEE",
-  "declaration": "no"
+  "declaration": "no",
+  "team_list": "Muhammad Faheem (583671), Abdul Ahad (538491), Abdul Wahab (624118)"
 }

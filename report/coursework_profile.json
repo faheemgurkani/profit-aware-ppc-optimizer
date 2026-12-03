@@ -28,6 +28,10 @@
    "saved": true
   },
   {
+   "key": "team_list",
+   "ask": "All team members with IDs, comma-separated (shown under one 'Team Members' heading)?"
+  },
+  {
    "key": "course_code",
    "ask": "Course code?",
    "saved": "last"
@@ -40,9 +44,7 @@
   {
    "key": "professor",
    "ask": "Professor or instructor?",
-   "saved": "last",
-   "required": false,
-   "default": ""
+   "saved": "last"
   },
   {
    "key": "work_type",
@@ -133,12 +135,12 @@
   "subtitle": "{work_label}: {course_name} ({course_code})",
   "rows": [
    [
-    "Student",
-    "{student} ({student_id})"
+    "Team Members",
+    "{team_list}"
    ],
    [
-    "Team member",
-    "{team_members}"
+    "Instructor",
+    "{professor}"
    ],
    [
     "Date",

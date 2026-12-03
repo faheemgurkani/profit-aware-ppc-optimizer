@@ -4,8 +4,12 @@ Every number in the report is read from reports/tables/* or data/ here — never
 Build the PDF with the report-builder (coursework profile):
 
     uv run python report/build_spec.py
-    python <report-builder>/scripts/build_report.py report/spec.json --profile coursework \
-        --answers report/answers.json --out report --name final_report --pdf
+    python <report-builder>/scripts/build_report.py report/spec.json \
+        --profile report/coursework_profile.json --answers report/answers.json \
+        --out report --name final_report --pdf
+
+``coursework_profile.json`` is the coursework profile with one "Team Members" row (all three
+members) and an "Instructor" row on the cover.
 """
 
 from __future__ import annotations

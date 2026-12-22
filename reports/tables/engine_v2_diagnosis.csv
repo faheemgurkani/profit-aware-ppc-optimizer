@@ -1,0 +1,14 @@
+metric,value
+seeds,2000-2004
+abstention_rate,0.8699924153623388
+abstain_share_click_gate,0.987358827025956
+abstain_median_clicks,2.0
+abstain_confident_unprofitable_n,9536
+abstain_confident_unprofitable_correct,0.9675964765100671
+abstain_confident_profitable_n,3076
+abstain_confident_profitable_correct,0.8455786736020806
+auc_relevance_sparse,0.6675129992809958
+auc_relevance_rich,0.4849668076646586
+extra_negations_without_veto_n,262
+extra_negations_without_veto_correct,0.9770992366412213
+mean_relevance_label_I,0.4832369809887124

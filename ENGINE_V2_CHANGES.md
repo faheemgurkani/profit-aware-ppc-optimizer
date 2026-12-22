@@ -19,7 +19,7 @@ We diagnosed both on **development seeds 2000–2004**, joining every decision t
 
 | Finding | Value |
 |---|---|
-| Abstentions caused by the hard "< 15 clicks" gate | **98 %** (median abstained term: 2 clicks) |
+| Abstentions caused by the hard "< 15 clicks" gate | **99 %** (median abstained term: 2 clicks) |
 | Abstained terms whose EV interval was already confidently negative, and how often that was correct | 9,536 terms, **97 %** truly unprofitable |
 | Abstained terms whose EV interval was already confidently positive, and how often that was correct | 3,076 terms, **85 %** truly profitable |
 | Relevance → truly profitable, AUC on sparse terms (< 15 clicks) | **0.67** (informative) |
@@ -104,9 +104,9 @@ Statistics as in v1: paired Wilcoxon signed-rank with Holm correction, plus boot
 |---|---|---|---|---|---|---|
 | `full` (v1) | $1,274 | 3.4 | 81 | 0.856 | 87 % | 0 |
 | `full_asym` (v1, post-hoc) | $2,052 | 2.4 | 796 | 0.773 | 36 % | 0 |
-| `v2` | $2,027 | 34.3 | 251 | 0.871 | 62 % | 0 |
+| `v2` | $2,027 | 34.2 | 251 | 0.871 | 62 % | 0 |
 | **`v2_safe`** | **$1,933** | **4.9** | **224** | **0.870** | **67 %** | **0** |
-| `v2_safe_norel` | $1,914 | 3.7 | 228 | 0.867 | 67 % | 0 |
+| `v2_safe_norel` | $1,914 | 3.6 | 228 | 0.867 | 67 % | 0 |
 | `no_uncertainty` | $2,224 | 131.7 | 987 | 0.773 | 0 % | 0 |
 | `acos_only` | $636 | 411.1 | 1,429 | 0.706 | 0 % | 0 |
 | `fixed_rule` | $634 | 281.1 | 330 | 0.754 | 0 % | 0 |

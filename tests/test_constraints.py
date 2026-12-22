@@ -3,7 +3,7 @@
 import numpy as np
 import pandas as pd
 
-from ppc_optimizer.decision.rules import count_constraint_violations, decide_actions
+from ppc_optimizer.decision.rules import V2, count_constraint_violations, decide_actions
 
 
 def random_table(n: int, seed: int = 0) -> pd.DataFrame:
@@ -33,7 +33,7 @@ def random_table(n: int, seed: int = 0) -> pd.DataFrame:
 
 
 def test_bids_respect_limits_and_step_sizes(dcfg):
-    for abl in ["full", "no_margin", "no_relevance", "no_uncertainty", "full_asym"]:
+    for abl in ["full", "no_margin", "no_relevance", "no_uncertainty", "full_asym", *V2]:
         recs = decide_actions(random_table(10_000), dcfg, abl)
         assert count_constraint_violations(recs, dcfg) == 0
         assert (

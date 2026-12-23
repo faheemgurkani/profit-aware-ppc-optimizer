@@ -1,4 +1,8 @@
-.venv removed on 2026-12-13 to save space (Python 3.12.15).
-Exact package list saved in requirements-frozen.txt.
-Rebuild it from this folder with:
+Rebuilding the virtual environment (Python 3.12.15)
+
+The .venv folder is not in git. If it is missing or broken, rebuild it from this folder with:
   uv sync
+
+requirements-frozen.txt keeps the exact package list the results were produced with,
+for reference or for a pip-based install:
+  python3.12 -m venv .venv && .venv/bin/pip install -r requirements-frozen.txt

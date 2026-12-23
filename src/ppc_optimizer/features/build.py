@@ -130,6 +130,16 @@ def build_model_table(
         pri, columns=["week_idx", "product_id", "eb_alpha", "eb_beta", "prod_cvr_8", "global_cvr_8"]
     )
     out = out.merge(pri, on=["week_idx", "product_id"], how="left")
+    rel_thr = cfg.get("features", {}).get("eb_prior_relevance_threshold")
+    if rel_thr is not None and out["relevance_score"].notna().any():
+        # relevance-informed prior (engine v2r): one prior per (product, relevant / not relevant)
+        # stratum, falling back to the product prior when a stratum is too small to fit.
+        hi = (out["relevance_score"].fillna(0.5) >= rel_thr).to_numpy()
+        for _wk, g in out.groupby("week_idx"):
+            for (_pid, _h), gs in g.groupby([g["product_id"], hi[g.index]]):
+                fb = (gs["eb_alpha"].iloc[0], gs["eb_beta"].iloc[0])
+                a, b = fit_beta_prior(gs["_o8"].to_numpy(), gs["_k8"].to_numpy(), fallback=fb)
+                out.loc[gs.index, ["eb_alpha", "eb_beta"]] = (a, b)
     out["eb_mean"] = (out["eb_alpha"] + out["_o8"]) / (
         out["eb_alpha"] + out["eb_beta"] + out["_k8"]
     )

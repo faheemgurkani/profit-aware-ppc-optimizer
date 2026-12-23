@@ -18,6 +18,7 @@ import json
 from pathlib import Path
 
 import pandas as pd
+import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 T = ROOT / "reports" / "tables"
@@ -96,6 +97,35 @@ sim = {
     "budget": (gt["budget_limited_days"] > 0).mean(),
 }
 
+# engine v2 (Section 7): written by scripts/engine_v2_diagnose.py and scripts/engine_v2_experiment.py
+dcfg = yaml.safe_load((ROOT / "configs" / "decision.yaml").read_text())
+v2diag = csv("engine_v2_diagnosis").set_index("metric")["value"].replace({"2000-2004": "2000–2004"})
+v2d = {k: float(v) for k, v in v2diag.items() if k != "seeds"}
+v2m = csv("engine_v2_confirm_base_means").set_index("policy")
+v2p = csv("engine_v2_confirm_base_paired").set_index("v2_safe_minus")
+v2dev = csv("engine_v2_dev_base_means").set_index("policy")
+_v2rep = csv("engine_v2_confirm_base_by_rep")
+_v2devrep = csv("engine_v2_dev_base_by_rep")
+V2_SCEN = ["weak_relevance_link", "high_noise", "short_history"]
+v2sens = {sc: (csv(f"engine_v2_sensitivity_{sc}_means").set_index("policy"),
+               csv(f"engine_v2_sensitivity_{sc}_paired").set_index("v2_safe_minus"),
+               csv(f"engine_v2_sensitivity_{sc}_by_rep")) for sc in V2_SCEN}  # fmt: skip
+
+
+def seeds(by_rep: pd.DataFrame) -> str:
+    return f"{by_rep['seed'].min()}–{by_rep['seed'].max()}"
+
+
+def pval(x: float) -> str:
+    return "< 0.001" if x < 0.001 else f(x)
+
+
+n_v2 = _v2rep["replication"].nunique()
+n_v2s = v2sens[V2_SCEN[0]][2]["replication"].nunique()
+v2s, v2full = v2m.loc["v2_safe"], v2m.loc["full"]
+d_full, d_norel, d_asym = v2p.loc["full"], v2p.loc["v2_safe_norel"], v2p.loc["full_asym"]
+ev_cfg, thr_v2 = dcfg["evidence"], dcfg["engine_v2"]["relevance_threshold"]
+
 sel_m = fsum["selected_model"]
 tall = test[test["bucket"] == "all"].set_index("model")
 t14 = test[test["bucket"] == "1-4"].set_index("model")
@@ -155,6 +185,12 @@ summary = {
                     f"ACOS-only {money(acos_b['true_profit'])}, unsafe {f(acos_b['unsafe_actions'], 1)}",
                 ],
                 [
+                    "Engine v2 (Section 7)",
+                    "Interval-based evidence gate",
+                    f"true profit {money(v2s['true_profit'])}, wrong actions {f(v2s['wrong_actions'], 0)}",
+                    f"original engine {money(v2full['true_profit'])} on the same runs",
+                ],
+                [
                     "Relevance",
                     "MiniLM bi-encoder",
                     f"ESCI macro-F1 {f(relx.loc[rsel, 'macro_f1'])}, PR-AUC {f(relx.loc[rsel, 'pr_auc'])}",
@@ -172,14 +208,17 @@ summary = {
                 f"{money(-ab.loc['fixed_rule', 'profit_diff_vs_full'])} per 4-week horizon (20 replications, Holm-adjusted p < 0.001), with "
                 f"{f(full['unsafe_actions'], 1)} unsafe actions vs {f(acos_b['unsafe_actions'], 1)} and {f(fixed_b['unsafe_actions'], 1)}.",
                 f"**Weak spot.** The symmetric evidence gate abstains on {pct(full['abstention_rate'], 0)} of terms and leaves profit on the table: removing it earns "
-                f"{money(ab.loc['no_uncertainty', 'profit_diff_vs_full'])} more but with {f(pm.loc['no_uncertainty', 'unsafe_actions'], 0)} unsafe actions; "
-                f"margin and relevance contributed little in this simulator.",
+                f"{money(ab.loc['no_uncertainty', 'profit_diff_vs_full'])} more but with {f(pm.loc['no_uncertainty', 'unsafe_actions'], 0)} unsafe actions. "
+                f"Margin made no significant difference, and removing relevance raised profit by {money(ab.loc['no_relevance', 'profit_diff_vs_full'])}.",
+                f"**Engine v2.** Using the uncertainty interval itself as the evidence gate earned {money(d_full['mean_diff'])} more than the original engine "
+                f"in a held-out confirmation on {n_v2} untouched replications (wins {d_full['wins']}), with abstention down to {pct(v2s['abstention_rate'], 0)}. "
+                f"Relevance no longer reduces profit but adds no significant gain ({money(d_norel['mean_diff'])}, Holm p = {pval(d_norel['p_holm'])}).",
             ],
         },  # fmt: skip
         {
             "type": "callout",
             "title": "How to read these numbers",
-            "text": "All policy results are simulated scenario estimates. The simulator's assumptions (Section 7.1) drive them, so they show "
+            "text": "All policy results are simulated scenario estimates. The simulator's assumptions (Section 8.1) drive them, so they show "
             "how the method behaves, not what a real seller would gain; a real-world claim needs a controlled live test [2].",
         },  # fmt: skip
     ],
@@ -527,7 +566,7 @@ decisions = {
                 f"**Uncertainty gates.** Removing them raised profit by {money(ab.loc['no_uncertainty', 'profit_diff_vs_full'])} but unsafe actions rose from "
                 f"{f(full['unsafe_actions'], 1)} to {f(pm.loc['no_uncertainty', 'unsafe_actions'], 1)} per horizon. The gates do prevent premature changes, at a profit cost.",
                 f"**Asymmetric gate (post-hoc, exploratory).** Letting bid decreases through on thin evidence recovered {money(ab.loc['full_asym', 'profit_diff_vs_full'])} "
-                f"with {f(pm.loc['full_asym', 'unsafe_actions'], 1)} unsafe actions — the best trade-off observed, but chosen after seeing a smoke run, so it needs confirmation.",
+                f"with {f(pm.loc['full_asym', 'unsafe_actions'], 1)} unsafe actions, but chosen after seeing a smoke run; Section 7 shows it achieves this by lowering bids on many truly profitable terms.",
                 f"**Margin.** The ACOS-proxy ablation differed by {money(ab.loc['no_margin', 'profit_diff_vs_full'])} (Holm p = {f(ab.loc['no_margin', 'wilcoxon_p_holm'])}): "
                 "not significant here, because simulated margins cluster near the 30% ACOS target.",
                 f"**Relevance.** Dropping relevance from the negation and harvest rules raised profit by {money(ab.loc['no_relevance', 'profit_diff_vs_full'])}: "
@@ -567,6 +606,133 @@ decisions = {
     ],
 }
 
+V2_ORDER = ["full", "full_asym", "v2", "v2_safe", "v2_safe_norel", "no_uncertainty", "acos_only", "fixed_rule", "oracle"]
+V2NAMES = {**PNAMES, "full": "Original engine (Section 6)", "full_asym": "Asymmetric gate (post-hoc)",
+           "v2": "v2: interval gate, early raise allowed", "v2_safe": "v2_safe (proposed)",
+           "v2_safe_norel": "v2_safe without relevance"}  # fmt: skip
+v2_rows = []
+for p in V2_ORDER:
+    r = v2m.loc[p]
+    diff = "—" if p not in v2p.index else f"{money(v2p.loc[p, 'mean_diff'])} {v2p.loc[p, 'ci95']}"
+    v2_rows.append([V2NAMES[p], money(r["true_profit"]), diff, f(r["unsafe_actions"], 1), f(r["wrong_actions"], 0),
+                    f(r["direction_accuracy"]), pct(r["abstention_rate"], 0)])  # fmt: skip
+v2_sens_rows = []
+for sc in V2_SCEN:
+    m, pr, _ = v2sens[sc]
+    v2_sens_rows.append([sc.replace("_", " "), money(m.loc["full", "true_profit"]), money(m.loc["v2_safe", "true_profit"]),
+                         money(m.loc["full_asym", "true_profit"]), money(m.loc["v2_safe_norel", "true_profit"]),
+                         f"{f(m.loc['v2_safe', 'wrong_actions'], 0)} / {f(m.loc['full_asym', 'wrong_actions'], 0)}"])  # fmt: skip
+v2_sens_wins = ", ".join(v2sens[sc][1].loc["full", "wins"] for sc in V2_SCEN)
+engine_v2 = {
+    "title": "Engine v2: the uncertainty interval as the evidence gate",
+    "blocks": [
+        {
+            "type": "qa",
+            "question": "Can the engine act on more terms without giving up safety, and does relevance help once it is used where it carries information?",
+            "answer": f"Yes to the first: a redesigned engine (v2_safe) that uses the EV interval itself as the evidence gate earned {money(d_full['mean_diff'])} "
+            f"more true profit than the original engine in a held-out confirmation ({n_v2} replications, wins {d_full['wins']}), abstained on "
+            f"{pct(v2s['abstention_rate'], 0)} instead of {pct(v2full['abstention_rate'], 0)} of terms and made no constraint violations. No to the second: "
+            f"relevance no longer reduces profit, but it adds no significant gain ({money(d_norel['mean_diff'])}, Holm p = {pval(d_norel['p_holm'])}).",
+        },  # fmt: skip
+        {"type": "subsection", "title": "Diagnosis of the original engine", "numbered": True},
+        {
+            "type": "p",
+            "text": "Section 6 showed two weaknesses: the engine abstained on most terms, and removing relevance raised profit. We diagnosed both on "
+            f"development seeds {v2diag['seeds']}, joining every decision to the simulator's true conversion rate (scripts/engine_v2_diagnose.py).",
+        },  # fmt: skip
+        {
+            "type": "list",
+            "items": [
+                f"**A redundant evidence gate.** {pct(v2d['abstain_share_click_gate'], 0)} of abstentions came from the {ev_cfg['min_clicks_bid_change']}-click "
+                f"minimum (median abstained term: {f(v2d['abstain_median_clicks'], 0)} clicks in 8 weeks). On {v2d['abstain_confident_unprofitable_n']:,.0f} abstained terms "
+                f"the EV interval was already entirely negative, and {pct(v2d['abstain_confident_unprofitable_correct'], 0)} of them were truly unprofitable; on "
+                f"{v2d['abstain_confident_profitable_n']:,.0f} it was entirely positive, and {pct(v2d['abstain_confident_profitable_correct'], 0)} were truly profitable. "
+                "The interval already accounts for sample size; the click count discarded decisions it had made safely.",
+                f"**Relevance used where it carries no information.** Relevance separates truly profitable from unprofitable terms while data are sparse "
+                f"(AUC {f(v2d['auc_relevance_sparse'], 2)} below 15 clicks) but not once a term has history (AUC {f(v2d['auc_relevance_rich'], 2)}). The original "
+                f"engine consulted it only as a negation veto for terms with at least {ev_cfg['min_clicks_negate']} clicks, and its {dcfg['negation']['max_relevance']} cut-off "
+                f"lay below the mean score of irrelevant (I) terms ({f(v2d['mean_relevance_label_I'], 2)}). The {v2d['extra_negations_without_veto_n']:,.0f} negations made "
+                f"without the veto were correct {pct(v2d['extra_negations_without_veto_correct'])} of the time.",
+            ],
+        },  # fmt: skip
+        {"type": "subsection", "title": "Design", "numbered": True},
+        {
+            "type": "table",
+            "headers": ["Rule", "Original engine", "v2_safe"],
+            "widths": [0.22, 0.36, 0.42],
+            "size": "small",
+            "rows": [
+                ["Evidence gate", f"abstain if < {ev_cfg['min_clicks_bid_change']} clicks or interval width > {ev_cfg['max_interval_width']}",
+                 f"abstain only if width > {ev_cfg['max_interval_width']}, or < {ev_cfg['min_clicks_bid_change']} clicks and the EV interval contains zero"],
+                ["Early action on sparse data", "none", "a confident LOWER only (EV_hi < 0): reversible and cost-saving; no early RAISE"],
+                ["Negation", f"EV_hi < 0, relevance < {dcfg['negation']['max_relevance']} and ≥ {ev_cfg['min_clicks_negate']} clicks",
+                 f"EV_hi < 0 and ≥ {ev_cfg['min_clicks_negate']} clicks, or ≥ {ev_cfg['min_clicks_bid_change']} clicks when relevance < {thr_v2}"],
+                ["Relevance threshold", f"{dcfg['negation']['max_relevance']}, set by hand", f"{thr_v2}, the MiniLM threshold tuned on ESCI validation"],
+                ["Bid and step limits", "Section 3.3", "unchanged"],
+            ],
+        },  # fmt: skip
+        {
+            "type": "p",
+            "text": "We also tested v2, which additionally allows a confident early RAISE; a relevance-informed empirical-Bayes prior (one prior per product and "
+            "relevance class); and three controls that remove relevance: every term treated as relevant, every term treated as irrelevant (early negation "
+            "for all), and no relevance anywhere, neither as a forecasting feature nor in the rules (v2_safe without relevance). The original engine and the "
+            "results of Section 6 are unchanged.",
+        },  # fmt: skip
+        {"type": "subsection", "title": "Protocol", "numbered": True},
+        {
+            "type": "p",
+            "text": f"To avoid tuning on the evaluation runs, every variant was developed on development seeds {seeds(_v2devrep)} only. We then froze v2_safe "
+            "(among variants within the confidence interval of the best development profit, the one with the fewest wrong actions) and fixed three "
+            f"hypotheses before a single confirmation run on {n_v2} untouched seeds ({seeds(_v2rep)}), 4 weeks each from week "
+            f"{dcfg['evaluation']['start_week']}, with common random numbers. Because the unsafe-action count of Section 6 does not penalise harmful bid cuts, "
+            "we also report wrong actions: unsafe actions plus LOWER on a truly profitable term plus HARVEST of a truly unprofitable term. The "
+            f"relevance-informed prior gave no benefit on the development seeds ({money(v2dev.loc['v2r', 'true_profit'] - v2dev.loc['v2', 'true_profit'])} "
+            "against v2) and was not carried forward.",
+        },  # fmt: skip
+        {"type": "subsection", "title": f"Confirmation results ({n_v2} replications × 4 weeks)", "numbered": True},
+        {
+            "type": "table",
+            "headers": ["Policy", "True profit", "v2_safe − policy [95% CI]", "Unsafe", "Wrong actions", "Dir. acc.", "Abstain"],
+            "widths": [0.27, 0.11, 0.2, 0.09, 0.12, 0.1, 0.11],
+            "size": "small",
+            "shade": [3],
+            "rows": v2_rows,
+        },  # fmt: skip
+        {
+            "type": "list",
+            "items": [
+                f"**H1, less cautious and more profitable: confirmed.** v2_safe earned {money(d_full['mean_diff'])} {d_full['ci95']} more than the original "
+                f"engine (wins {d_full['wins']}, Holm p {pval(d_full['p_holm'])}); abstention fell from {pct(v2full['abstention_rate'], 0)} to "
+                f"{pct(v2s['abstention_rate'], 0)}, and it reached {pct(v2s['true_profit'] / v2m.loc['oracle', 'true_profit'], 0)} of the oracle's profit against "
+                f"{pct(v2full['true_profit'] / v2m.loc['oracle', 'true_profit'], 0)}.",
+                f"**H2, safer than the asymmetric gate: confirmed.** {f(v2s['wrong_actions'], 0)} wrong actions against {f(v2m.loc['full_asym', 'wrong_actions'], 0)}, "
+                f"direction accuracy {f(v2s['direction_accuracy'])} against {f(v2m.loc['full_asym', 'direction_accuracy'])}, and no constraint violations. The "
+                f"asymmetric gate earned {money(-d_asym['mean_diff'])} more, by lowering bids on {f(v2m.loc['full_asym', 'harmful_lower'], 0)} truly profitable "
+                "terms per run.",
+                f"**H3, relevance adds profit (RQ 2): not confirmed.** v2_safe against v2_safe without relevance: {money(d_norel['mean_diff'])} {d_norel['ci95']}, "
+                f"Holm p = {pval(d_norel['p_holm'])}. Relevance no longer reduces profit, but the forecaster already uses it as a feature, and a term's own "
+                "history makes it redundant once data accumulate. Its value is most likely for zero-click terms, which this evaluation does not cover.",
+                f"**Early raises.** v2 earned {money(-v2p.loc['v2', 'mean_diff'])} more than v2_safe (Holm p = {pval(v2p.loc['v2', 'p_holm'])}) at the cost of "
+                f"{f(v2m.loc['v2', 'unsafe_actions'], 1)} unsafe actions against {f(v2s['unsafe_actions'], 1)}.",
+            ],
+        },  # fmt: skip
+        {"type": "subsection", "title": "Sensitivity", "numbered": True},
+        {
+            "type": "table",
+            "headers": ["Scenario", "Original", "v2_safe", "Asym. gate", "v2_safe w/o relevance", "Wrong: v2_safe / asym."],
+            "widths": [0.2, 0.13, 0.13, 0.13, 0.19, 0.22],
+            "size": "small",
+            "rows": v2_sens_rows,
+        },  # fmt: skip
+        {
+            "type": "p",
+            "text": f"{n_v2s} untouched replications per scenario (seeds {seeds(v2sens[V2_SCEN[0]][2])}). v2_safe beats the original engine in every scenario "
+            f"and replication (wins {v2_sens_wins}); with {n_v2s} replications the smallest attainable Wilcoxon p is 0.0625, so this is consistent rather than "
+            "formally significant. The relevance effect stays small and changes sign across scenarios.",
+        },  # fmt: skip
+    ],
+}
+
 discussion = {
     "title": "Discussion",
     "blocks": [
@@ -579,14 +745,16 @@ discussion = {
         {
             "type": "qa",
             "question": "Does combining semantic relevance and product margin give more useful recommendations?",
-            "answer": "Not measurably in this simulator. Margin awareness made no significant difference because margins cluster near the ACOS target, "
-            "and the relevance gate was too strict to matter. Both are design findings, not proof that the ideas fail.",
+            "answer": "Not in this simulator. Margin awareness made no significant difference because margins cluster near the ACOS target. Relevance, "
+            "used as a negation veto on data-rich terms, reduced profit; used where it carries information (Section 7), it no longer hurts but adds no "
+            "significant gain, because the conversion forecast already carries its signal. Both are design findings, not proof that the ideas fail.",
         },  # fmt: skip
         {
             "type": "qa",
             "question": "Can uncertainty checks prevent premature bid changes and negative keywords when evidence is weak?",
-            "answer": "Yes — unsafe actions fell by more than an order of magnitude. The symmetric gate is too conservative on bid decreases; an asymmetric gate "
-            "kept the safety and recovered most of the profit, which should be confirmed in a pre-registered rerun.",
+            "answer": "Yes — unsafe actions fell by more than an order of magnitude. The original gate was too conservative because it stacked a click "
+            f"minimum on the uncertainty interval; using the interval itself as the gate (Section 7) kept errors low and added {money(d_full['mean_diff'])} "
+            "in a held-out confirmation.",
         },  # fmt: skip
         {"type": "subsection", "title": "Limitations and next steps", "numbered": True},
         {
@@ -594,9 +762,12 @@ discussion = {
             "items": [
                 "**Simulated outcomes.** The bid response, CPC model, attribution and the relevance–conversion link are assumptions; no real seller data was used.",
                 "**Attributed, not incremental, profit.** The simulator treats attributed sales as incremental; field studies show this overstates real returns [2].",
-                "**Relevance threshold.** The 0.35 negation cut-off was set before calibration; tune it on validation data with the team's annotated sample.",
+                f"**Relevance threshold.** The original {dcfg['negation']['max_relevance']} negation cut-off was set before calibration; engine v2 uses the "
+                "threshold tuned on ESCI validation, which the team's annotated sample could refine.",
+                "**Cold-start terms.** Policies act only on terms with at least one click, so the case where relevance should matter most, terms with no "
+                "history yet, is not evaluated.",
                 "**Annotation.** The in-domain sample was labelled by an automated pass, not by people; its agreement with Amazon's human labels is substantial but not perfect, and human labels would strengthen it.",
-                "**Next.** Confirm the asymmetric gate in a fresh pre-registered run; test on authorised real reports through the existing adapter; extensions "
+                "**Next.** Make v2_safe the default engine of the dashboard; evaluate relevance on zero-click terms; test on authorised real reports through the existing adapter; extensions "
                 "(LLM explainer, bandits, Ads API) follow the roadmap.",
             ],
         },  # fmt: skip
@@ -663,13 +834,15 @@ appendix_b = {
                 ["Comparative evaluation with ablations", "§6", "{{met}}"],
                 ["Constraint checks and no-action outcomes recorded", "§6.1", "{{met}}"],
                 ["Interactive dashboard with evidence", "app/ (Streamlit)", "{{met}}"],
-                ["Final report with limitations", "this report, §7", "{{met}}"],
+                ["Follow-up: engine v2 with held-out confirmation", "§7, scripts/engine_v2_experiment.py", "{{met}}"],
+                ["Final report with limitations", "this report, §8", "{{met}}"],
             ],
         },  # fmt: skip
         {
             "type": "p",
             "text": "Rerun: `make setup esci all` then `make app` (Python 3.12, uv lockfile, seed 42; about 15 minutes on a laptop from a clean state, most of it "
-            "relevance encoding and model downloads). Experiment decisions are logged in reports/tables/experiment_log.md.",
+            "relevance encoding and model downloads). Experiment decisions are logged in reports/tables/experiment_log.md. Section 7: "
+            "scripts/engine_v2_diagnose.py and scripts/engine_v2_experiment.py (commands in their docstrings; about 30 minutes).",
         },  # fmt: skip
     ],
 }
@@ -686,7 +859,9 @@ spec = {
         f"and its intervals covered the true conversion rate {pct(cov_all['engine_cov_theta'])} of the time. MiniLM embeddings beat TF-IDF on ESCI "
         f"(macro-F1 {f(relx.loc[rsel, 'macro_f1'])} vs {f(relx.loc['R1_tfidf', 'macro_f1'])}). In closed-loop simulation the engine earned "
         f"{money(full['true_profit'])} versus {money(acos_b['true_profit'])} for an ACOS-only rule, with {f(full['unsafe_actions'], 1)} versus "
-        f"{f(acos_b['unsafe_actions'], 1)} unsafe actions and no constraint violations. All policy results are simulated scenario estimates."
+        f"{f(acos_b['unsafe_actions'], 1)} unsafe actions and no constraint violations. A redesigned engine that uses the uncertainty interval itself as its "
+        f"evidence gate earned {money(d_full['mean_diff'])} more than the original in a held-out confirmation; relevance added no significant profit. "
+        "All policy results are simulated scenario estimates."
     ),
     "sections": [
         summary,
@@ -695,6 +870,7 @@ spec = {
         forecast,
         relevance,
         decisions,
+        engine_v2,
         discussion,
         appendix_a,
         appendix_b,

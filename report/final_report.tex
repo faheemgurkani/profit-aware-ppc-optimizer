@@ -102,7 +102,7 @@ Date & 2nd December, 2026 \\[5pt]
 \vspace{2pt}{\color{gridc}\rule{\linewidth}{0.4pt}}\par
 }
 \clearpage
-\begin{findingsbox}\textbf{Abstract.} Amazon sellers often judge advertising keywords by ACOS alone and act on very little data. We built an end-to-end pipeline that forecasts next-week conversion per search term with calibrated uncertainty, scores query–product relevance, and turns both into bounded, explained bid and keyword actions based on expected contribution per click. Using Amazon's public ESCI data and a ground-truth simulator built on it, the selected forecaster (M3 logistic (click-weighted)) reached a holdout log loss of 0.3193 and its intervals covered the true conversion rate 82.6\% of the time. MiniLM embeddings beat TF-IDF on ESCI (macro-F1 0.609 vs 0.583). In closed-loop simulation the engine earned \$1,177 versus \$434 for an ACOS-only rule, with 5.0 versus 424.1 unsafe actions and no constraint violations. All policy results are simulated scenario estimates.\end{findingsbox}
+\begin{findingsbox}\textbf{Abstract.} Amazon sellers often judge advertising keywords by ACOS alone and act on very little data. We built an end-to-end pipeline that forecasts next-week conversion per search term with calibrated uncertainty, scores query–product relevance, and turns both into bounded, explained bid and keyword actions based on expected contribution per click. Using Amazon's public ESCI data and a ground-truth simulator built on it, the selected forecaster (M3 logistic (click-weighted)) reached a holdout log loss of 0.3193 and its intervals covered the true conversion rate 82.6\% of the time. MiniLM embeddings beat TF-IDF on ESCI (macro-F1 0.609 vs 0.583). In closed-loop simulation the engine earned \$1,177 versus \$434 for an ACOS-only rule, with 5.0 versus 424.1 unsafe actions and no constraint violations. A redesigned engine that uses the uncertainty interval itself as its evidence gate earned \$659 more than the original in a held-out confirmation; relevance added no significant profit. All policy results are simulated scenario estimates.\end{findingsbox}
 \tableofcontents
 \listoffigures
 \bigskip
@@ -123,16 +123,18 @@ Date & 2nd December, 2026 \\[5pt]
 Conversion forecast & M3 logistic (click-weighted) & log loss 0.3193, ECE 0.0078 & rolling mean 0.6197 \\
 Uncertainty & EB posterior, re-centred & true-CVR coverage 82.6\% & nominal 80\% \\
 \rowcolor{hl}Decision engine & Profit-aware rules + gates & true profit \$1,177, unsafe 5.0 & ACOS-only \$434, unsafe 424.1 \\
+Engine v2 (Section 7) & Interval-based evidence gate & true profit \$1,933, wrong actions 224 & original engine \$1,274 on the same runs \\
 Relevance & MiniLM bi-encoder & ESCI macro-F1 0.609, PR-AUC 0.879 & TF-IDF 0.583 / 0.836 \\
 \end{longtable}
 }\begin{itemize}
 \item \textbf{Data.} ESCI (Reddy et al. [1]) for relevance; a 26-week simulated account of 60 real ESCI products and 1,412 search terms whose aggregates fall inside published benchmark ranges (CTR 0.31\%, CVR 10.4\%, ACOS 33.3\%).
 \item \textbf{Best forecaster.} M3 logistic (click-weighted): the simplest model that beat empirical Bayes with a significant log-loss gain; LightGBM added no significant improvement.
 \item \textbf{Decisions.} The full engine beat the ACOS-only rule by \$743 and the fixed rule by \$612 per 4-week horizon (20 replications, Holm-adjusted p < 0.001), with 5.0 unsafe actions vs 424.1 and 289.7.
-\item \textbf{Weak spot.} The symmetric evidence gate abstains on 87\% of terms and leaves profit on the table: removing it earns \$871 more but with 154 unsafe actions; margin and relevance contributed little in this simulator.
+\item \textbf{Weak spot.} The symmetric evidence gate abstains on 87\% of terms and leaves profit on the table: removing it earns \$871 more but with 154 unsafe actions. Margin made no significant difference, and removing relevance raised profit by \$215.
+\item \textbf{Engine v2.} Using the uncertainty interval itself as the evidence gate earned \$659 more than the original engine in a held-out confirmation on 20 untouched replications (wins 20/20), with abstention down to 67\%. Relevance no longer reduces profit but adds no significant gain (\$19, Holm p = 0.596).
 \end{itemize}
 
-\begin{callout}{How to read these numbers}All policy results are simulated scenario estimates. The simulator's assumptions (Section 7.1) drive them, so they show how the method behaves, not what a real seller would gain; a real-world claim needs a controlled live test [2].\end{callout}
+\begin{callout}{How to read these numbers}All policy results are simulated scenario estimates. The simulator's assumptions (Section 8.1) drive them, so they show how the method behaves, not what a real seller would gain; a real-world claim needs a controlled live test [2].\end{callout}
 
 \section{Problem, data and simulator}
 
@@ -207,10 +209,10 @@ M2 Beta–Binomial EB & 0.3248 & 0.3123 & 0.0932 & 0.0161 & 0.0367 \\
 M4 LightGBM (cross-entropy) & 0.3202 & 0.3076 & 0.0926 & 0.0089 & 0.0307 \\
 \end{longtable}
 }\begin{figure}[H]\centering
-\includegraphics[width=0.8\linewidth]{/Users/muhammadfaheem/Local Projects/MS-AIAS (NUST)/Semester 1/ML/Project/profit-aware-ppc-optimizer/reports/figures/forecast_logloss_by_bucket.png}
+\includegraphics[width=0.8\linewidth]{../reports/figures/forecast_logloss_by_bucket.png}
 \caption{Holdout log loss by clicks in the target week: the rolling mean is worst on sparse terms, where shrinkage matters most.}\end{figure}
 \begin{figure}[H]\centering
-\includegraphics[width=0.55\linewidth]{/Users/muhammadfaheem/Local Projects/MS-AIAS (NUST)/Semester 1/ML/Project/profit-aware-ppc-optimizer/reports/figures/forecast_reliability_test.png}
+\includegraphics[width=0.55\linewidth]{../reports/figures/forecast_reliability_test.png}
 \caption{Reliability on the holdout: the shrinkage-based models track the diagonal; the raw rolling mean over-predicts high rates.}\end{figure}
 \subsection{Model selection}
 {\footnotesize
@@ -272,7 +274,7 @@ R2 bm25 & 0.578 & {}[0.560, 0.598] & 0.850 & 0.334 & 0.344 & 21,953 \\
 R5 hybrid & 0.611 & {}[0.590, 0.630] & 0.880 & 0.394 & 0.430 & — \\
 \end{longtable}
 }\begin{figure}[H]\centering
-\includegraphics[width=0.6\linewidth]{/Users/muhammadfaheem/Local Projects/MS-AIAS (NUST)/Semester 1/ML/Project/profit-aware-ppc-optimizer/reports/figures/relevance_macro_f1.png}
+\includegraphics[width=0.6\linewidth]{../reports/figures/relevance_macro_f1.png}
 \caption{Macro-F1 on ESCI test: semantic scorers lead, and the hybrid adds almost nothing over MiniLM.}\end{figure}
 {\small
 \begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr 0.3200\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1700\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1700\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1700\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1700\linewidth-2\tabcolsep\relax}}
@@ -322,15 +324,15 @@ No-op (keep bids) & \textminus{}\$556 & \textminus{}\$1,733 [-1835, -1632] & 0.0
 Oracle (true CVR, ceiling) & \$2,281 & \$1,104 [1010, 1198] & 0.0 & 0\% & 20.3\% & 0 \\
 \end{longtable}
 }\begin{figure}[H]\centering
-\includegraphics[width=0.9\linewidth]{/Users/muhammadfaheem/Local Projects/MS-AIAS (NUST)/Semester 1/ML/Project/profit-aware-ppc-optimizer/reports/figures/policy_profit_distribution.png}
+\includegraphics[width=0.9\linewidth]{../reports/figures/policy_profit_distribution.png}
 \caption{True profit per replication: the engine variants separate clearly from the rule baselines; the oracle shows the remaining headroom.}\end{figure}
 \begin{figure}[H]\centering
-\includegraphics[width=0.6\linewidth]{/Users/muhammadfaheem/Local Projects/MS-AIAS (NUST)/Semester 1/ML/Project/profit-aware-ppc-optimizer/reports/figures/policy_unsafe_vs_profit.png}
+\includegraphics[width=0.6\linewidth]{../reports/figures/policy_unsafe_vs_profit.png}
 \caption{Profit against unsafe actions: the gated engines sit at the safe end; removing the gates buys profit with many more unsafe actions.}\end{figure}
 \subsection{What each component contributes (RQ 2, RQ 3)}
 \begin{itemize}
 \item \textbf{Uncertainty gates.} Removing them raised profit by \$871 but unsafe actions rose from 5.0 to 153.8 per horizon. The gates do prevent premature changes, at a profit cost.
-\item \textbf{Asymmetric gate (post-hoc, exploratory).} Letting bid decreases through on thin evidence recovered \$765 with 4.3 unsafe actions — the best trade-off observed, but chosen after seeing a smoke run, so it needs confirmation.
+\item \textbf{Asymmetric gate (post-hoc, exploratory).} Letting bid decreases through on thin evidence recovered \$765 with 4.3 unsafe actions, but chosen after seeing a smoke run; Section 7 shows it achieves this by lowering bids on many truly profitable terms.
 \item \textbf{Margin.} The ACOS-proxy ablation differed by \textminus{}\$37 (Holm p = 0.312): not significant here, because simulated margins cluster near the 30\% ACOS target.
 \item \textbf{Relevance.} Dropping relevance from the negation and harvest rules raised profit by \$215: calibrated relevance for irrelevant terms is rarely below the 0.35 cut-off, so the full engine almost never negates.
 \end{itemize}
@@ -357,18 +359,98 @@ short history & \$1,301 & \$714 & \$824 & \$2,045 & 8.6 / 331.6 \\
 For the upcoming week of the main simulated account the engine produced 1,341 COLLECT\_MORE\_DATA, 119 LOWER, 26 HARVEST, 22 KEEP, 13 RAISE, 2 NEGATE. A typical explanation reads: “LOWER bid: even the optimistic conversion estimate loses money at the current CPC (predicted CVR, 80\% range, margin and CPC shown; clicks and orders in 8 weeks).” The Streamlit dashboard shows each recommendation with its evidence.
 
 
+\section{Engine v2: the uncertainty interval as the evidence gate}
+
+\begin{qabox}\textsf{\textbf{\color{blue}Question}}\quad Can the engine act on more terms without giving up safety, and does relevance help once it is used where it carries information?\par\smallskip\textsf{\textbf{\color{teal}Short answer}}\quad Yes to the first: a redesigned engine (v2\_safe) that uses the EV interval itself as the evidence gate earned \$659 more true profit than the original engine in a held-out confirmation (20 replications, wins 20/20), abstained on 67\% instead of 87\% of terms and made no constraint violations. No to the second: relevance no longer reduces profit, but it adds no significant gain (\$19, Holm p = 0.596).\end{qabox}
+\subsection{Diagnosis of the original engine}
+Section 6 showed two weaknesses: the engine abstained on most terms, and removing relevance raised profit. We diagnosed both on development seeds 2000–2004, joining every decision to the simulator's true conversion rate (scripts/engine\_v2\_diagnose.py).
+
+\begin{itemize}
+\item \textbf{A redundant evidence gate.} 99\% of abstentions came from the 15-click minimum (median abstained term: 2 clicks in 8 weeks). On 9,536 abstained terms the EV interval was already entirely negative, and 97\% of them were truly unprofitable; on 3,076 it was entirely positive, and 85\% were truly profitable. The interval already accounts for sample size; the click count discarded decisions it had made safely.
+\item \textbf{Relevance used where it carries no information.} Relevance separates truly profitable from unprofitable terms while data are sparse (AUC 0.67 below 15 clicks) but not once a term has history (AUC 0.48). The original engine consulted it only as a negation veto for terms with at least 25 clicks, and its 0.35 cut-off lay below the mean score of irrelevant (I) terms (0.48). The 262 negations made without the veto were correct 97.7\% of the time.
+\end{itemize}
+
+\subsection{Design}
+{\footnotesize
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr 0.2200\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.3600\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.4200\linewidth-2\tabcolsep\relax}}
+\toprule
+\textsf{\textbf{Rule}} & \textsf{\textbf{Original engine}} & \textsf{\textbf{v2\_safe}} \\ \midrule
+\endfirsthead
+\multicolumn{3}{l}{\textsf{\scriptsize\color{grey}(continued)}} \\ \toprule
+\textsf{\textbf{Rule}} & \textsf{\textbf{Original engine}} & \textsf{\textbf{v2\_safe}} \\ \midrule
+\endhead
+\bottomrule
+\endlastfoot
+Evidence gate & abstain if < 15 clicks or interval width > 0.15 & abstain only if width > 0.15, or < 15 clicks and the EV interval contains zero \\
+Early action on sparse data & none & a confident LOWER only (EV\_hi < 0): reversible and cost-saving; no early RAISE \\
+Negation & EV\_hi < 0, relevance < 0.35 and \ensuremath{\geq} 25 clicks & EV\_hi < 0 and \ensuremath{\geq} 25 clicks, or \ensuremath{\geq} 15 clicks when relevance < 0.7217 \\
+Relevance threshold & 0.35, set by hand & 0.7217, the MiniLM threshold tuned on ESCI validation \\
+Bid and step limits & Section 3.3 & unchanged \\
+\end{longtable}
+}We also tested v2, which additionally allows a confident early RAISE; a relevance-informed empirical-Bayes prior (one prior per product and relevance class); and three controls that remove relevance: every term treated as relevant, every term treated as irrelevant (early negation for all), and no relevance anywhere, neither as a forecasting feature nor in the rules (v2\_safe without relevance). The original engine and the results of Section 6 are unchanged.
+
+\subsection{Protocol}
+To avoid tuning on the evaluation runs, every variant was developed on development seeds 2000–2009 only. We then froze v2\_safe (among variants within the confidence interval of the best development profit, the one with the fewest wrong actions) and fixed three hypotheses before a single confirmation run on 20 untouched seeds (3000–3019), 4 weeks each from week 18, with common random numbers. Because the unsafe-action count of Section 6 does not penalise harmful bid cuts, we also report wrong actions: unsafe actions plus LOWER on a truly profitable term plus HARVEST of a truly unprofitable term. The relevance-informed prior gave no benefit on the development seeds (\textminus{}\$2 against v2) and was not carried forward.
+
+\subsection{Confirmation results (20 replications \texttimes{} 4 weeks)}
+{\footnotesize
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr 0.2700\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1100\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.2000\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.0900\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1200\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1000\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1100\linewidth-2\tabcolsep\relax}}
+\toprule
+\textsf{\textbf{Policy}} & \textsf{\textbf{True profit}} & \textsf{\textbf{v2\_safe \textminus{} policy [95\% CI]}} & \textsf{\textbf{Unsafe}} & \textsf{\textbf{Wrong actions}} & \textsf{\textbf{Dir. acc.}} & \textsf{\textbf{Abstain}} \\ \midrule
+\endfirsthead
+\multicolumn{7}{l}{\textsf{\scriptsize\color{grey}(continued)}} \\ \toprule
+\textsf{\textbf{Policy}} & \textsf{\textbf{True profit}} & \textsf{\textbf{v2\_safe \textminus{} policy [95\% CI]}} & \textsf{\textbf{Unsafe}} & \textsf{\textbf{Wrong actions}} & \textsf{\textbf{Dir. acc.}} & \textsf{\textbf{Abstain}} \\ \midrule
+\endhead
+\bottomrule
+\endlastfoot
+Original engine (Section 6) & \$1,274 & \$659 [601, 719] & 3.4 & 81 & 0.856 & 87\% \\
+Asymmetric gate (post-hoc) & \$2,052 & \textminus{}\$119 [-166, -69] & 2.4 & 796 & 0.773 & 36\% \\
+v2: interval gate, early raise allowed & \$2,027 & \textminus{}\$94 [-165, -28] & 34.2 & 251 & 0.871 & 62\% \\
+\rowcolor{hl}v2\_safe (proposed) & \$1,933 & — & 4.9 & 224 & 0.870 & 67\% \\
+v2\_safe without relevance & \$1,914 & \$19 [-39, 80] & 3.6 & 228 & 0.867 & 67\% \\
+\textminus{} uncertainty gates & \$2,224 & \textminus{}\$291 [-350, -230] & 131.7 & 987 & 0.773 & 0\% \\
+Baseline: ACOS-only rule & \$636 & \$1,296 [1228, 1366] & 411.1 & 1429 & 0.706 & 0\% \\
+Baseline: fixed click rule & \$634 & \$1,299 [1233, 1373] & 281.1 & 330 & 0.754 & 0\% \\
+Oracle (true CVR, ceiling) & \$2,389 & — & 0.0 & 473 & 0.891 & 0\% \\
+\end{longtable}
+}\begin{itemize}
+\item \textbf{H1, less cautious and more profitable: confirmed.} v2\_safe earned \$659 [601, 719] more than the original engine (wins 20/20, Holm p < 0.001); abstention fell from 87\% to 67\%, and it reached 81\% of the oracle's profit against 53\%.
+\item \textbf{H2, safer than the asymmetric gate: confirmed.} 224 wrong actions against 796, direction accuracy 0.870 against 0.773, and no constraint violations. The asymmetric gate earned \$119 more, by lowering bids on 792 truly profitable terms per run.
+\item \textbf{H3, relevance adds profit (RQ 2): not confirmed.} v2\_safe against v2\_safe without relevance: \$19 [-39, 80], Holm p = 0.596. Relevance no longer reduces profit, but the forecaster already uses it as a feature, and a term's own history makes it redundant once data accumulate. Its value is most likely for zero-click terms, which this evaluation does not cover.
+\item \textbf{Early raises.} v2 earned \$94 more than v2\_safe (Holm p = 0.066) at the cost of 34.2 unsafe actions against 4.9.
+\end{itemize}
+
+\subsection{Sensitivity}
+{\footnotesize
+\begin{longtable}{>{\raggedright\arraybackslash}p{\dimexpr 0.2000\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1300\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1300\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1300\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.1900\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr 0.2200\linewidth-2\tabcolsep\relax}}
+\toprule
+\textsf{\textbf{Scenario}} & \textsf{\textbf{Original}} & \textsf{\textbf{v2\_safe}} & \textsf{\textbf{Asym. gate}} & \textsf{\textbf{v2\_safe w/o relevance}} & \textsf{\textbf{Wrong: v2\_safe / asym.}} \\ \midrule
+\endfirsthead
+\multicolumn{6}{l}{\textsf{\scriptsize\color{grey}(continued)}} \\ \toprule
+\textsf{\textbf{Scenario}} & \textsf{\textbf{Original}} & \textsf{\textbf{v2\_safe}} & \textsf{\textbf{Asym. gate}} & \textsf{\textbf{v2\_safe w/o relevance}} & \textsf{\textbf{Wrong: v2\_safe / asym.}} \\ \midrule
+\endhead
+\bottomrule
+\endlastfoot
+weak relevance link & \$1,531 & \$2,141 & \$2,254 & \$2,113 & 193 / 663 \\
+high noise & \$1,342 & \$1,986 & \$2,045 & \$1,916 & 238 / 760 \\
+short history & \$1,239 & \$1,806 & \$1,955 & \$1,857 & 211 / 766 \\
+\end{longtable}
+}5 untouched replications per scenario (seeds 6000–6004). v2\_safe beats the original engine in every scenario and replication (wins 5/5, 5/5, 5/5); with 5 replications the smallest attainable Wilcoxon p is 0.0625, so this is consistent rather than formally significant. The relevance effect stays small and changes sign across scenarios.
+
+
 \section{Discussion}
 
 \begin{qabox}\textsf{\textbf{\color{blue}Question}}\quad Can ML forecast keyword-level conversion more reliably than simple historical averages or fixed rules?\par\smallskip\textsf{\textbf{\color{teal}Short answer}}\quad Yes. Shrinkage is the decisive step for sparse terms, and a click-weighted logistic model adds a small significant gain with well-calibrated probabilities. Gradient boosting did not justify its complexity at this data size.\end{qabox}
-\begin{qabox}\textsf{\textbf{\color{blue}Question}}\quad Does combining semantic relevance and product margin give more useful recommendations?\par\smallskip\textsf{\textbf{\color{teal}Short answer}}\quad Not measurably in this simulator. Margin awareness made no significant difference because margins cluster near the ACOS target, and the relevance gate was too strict to matter. Both are design findings, not proof that the ideas fail.\end{qabox}
-\begin{qabox}\textsf{\textbf{\color{blue}Question}}\quad Can uncertainty checks prevent premature bid changes and negative keywords when evidence is weak?\par\smallskip\textsf{\textbf{\color{teal}Short answer}}\quad Yes — unsafe actions fell by more than an order of magnitude. The symmetric gate is too conservative on bid decreases; an asymmetric gate kept the safety and recovered most of the profit, which should be confirmed in a pre-registered rerun.\end{qabox}
+\begin{qabox}\textsf{\textbf{\color{blue}Question}}\quad Does combining semantic relevance and product margin give more useful recommendations?\par\smallskip\textsf{\textbf{\color{teal}Short answer}}\quad Not in this simulator. Margin awareness made no significant difference because margins cluster near the ACOS target. Relevance, used as a negation veto on data-rich terms, reduced profit; used where it carries information (Section 7), it no longer hurts but adds no significant gain, because the conversion forecast already carries its signal. Both are design findings, not proof that the ideas fail.\end{qabox}
+\begin{qabox}\textsf{\textbf{\color{blue}Question}}\quad Can uncertainty checks prevent premature bid changes and negative keywords when evidence is weak?\par\smallskip\textsf{\textbf{\color{teal}Short answer}}\quad Yes — unsafe actions fell by more than an order of magnitude. The original gate was too conservative because it stacked a click minimum on the uncertainty interval; using the interval itself as the gate (Section 7) kept errors low and added \$659 in a held-out confirmation.\end{qabox}
 \subsection{Limitations and next steps}
 \begin{itemize}
 \item \textbf{Simulated outcomes.} The bid response, CPC model, attribution and the relevance–conversion link are assumptions; no real seller data was used.
 \item \textbf{Attributed, not incremental, profit.} The simulator treats attributed sales as incremental; field studies show this overstates real returns [2].
-\item \textbf{Relevance threshold.} The 0.35 negation cut-off was set before calibration; tune it on validation data with the team's annotated sample.
+\item \textbf{Relevance threshold.} The original 0.35 negation cut-off was set before calibration; engine v2 uses the threshold tuned on ESCI validation, which the team's annotated sample could refine.
+\item \textbf{Cold-start terms.} Policies act only on terms with at least one click, so the case where relevance should matter most, terms with no history yet, is not evaluated.
 \item \textbf{Annotation.} The in-domain sample was labelled by an automated pass, not by people; its agreement with Amazon's human labels is substantial but not perfect, and human labels would strengthen it.
-\item \textbf{Next.} Confirm the asymmetric gate in a fresh pre-registered run; test on authorised real reports through the existing adapter; extensions (LLM explainer, bandits, Ads API) follow the roadmap.
+\item \textbf{Next.} Make v2\_safe the default engine of the dashboard; evaluate relevance on zero-click terms; test on authorised real reports through the existing adapter; extensions (LLM explainer, bandits, Ads API) follow the roadmap.
 \end{itemize}
 
 
@@ -451,9 +533,10 @@ Profit-aware constrained engine with explanations & §3.3, §6 & \stpass{MET} \\
 Comparative evaluation with ablations & §6 & \stpass{MET} \\
 Constraint checks and no-action outcomes recorded & §6.1 & \stpass{MET} \\
 Interactive dashboard with evidence & app/ (Streamlit) & \stpass{MET} \\
-Final report with limitations & this report, §7 & \stpass{MET} \\
+Follow-up: engine v2 with held-out confirmation & §7, scripts/engine\_v2\_experiment.py & \stpass{MET} \\
+Final report with limitations & this report, §8 & \stpass{MET} \\
 \end{longtable}
-}Rerun: \texttt{make setup esci all} then \texttt{make app} (Python 3.12, uv lockfile, seed 42; about 15 minutes on a laptop from a clean state, most of it relevance encoding and model downloads). Experiment decisions are logged in reports/tables/experiment\_log.md.
+}Rerun: \texttt{make setup esci all} then \texttt{make app} (Python 3.12, uv lockfile, seed 42; about 15 minutes on a laptop from a clean state, most of it relevance encoding and model downloads). Experiment decisions are logged in reports/tables/experiment\_log.md. Section 7: scripts/engine\_v2\_diagnose.py and scripts/engine\_v2\_experiment.py (commands in their docstrings; about 30 minutes).
 
 
 \subsection*{References}

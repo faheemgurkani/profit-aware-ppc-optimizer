@@ -20,6 +20,8 @@ from core import SIM_POLICIES, Core  # noqa: E402
 
 STATIC = Path(__file__).resolve().parent / "static"
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8600
+ALLOWED_HOSTS = {f"127.0.0.1:{PORT}", f"localhost:{PORT}"}
+ALLOWED_ORIGINS = {f"http://{h}" for h in ALLOWED_HOSTS}
 MAX_BODY = 1_000_000
 print("loading models and the simulated account …", flush=True)
 CORE = Core()
@@ -49,7 +51,22 @@ class Handler(BaseHTTPRequestHandler):
             raise ValueError("request too large")
         return json.loads(self.rfile.read(n) or b"{}")
 
+    def _trusted(self, post: bool = False) -> bool:
+        """Answer only this console: blocks DNS rebinding and cross-site form posts."""
+        if self.headers.get("Host", "") not in ALLOWED_HOSTS:
+            self._json({"error": "forbidden host"}, 403)
+            return False
+        if post:
+            origin = self.headers.get("Origin")
+            ctype = self.headers.get("Content-Type", "").split(";")[0].strip()
+            if (origin and origin not in ALLOWED_ORIGINS) or ctype != "application/json":
+                self._json({"error": "forbidden request"}, 403)
+                return False
+        return True
+
     def do_GET(self) -> None:  # noqa: N802
+        if not self._trusted():
+            return
         u = urlparse(self.path)
         q = {k: v[0] for k, v in parse_qs(u.query).items()}
         try:
@@ -77,6 +94,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._json({"error": f"{type(e).__name__}: {e}"}, 500)
 
     def do_POST(self) -> None:  # noqa: N802
+        if not self._trusted(post=True):
+            return
         u = urlparse(self.path)
         try:
             b = self._body()
@@ -95,13 +114,15 @@ class Handler(BaseHTTPRequestHandler):
                 )
             if u.path == "/api/sim":
                 seeds = [int(s) for s in b.get("seeds", [3000])][:40]
-                pols = [
-                    p for p in b.get("policies", SIM_POLICIES) if p in SIM_POLICIES
-                ] or SIM_POLICIES
+                asked = set(b.get("policies", SIM_POLICIES))
+                pols = [p for p in SIM_POLICIES if p in asked] or SIM_POLICIES
                 scen = b.get("scenario", "base")
                 if scen not in ("base", "weak_relevance_link", "high_noise", "short_history"):
                     raise ValueError("unknown scenario")
-                return self._json({"id": CORE.start_sim(seeds, scen, pols)})
+                jid = CORE.start_sim(seeds, scen, pols)
+                if jid is None:
+                    return self._json({"error": "a simulation is already running"}, 409)
+                return self._json({"id": jid})
             if u.path == "/api/sim/cancel":
                 job = CORE.jobs.get(b.get("id", ""))
                 if job:

@@ -894,3 +894,23 @@ No public dataset matches an Amazon Search Term report exactly. The closest real
 - Criteo's Attribution and 1 TB click logs, and Avazu CTR logs: real, but display or click-through data, not search terms with costs.
 - Kaggle "PPC campaign performance" files: campaign level and often synthetic, under CC0 licences.
 - Neither type is closer to our setting than the Criteo sponsored-search log.
+
+### 15.5 In brief
+
+It's partly synthetic: the product text and shopper searches are real, but all the ad performance numbers are generated.
+
+- Real part: Amazon's public Shopping Queries dataset (ESCI): real product titles, real shopper searches and human relevance labels. Licence: Apache-2.0.
+- Synthetic part: the clicks, spend, orders and sales. Our simulator generates them for 60 of those products: 27,069 rows over 26 weeks, laid out like Amazon's Search Term report. It's synthetic because those reports only exist inside a seller's own ad account, so no public copy exists. The simulator also knows each search's true conversion rate, which lets us score whether a decision was actually right.
+- Closest real public match: the Criteo Sponsored Search Conversion Log. It is 90 days of real live traffic, one row per click on a product ad shown after a search, with whether it led to a sale, the sale amount, the delay to purchase and the product price. It has no search text and no ad costs, so it could test our forecasting on real data but not relevance or bidding.
+- Licence: Criteo's dataset page carries Creative Commons BY-NC-SA licence text (attribution, non-commercial, share-alike). The page only loads in a browser, so I couldn't read it in full. Confirm the exact terms in the README that comes with the download before reusing it.
+
+I added this as section 15 of presentation/EXPLAINER.md. It covers the shape of both datasets, how the data is cleaned and turned into weekly model rows, what each piece is used for, and the Criteo comparison. It's committed and pushed to main.
+
+Sources:
+- [ESCI dataset (GitHub)](https://github.com/amazon-science/esci-data)
+- [Criteo Sponsored Search Conversion Log Dataset](https://ailab.criteo.com/criteo-sponsored-search-conversion-log-dataset/)
+- [Criteo dataset terms of use](https://ailab.criteo.com/wpautoterms/terms-of-use-criteo-dataset)
+- [Adbrew: Amazon Search Terms Report](https://adbrew.io/blog/amazon-search-terms-report)
+- [Trellis: SP Search Term report](https://gotrellis.com/resources/reports/amazon-ads-st-manual-report)
+- [cih468/Criteo_Conversion (column notes)](https://github.com/cih468/Criteo_Conversion)
+- [Kaggle PPC Campaign Performance Data (CC0)](https://www.kaggle.com/datasets/aashwinkumar/ppc-campaign-performance-data)

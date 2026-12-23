@@ -74,6 +74,7 @@ make test lint    # unit + dashboard smoke tests, ruff
 make esci         # download ESCI (~1.2 GB, Git LFS objects)
 make all          # simulate → relevance → features → train → recommend → evaluate → sensitivity
 make app          # Streamlit dashboard at http://localhost:8501
+make console      # demo console at http://127.0.0.1:8600 (see frontend/README.md)
 ```
 A full `make all` takes about 15 minutes on a laptop from a clean state. Most of that is sentence-embedding encoding, plus a one-time model download from Hugging Face. Every stage is also a CLI command: `uv run ppc --help`.
 
@@ -90,6 +91,8 @@ A full `make all` takes about 15 minutes on a laptop from a clean state. Most of
 | `configs/` | All parameters (simulator, forecasting, relevance, decision) |
 | `src/ppc_optimizer/` | Package: `data`, `simulation`, `features`, `forecasting`, `relevance`, `decision`, `evaluation`, `cli` |
 | `app/` | Streamlit dashboard |
+| `frontend/` | [Demo console](frontend/README.md): scores a typed search term through the trained pipeline, the whole account and live simulator runs |
+| `presentation/` | Six-slide animated deck (`index.html`, works offline) and a plain-language [explainer](presentation/EXPLAINER.md) |
 | `notebooks/` | Thin, numbered experiment notebooks |
 | `data/`, `models/`, `reports/` | Generated artefacts (gitignored, except labels and tables) |
 | `report/` | Final report sources |

@@ -196,7 +196,19 @@ A Streamlit web app. It shows each recommendation with its **reason code**, its 
 
 ---
 
-## 5. Slide 4: the machine-learning core, the four ideas
+## 4.5 Slide 4: how the data is loaded, prepared, split and used
+
+An animated slide in seven steps (the same animation is tab 1 of the console, `frontend/static/dataflow.js`). Each step is one key press.
+
+1. **Load.** ESCI (real, Apache-2.0): 601,354 search–product pairs over 29,844 searches, labels E/S/C/I. Simulator (synthetic): `search_term_report.parquet`, 27,069 rows × 16 columns, 182 days, 1,058 terms, 60 products. `ground_truth.parquet` holds the true conversion rates and only the evaluation reads it.
+2. **Clean and validate.** Amazon headers mapped case-insensitively to canonical names; `$` and `%` strings parsed; terms lower-cased; IDs hashed. CTR, CPC, ACOS, ROAS and CVR are dropped and later recomputed from sums, because an average of daily ratios is not the weekly ratio. Checks: types (pandera), counts ≥ 0, clicks ≤ impressions (flagged, not deleted), duplicates summed.
+3. **Weekly roll-up and features.** Days become 26 weeks (W-SUN), the last week marked provisional. Every row looks back over 1, 2, 4 and 8 weeks *before* its target week, never at it or after it. Result: 52 features, a model table of 33,621 × 67. Target: orders ÷ clicks in the target week.
+4. **Transform and regularise.** log1p on counts and money (long right tails); logit on rates (clipped to [0.0001, 0.9999]); median imputation plus an "ACOS missing" indicator; standardisation so one penalty fits all weights; empirical-Bayes Beta prior per product that pulls thin terms toward their product's rate. Regularisation: L2 on the logistic weights (C = 1), the Bayes prior, and for LightGBM early stopping (51 rounds) and at least 50 rows per leaf.
+5. **Split without leakage.** Forecaster by time, never shuffled: fold 1 trains on weeks 1–15 and validates on 16–17 (7,320 / 1,027 rows), fold 2 on 1–17 / 18–19 (8,347 / 1,092), fold 3 on 1–19 / 20–21 (9,439 / 1,046); final test weeks 22–25 (2,178 rows) opened once. Relevance: a 5,000-query ESCI subset split by query 70/15/15 (3,500 / 750 / 750 searches; 70,759 / 14,685 / 15,258 pairs); calibration and threshold fitted on validation only. Rule sets: development seeds 2000–2009, confirmation 3000–3019 (held out, run once), stress tests 6000+.
+6. **Train and select.** M0–M4 compared on validation log loss with a paired bootstrap; a more complex model is accepted only if its gain is significant. M2 beats M0, M3 beats M2 (0.0040 lower, 95% CI [0.0015, 0.0066]); M4's 0.0009 is not significant, so M3 is chosen. Final-test log loss: M0 0.3506, M1 0.6197, M2 0.3248, M3 0.3193, M4 0.3202. M3 is log/logit → median imputation → standardise → L2 logistic regression with click weights → p̂ with an 80% interval (82.6% coverage). Relevance: MiniLM → cosine → Platt calibration → threshold 0.7217 → test macro-F1 0.609.
+7. **Decide and evaluate.** The models score every term (1,523 in about 0.1 s); the rule sets decide; the simulator replays 4 weeks in 20 worlds with the same random draws for every policy; only here is the hidden truth used, giving +$659 per world for v2_safe over v1, 20 of 20.
+
+## 5. Slide 5: the machine-learning core, the four ideas
 
 ### 5.1 "Shrink thin data": empirical Bayes and the forecasting models
 
@@ -430,7 +442,7 @@ The engine judges on these, **not on the point estimate**.
 
 ---
 
-## 7. Slide 5: the results, chart by chart
+## 7. Slide 6: the results, chart by chart
 
 ### Step 1: "Every replication, every policy" (strip plot)
 - **Each dot** is one simulated world's total true profit for that policy, so each row has 20 dots.
@@ -503,7 +515,7 @@ Also: v2_safe's **direction accuracy** was 0.870, against 0.773 for v1 aggressiv
 
 ---
 
-## 8. Slide 6: verdicts, stress tests, next steps
+## 8. Slide 7: verdicts, stress tests, next steps
 
 ### The three verdicts
 - **H1 confirmed: +$659** over v1, 95% CI [601, 719], p < 0.001. The interval gate turns forecasts into profit.
@@ -616,7 +628,7 @@ This section goes through the deck **line by line**. It covers every heading, la
 | On screen | Meaning | What it tells the audience |
 |---|---|---|
 | Research questions: three questions, three testable claims | Each RQ becomes a claim that can be proven wrong | Scientific framing |
-| RQ1 · Forecasting: Does ML forecast conversion better than averages? | Is our model more accurate than "orders ÷ clicks"? | Answered on slide 4: **yes** (log loss 0.319 vs 0.620) |
+| RQ1 · Forecasting: Does ML forecast conversion better than averages? | Is our model more accurate than "orders ÷ clicks"? | Answered on slide 5: **yes** (log loss 0.319 vs 0.620) |
 | RQ2 · Relevance and margin: does semantic relevance improve the actions? | Does knowing what the term *means* help decisions? | Answered by H3: **not measurably, yet** |
 | RQ3 · Uncertainty: can uncertainty gates stop premature changes? | Can confidence ranges prevent rash moves? | Answered by H1 and H2: **yes** |
 | H1: The interval-gated engine earns more true profit than v1 | "Interval-gated" means it acts only when the EV range clears 0. "True profit" is measured against the simulator's hidden truth. | Confirmed: +$659 |
@@ -647,7 +659,7 @@ This section goes through the deck **line by line**. It covers every heading, la
 | Dashboard: Reason · Interval · Limits · Export | Every recommendation shows its reason code, EV range and guardrails, and can be exported | Explainability: a seller can see *why* |
 | Footer: "Select a stage or step with the arrow keys" | Presenter hint | – |
 
-### Slide 4: machine-learning core
+### Slide 5: machine-learning core
 
 **Tab 1: Shrink thin data**
 
@@ -695,7 +707,7 @@ This section goes through the deck **line by line**. It covers every heading, la
 | v1 waits on every term under 15 clicks … / v2 waits only while the interval spans zero. Early action is a confident LOWER only: reversible and cost-saving. | The two rules in words | Asymmetric caution |
 | Footer: mechanism diagrams are illustrations; all metrics are from the holdout and ESCI test sets | Charts that *explain* are synthetic; every *number* is real | Honesty about what is shown |
 
-### Slide 5: results
+### Slide 6: results
 
 | On screen | Meaning | What it tells the audience |
 |---|---|---|
@@ -716,7 +728,7 @@ This section goes through the deck **line by line**. It covers every heading, la
 | KPI 0 · constraint violations | No bid ever broke a guardrail | Safe by construction |
 | Footer: held-out confirmation, 20 replications × 4 weeks, seeds 3000–3019. Simulated scenario estimates. | Where the numbers come from and what they are | Not real-world gains |
 
-### Slide 6: verdicts
+### Slide 7: verdicts
 
 | On screen | Meaning | What it tells the audience |
 |---|---|---|

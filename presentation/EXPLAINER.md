@@ -430,3 +430,155 @@ The engine judges on these, **not on the point estimate**.
 
 ---
 
+## 7. Slide 5: the results, chart by chart
+
+### Step 1: "Every replication, every policy" (strip plot)
+- **Each dot** is one simulated world's total true profit for that policy, so each row has 20 dots.
+- The **vertical tick** is the policy's average, and the dollar label is that average.
+- v2_safe's dots are bright white. The oracle's are hollow.
+
+| Policy | Mean true profit |
+|---|---|
+| Oracle | $2,389 |
+| No uncertainty gates | $2,224 |
+| v1 aggressive | $2,052 |
+| v2 | $2,027 |
+| **v2_safe** | **$1,933** |
+| v2_safe − relevance | $1,914 |
+| v1 engine | $1,274 |
+| ACOS-only rule | $636 |
+| Fixed click rule | $634 |
+| No-op | −$387 |
+
+**What it says:**
+1. Both common seller rules earn only about a third of what our engines earn.
+2. Doing nothing *loses* money. The starting bids pay for many irrelevant, unprofitable clicks.
+3. The tight spread of v2_safe's dots means its results are consistent from world to world.
+
+### Step 2: "More profit, far fewer wrong actions" (scatter)
+- The **same dots** fly to new positions:
+  - **x** = wrong actions in that world.
+  - **y** = true profit.
+- **Up and to the left is best:** more money, fewer mistakes.
+
+**What it says:**
+- v2_safe sits in the **top-left**: high profit with about 224 wrong actions.
+- "No uncertainty gates" and "v1 aggressive" earn a bit more, but sit far to the right (about 987 and 796 wrong actions).
+- The ACOS-only rule is bottom-right, the worst of both: low profit and about 1,429 wrong actions.
+- v1 engine sits far left (few mistakes, about 81) but much lower: it waits too often to earn.
+
+**This is the core trade-off.** v2_safe gives up a little profit to avoid a large number of bad moves.
+
+**Why fewer wrong moves matter even if the simulated profit is slightly lower:**
+- In real accounts, a wrong NEGATE removes a good term **permanently**. You never collect data on it again.
+- Wrong LOWERs starve your best sellers.
+- Every bad move also costs the seller's trust in the tool.
+
+### Step 3: "Paired tests: what is significant" (forest plot)
+- Each row is "v2_safe minus that policy", in dollars per 4-week run.
+- The **square** is the average difference, and the **bar** is its 95% confidence interval.
+- Filled squares mean the CI is entirely above 0, so v2_safe is significantly better.
+- A bar crossing the **$0 line** means "no real difference".
+
+| v2_safe minus … | Difference | 95% CI | Wins | p (Holm) | Reading |
+|---|---|---|---|---|---|
+| v1 engine | **+$659** | [601, 719] | 20/20 | < 0.001 | Clearly better: **H1 ✔** |
+| ACOS-only rule | +$1,296 | [1228, 1366] | 20/20 | < 0.001 | Crushes the seller rule |
+| Fixed click rule | +$1,299 | [1233, 1373] | 20/20 | < 0.001 | Crushes the seller rule |
+| v2_safe − relevance | +$19 | [−39, 80] | 10/20 | 0.60 | **No real difference: H3 ✘** |
+| v2 | −$94 | [−165, −28] | 8/20 | 0.066 | v2 earns slightly more, but not significantly after correction, and v2 makes 7× more "unsafe" moves (34.2 vs 4.9) |
+| v1 aggressive | −$119 | [−166, −69] | 2/20 | 0.001 | It earns about 6% more, but with 3.6× the wrong actions |
+| No uncertainty gates | −$291 | [−350, −230] | 0/20 | < 0.001 | It earns about 15% more, but with 4.4× the wrong actions |
+
+### The KPI row
+| KPI | Meaning |
+|---|---|
+| **+$659**, wins 20 of 20 | v2_safe vs v1, in every single world |
+| **87% → 67%** terms left waiting | The gate now lets confident thin-data decisions through |
+| **81%** of oracle profit (v1: 53%) | $1,933 ÷ $2,389, against $1,274 ÷ $2,389 |
+| **3.6× fewer** wrong actions vs v1 aggressive | 796 ÷ 224 |
+| **0** constraint violations | Every bid stayed inside the safety limits |
+
+Also: v2_safe's **direction accuracy** was 0.870, against 0.773 for v1 aggressive.
+
+---
+
+## 8. Slide 6: verdicts, stress tests, next steps
+
+### The three verdicts
+- **H1 confirmed: +$659** over v1, 95% CI [601, 719], p < 0.001. The interval gate turns forecasts into profit.
+- **H2 confirmed: 224 vs 796** wrong actions. Direction accuracy is 0.870 vs 0.773, with zero violations.
+- **H3 not confirmed: +$19** from relevance, p = 0.60. Why, when relevance was the #2 SHAP feature?
+  - Relevance *does* help predict conversion. But by the time the engine acts (around 15 clicks), the term's **own history already tells the same story**, so the extra information is redundant.
+  - **Analogy:** a reference letter matters for a new hire, but after a year of watching their work, you no longer need it.
+  - We still fixed v1's problem: relevance used to *cost* $215, and now it is neutral.
+  - We expect relevance to matter most for **zero-click (cold-start) terms**, which this evaluation doesn't cover.
+
+**Slide headline:** "Uncertainty pays. Relevance has not earned its place yet." That is H1 and H2 yes, H3 no, stated honestly.
+
+### Stress tests (seeds 6000–6004, 5 worlds each)
+Each panel shows true profit, as bars and $, and wrong actions, as the small number on the right.
+
+| Scenario | What we changed | v1 engine | **v2_safe** | v1 aggressive |
+|---|---|---|---|---|
+| Weak relevance link | Relevance tells you less about conversion | $1,531 / 78 | **$2,141 / 193** | $2,254 / 663 |
+| High noise | Much noisier shopper behaviour | $1,342 / 93 | **$1,986 / 238** | $2,045 / 760 |
+| Short history, 9 weeks | Far less past data to learn from | $1,239 / 102 | **$1,806 / 211** | $1,955 / 766 |
+
+**What it says:** the pattern holds in every scenario.
+- v2_safe beats v1 by **$567–$644**, in every world.
+- v1 aggressive earns a little more but makes about **3× the wrong actions**.
+
+**Caveat:** with only 5 worlds per scenario, the smallest possible Wilcoxon p-value is 0.0625. So these results are **consistent**, not formally significant.
+
+### Next steps
+1. **Cold-start terms** with zero clicks, where relevance should finally pay off.
+2. **Make v2_safe the default.** Today the dashboard and the final report still use v1.
+3. **Validate on real seller reports.** Everything so far is simulated.
+
+---
+
+## 9. Honest limitations (say these before someone asks)
+
+1. **Simulated data.** True profit needs the hidden truth, which only a simulator has. Real-world gains are unproven.
+2. **The simulator shapes the answer.** For example, we built conversion to depend on the ESCI class, so relevance-like signals matter by construction.
+3. **Coverage dips for data-rich terms** (71.5% for 50+ clicks), because the true rate drifts.
+4. **v1 aggressive and v2 were explored after seeing v1's results.** That is why we froze v2_safe on development seeds and confirmed it on untouched ones.
+5. **Relevance labels in-domain** came from an automated pass, as disclosed in the report, not from human annotators.
+6. **The stress tests have small samples** (5 worlds each).
+7. **Reproducibility across machines:** re-running gives the same conclusions, but the dollar amounts move by a few percent (see §14).
+
+---
+
+## 10. Likely questions, with short answers
+
+- **Why not just use the most accurate model (LightGBM)?** It wasn't significantly more accurate (+0.0009, CI includes 0). The simpler logistic model is equally good, faster and easier to explain.
+- **Why is the rolling mean so bad?** On thin data it predicts extreme 0% and 100% rates with full confidence, and log loss punishes that heavily.
+- **Why 80% intervals and not 95%?** 95% would be so wide that the engine would almost never act. 80% balances caution and action, and the gate already demands that the *whole* interval clears 0.
+- **Why does "no uncertainty gates" earn more (about 15%)?** In this simulator, aggressive action pays on average. But it makes 4.4× the wrong moves, and those are costlier in reality than the simulator can capture. One example is permanently blocked good terms.
+- **Why only LOWER early, not RAISE?** A LOWER is reversible and cuts cost. An early RAISE spends more money on a guess. Asymmetric risk calls for asymmetric rules.
+- **What does "paired" buy you?** It removes world-to-world luck. Both policies face identical shoppers, so the difference is purely the policy.
+- **Is +$659 per what?** Per 4-week run of the whole simulated account (60 products), averaged over 20 worlds.
+
+---
+
+## 11. Number cheat sheet
+
+| Fact | Value |
+|---|---|
+| Products / weeks / evaluation window | 60 / 26 / weeks 18–21 |
+| Confirmation worlds | 20 (seeds 3000–3019) |
+| Selected forecaster | Logistic regression (M3) |
+| Holdout log loss, all terms: rolling / EB / logistic / LightGBM / global | 0.620 / 0.325 / 0.319 / 0.320 / 0.351 |
+| Holdout log loss, 1–4 clicks: rolling / EB / logistic | 0.825 / 0.312 / 0.305 |
+| Interval coverage (target 80%) | 82.6% |
+| Relevance scorer | MiniLM: macro-F1 0.609, PR-AUC 0.879, threshold 0.7217 |
+| v2_safe vs v1 | +$659 [601, 719], 20/20 wins |
+| Waiting rate | 87% → 67% |
+| Share of oracle profit | 81% (v1: 53%) |
+| Wrong actions: v2_safe vs v1 aggressive | 224 vs 796 (3.6×) |
+| Relevance effect (H3) | +$19, p = 0.60, not significant |
+| Constraint violations | 0 |
+
+---
+

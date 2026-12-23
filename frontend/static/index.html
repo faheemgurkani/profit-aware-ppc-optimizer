@@ -18,6 +18,7 @@ h1,h2,h3,p{margin:0;font-weight:inherit}
 button,input,select{font:inherit;color:inherit}
 svg text{font-family:Inter,Arial,sans-serif}
 .tn{font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
 .wrap{max-width:1600px;margin:0 auto;padding:0 64px}
 .lab{font-size:12px;color:var(--dim);letter-spacing:.02em}
 .cap{color:var(--soft)}
@@ -82,16 +83,6 @@ select.inp option{background:var(--bg)}
 .chip:hover{border-color:var(--soft);color:var(--ink)}
 .chip b{font-weight:600;color:var(--dim);margin-right:6px}
 
-/* presets */
-.presets{border-top:1px solid var(--line)}
-.preset{display:grid;grid-template-columns:28px 1fr;gap:8px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 0;cursor:pointer;color:var(--soft)}
-.preset:hover{color:var(--ink)}
-.preset.on{color:var(--ink)}
-.preset .n{color:var(--faint);font-variant-numeric:tabular-nums}
-.preset.on .n{color:var(--ink)}
-.preset b{display:block;font-weight:600;color:var(--ink)}
-.preset span{font-size:13px}
-
 /* pipeline rail */
 .rail{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line2);margin-bottom:8px}
 .rail div{padding:12px 0 0;font-size:13px;color:var(--dim);position:relative}
@@ -121,7 +112,7 @@ select.inp option{background:var(--bg)}
 .dec>div.k{border-top:2px solid var(--ink)}
 .dec .nm{font-size:13px;color:var(--soft)}
 .dec>div.k .nm{color:var(--ink);font-weight:600}
-.dec .ac{font-size:26px;font-weight:600;letter-spacing:-.02em;margin-top:8px}
+.dec .ac{font-size:19px;line-height:1.25;font-weight:600;letter-spacing:-.02em;margin-top:8px}
 .dec .ac.wait{color:var(--dim)}
 .dec .bd{font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums;margin-top:2px}
 .dec .rc{display:flex;flex-wrap:wrap;gap:4px;margin-top:12px}
@@ -141,7 +132,7 @@ select.inp option{background:var(--bg)}
 .tbl tbody tr.click{cursor:pointer}
 .tbl tbody tr.click:hover td{background:var(--panel)}
 .tbl .t{max-width:220px;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
-.act{font-size:11px;letter-spacing:.03em;font-weight:600}
+.act{font-size:12.5px;font-weight:600;color:var(--ink)}
 .act.w{color:var(--dim);font-weight:500}
 .scroll{max-height:560px;overflow:auto;border-bottom:1px solid var(--line)}
 
@@ -171,7 +162,44 @@ footer{border-top:1px solid var(--line);padding:20px 0 28px;font-size:12px;color
 footer .wrap{display:flex;justify-content:space-between;gap:24px}
 .spin{width:12px;height:12px;border:1.5px solid var(--faint);border-top-color:var(--ink);border-radius:50%;animation:sp .8s linear infinite;display:inline-block}
 @keyframes sp{to{transform:rotate(360deg)}}
-@media (max-width:1200px){.wrap{padding:0 32px}.g12{gap:24px}.c4,.c8,.c3,.c9,.c6{grid-column:span 12}.dec,.kv{grid-template-columns:repeat(2,1fr)}.stage{grid-template-columns:1fr}header .wrap{grid-template-columns:auto 1fr;gap:24px}.status .txt{display:none}}
+/* guided layout */
+.c5{grid-column:span 5}.c7{grid-column:span 7}
+.h2{font-size:18px;font-weight:600;letter-spacing:-.01em;display:flex;align-items:center}
+.stepn{display:inline-flex;width:24px;height:24px;border:1px solid var(--line2);align-items:center;justify-content:center;font-size:12px;color:var(--soft);margin-right:12px;font-weight:500}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:16px}
+.cards.two{grid-template-columns:1fr 1fr 1.2fr;gap:16px;margin-top:0}
+.card{text-align:left;background:none;border:1px solid var(--line2);padding:14px 16px 16px;cursor:pointer;color:var(--soft);display:flex;flex-direction:column;gap:6px;transition:border-color .2s,background .2s}
+.card:hover{border-color:var(--soft)}
+.card:disabled{opacity:.45;cursor:default}
+.card.on{border-color:var(--ink);background:var(--panel)}
+.card .n{font-size:11px;color:var(--dim);letter-spacing:.02em}
+.card b{font-weight:600;color:var(--ink);font-size:14.5px;line-height:1.3}
+.card span:last-child{font-size:12.5px;line-height:1.45}
+.runbox{display:flex;flex-direction:column;justify-content:center}
+details.more{border-top:1px solid var(--line);margin-top:48px}
+details.more+details.more{margin-top:0}
+details.more>summary{list-style:none;cursor:pointer;padding:20px 0;display:flex;align-items:baseline;font-weight:600;font-size:16px}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary span{font-weight:400;color:var(--dim);font-size:13px;margin-left:14px}
+details.more>summary::after{content:"+";margin-left:auto;font-weight:300;font-size:22px;line-height:1;color:var(--soft)}
+details.more[open]>summary::after{content:"−"}
+details.more>summary:hover::after{color:var(--ink)}
+.verdict{display:grid;grid-template-columns:1.25fr 1fr;gap:40px}
+.vbox{border-top:2px solid var(--ink);padding-top:16px}
+.vbox.old{border-top:1px solid var(--line2)}
+.vbox .who{font-size:13px;color:var(--soft)}
+.vbox .what{font-size:36px;font-weight:600;letter-spacing:-.025em;line-height:1.15;margin-top:6px}
+.vbox.old .what{font-size:26px;color:var(--soft)}
+.vbox .bid{font-size:15px;color:var(--soft);margin-top:6px;font-variant-numeric:tabular-nums}
+.plain{font-size:16.5px;line-height:1.6;max-width:940px;margin-top:28px}
+.plain p+p{margin-top:8px}
+.plain .sub{color:var(--soft)}
+.chg{list-style:none;margin:0;padding:0}
+.chg li{display:grid;grid-template-columns:64px 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;color:var(--soft)}
+.chg li b{font-size:18px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.kpis.k3{grid-template-columns:repeat(3,1fr)}
+@media (max-width:1200px){.c5,.c7{grid-column:span 12}}@media (max-width:820px){.verdict,.cards.two{grid-template-columns:1fr}.brand span{display:none}}
+@media (max-width:1200px){.wrap{padding:0 32px}.g12{gap:24px}.c4,.c8,.c3,.c9,.c6{grid-column:span 12}.dec,.kv{grid-template-columns:repeat(2,1fr)}.stage{grid-template-columns:1fr}header .wrap{grid-template-columns:auto 1fr auto;gap:24px}nav.tabs{gap:20px}.status .txt{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 <script>try{const m=localStorage.getItem('ppc-mode');if(m==='light'||m==='dark')document.documentElement.dataset.mode=m}catch(e){}</script>
@@ -179,13 +207,13 @@ footer .wrap{display:flex;justify-content:space-between;gap:24px}
 <body>
 <header>
   <div class="wrap">
-    <div class="brand"><b>Profit-aware PPC optimizer</b><span>Console</span></div>
+    <div class="brand"><b>Profit-aware PPC optimizer</b><span>Demo</span></div>
     <nav class="tabs" aria-label="Sections">
-      <button data-v="score" class="on"><i>01</i>Score a search term</button>
-      <button data-v="account"><i>02</i>Account, next week</button>
-      <button data-v="sim"><i>03</i>Simulator evaluation</button>
+      <button data-v="score" class="on"><i>1</i>Try a search term</button>
+      <button data-v="account"><i>2</i>The whole account</button>
+      <button data-v="sim"><i>3</i>Does it make more money?</button>
     </nav>
-    <div class="status"><span class="txt"><span class="dot" id="sdot"></span><span id="stxt">Connecting…</span></span>
+    <div class="status"><span class="txt" title="" id="stip"><span class="dot" id="sdot"></span><span id="stxt">Connecting…</span></span>
       <button class="iconbtn" id="mode" aria-label="Switch light or dark mode"><svg class="ico sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="ico moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
     </div>
   </div>
@@ -193,116 +221,131 @@ footer .wrap{display:flex;justify-content:space-between;gap:24px}
 
 <main class="wrap">
 
-<!-- ======================= 01 score ======================= -->
+<!-- ======================= 1 · try a search term ======================= -->
 <section class="view on" id="v-score">
-  <div class="ph"><div><p class="sec">01 · One search term through the real pipeline</p><h1>From a search term to a bid action</h1>
-    <p class="cap">Enter a search term, its product and its last eight weeks. The trained models score it live: MiniLM relevance, the leakage-safe features, the selected logistic forecaster with its 80% interval, expected value per click, and the decision rules of four engines side by side.</p></div></div>
-  <div class="g12">
-    <div class="c4">
-      <p class="lab">Scenarios</p>
-      <div class="presets" id="presets" style="margin-top:8px"></div>
+  <div class="ph"><div><p class="sec">1 · Try a search term</p><h1>Should we change the bid on this search term?</h1>
+    <p class="cap">Pick an example. The system reads the term's last eight weeks, estimates how often a click will turn into a sale, and decides what to do with the bid. It shows what our new rules (v2_safe) decide next to the old ones (v1).</p></div></div>
 
-      <label class="field"><span class="lab">Product</span><select class="inp" id="prod"></select></label>
-      <p class="note" id="econ" style="margin-top:8px"></p>
-      <label class="field"><span class="lab">Search term</span><input class="inp" id="term" autocomplete="off" spellcheck="false"></label>
-      <div class="chips" id="ex"></div>
-      <div class="row2">
-        <div class="field"><span class="lab">Match type</span><div class="seg" id="mt"><button data-m="auto" class="on">Auto</button><button data-m="exact">Exact</button></div></div>
-        <label class="field"><span class="lab">Current bid ($)</span><input class="inp tn" id="bid" type="number" min="0.2" max="4" step="0.05"></label>
-      </div>
-      <div class="field"><span class="lab">Last eight weeks (oldest → newest). Spend = clicks × CPC, with CPC ≈ 82% of the bid.</span>
-        <div class="hist" id="hist"></div></div>
-      <div style="display:flex;gap:12px;margin-top:24px;align-items:center">
-        <button class="btn" id="run">Run through the pipeline</button><span class="muted" id="runt" style="font-size:13px"></span>
-      </div>
+  <p class="h2"><span class="stepn">1</span>Pick an example</p>
+  <div class="cards" id="presets"></div>
 
-      <div class="rule" style="margin-top:40px;padding-top:20px">
-        <p style="font-weight:600">Evidence over time</p>
-        <p class="note" style="margin-top:6px">Give the term a hidden true conversion rate, then add weeks of traffic. Orders are drawn at random from that rate and each week is scored again, so you can watch when each engine becomes willing to act.</p>
-        <div class="row2">
-          <label class="field"><span class="lab">Hidden true CVR: <b id="tcv" class="tn"></b></span><input id="tc" type="range" min="0" max="0.3" step="0.005" value="0.03" style="width:100%;accent-color:var(--ink)"></label>
-          <label class="field"><span class="lab">Clicks per week</span><input class="inp tn" id="cpw" type="number" min="1" max="60" value="4"></label>
+  <details class="more" id="own" style="margin-top:40px"><summary>Or enter your own search term<span>product, term, bid and the last eight weeks</span></summary>
+    <div class="g12" style="padding-bottom:28px">
+      <div class="c4">
+        <label class="field" style="margin-top:0"><span class="lab">Product</span><select class="inp" id="prod"></select></label>
+        <p class="note" id="econ" style="margin-top:8px"></p>
+        <label class="field"><span class="lab">Search term</span><input class="inp" id="term" autocomplete="off" spellcheck="false"></label>
+        <p class="note" style="margin-top:8px">Real shopper searches from the ESCI dataset. E = exact match, S = substitute, C = complement, I = irrelevant:</p>
+        <div class="chips" id="ex"></div>
+      </div>
+      <div class="c8">
+        <div class="row2" style="max-width:520px">
+          <div class="field" style="margin-top:0"><span class="lab">Match type</span><div class="seg" id="mt"><button data-m="auto" class="on">Auto</button><button data-m="exact">Exact</button></div></div>
+          <label class="field" style="margin-top:0"><span class="lab">Current bid ($)</span><input class="inp tn" id="bid" type="number" min="0.2" max="4" step="0.05"></label>
         </div>
-        <div style="display:flex;gap:12px;margin-top:16px"><button class="btn ghost" id="addw">Add a week of traffic</button><button class="btn ghost" id="reset">Clear history</button></div>
-        <svg id="evo" width="100%" height="200" style="display:block;margin-top:20px;overflow:visible"></svg>
+        <div class="field"><span class="lab">Clicks and sales in each of the last eight weeks (oldest on the left)</span>
+          <div class="hist" id="hist"></div></div>
+        <div style="display:flex;gap:12px;margin-top:20px;align-items:center">
+          <button class="btn" id="run">Decide</button><span class="muted" id="runt" style="font-size:13px"></span>
+        </div>
       </div>
     </div>
+  </details>
 
-    <div class="c8">
-      <div class="rail" id="rail">
-        <div data-s="0"><b>1 · Relevance</b><span id="t0">MiniLM</span></div>
-        <div data-s="1"><b>2 · Features</b><span id="t1">weeks &lt; t only</span></div>
-        <div data-s="2"><b>3 · Forecast</b><span id="t2">p̂ and 80% interval</span></div>
-        <div data-s="3"><b>4 · Expected value</b><span id="t3">p̂ × margin − CPC</span></div>
-        <div data-s="4"><b>5 · Decision</b><span id="t4">four engines</span></div>
-      </div>
+  <div style="margin-top:40px"><p class="h2"><span class="stepn">2</span>The decision</p>
+    <div id="verdict" style="margin-top:18px"><p class="empty">Pick an example above.</p></div></div>
 
-      <div class="stage"><div class="sh"><p class="n">Stage 1</p><h3>Relevance</h3><p>all-MiniLM-L6-v2 embeddings, cosine similarity, calibrated on ESCI. Relevant at ≥ 0.7217.</p></div>
-        <div class="sb" id="s0"><p class="empty">Run a scenario to score the term.</p></div></div>
-      <div class="stage"><div class="sh"><p class="n">Stage 2</p><h3>Features</h3><p>Rolling windows and the empirical-Bayes prior of the product, built only from earlier weeks.</p></div>
-        <div class="sb" id="s1"></div></div>
-      <div class="stage"><div class="sh"><p class="n">Stage 3</p><h3>Conversion forecast</h3><p>Every model's estimate for next week. The engine uses M3 with its 80% interval.</p></div>
-        <div class="sb" id="s2"></div></div>
-      <div class="stage"><div class="sh"><p class="n">Stage 4</p><h3>Expected value per click</h3><p>Computed at the low, central and high end of the interval.</p></div>
-        <div class="sb" id="s3"></div></div>
-      <div class="stage"><div class="sh"><p class="n">Stage 5</p><h3>Decision</h3><p>The same inputs through four rule sets. Bids stay within $0.20–$4.00, +20% / −30% per week.</p></div>
-        <div class="sb" id="s4"></div></div>
+  <details class="more" id="how"><summary>How the system decided<span>five steps: relevance, history, forecast, profit per click, rules</span></summary>
+    <div class="rail" id="rail">
+      <div data-s="0"><b>1 · Relevance</b><span id="t0">MiniLM</span></div>
+      <div data-s="1"><b>2 · History</b><span id="t1">earlier weeks only</span></div>
+      <div data-s="2"><b>3 · Forecast</b><span id="t2">rate and 80% range</span></div>
+      <div data-s="3"><b>4 · Profit per click</b><span id="t3">rate × margin − cost</span></div>
+      <div data-s="4"><b>5 · Rules</b><span id="t4">four rule sets</span></div>
     </div>
-  </div>
+    <div class="stage"><div class="sh"><p class="n">Step 1</p><h3>Relevance</h3><p>Is the search term about this product? A small language model (MiniLM) compares their meaning.</p></div>
+      <div class="sb" id="s0"></div></div>
+    <div class="stage"><div class="sh"><p class="n">Step 2</p><h3>History</h3><p>What happened in the last eight weeks, plus what is typical for this product. Only past weeks are used.</p></div>
+      <div class="sb" id="s1"></div></div>
+    <div class="stage"><div class="sh"><p class="n">Step 3</p><h3>Forecast</h3><p>How often will a click turn into a sale next week? Four models; the system uses M3 and its 80% range.</p></div>
+      <div class="sb" id="s2"></div></div>
+    <div class="stage"><div class="sh"><p class="n">Step 4</p><h3>Profit per click</h3><p>Expected profit of one click at the low, middle and high end of that range.</p></div>
+      <div class="sb" id="s3"></div></div>
+    <div class="stage"><div class="sh"><p class="n">Step 5</p><h3>Rules</h3><p>Four rule sets read the same numbers. Bids stay within $0.20–$4.00 and move at most +20% / −30% a week.</p></div>
+      <div class="sb" id="s4"></div></div>
+  </details>
+
+  <details class="more" id="lab"><summary>Experiment: add new weeks of data<span>watch when each rule set becomes willing to act</span></summary>
+    <div class="g12" style="padding-bottom:28px">
+      <div class="c4">
+        <p class="note">Set how often a click really turns into a sale (hidden from the system), then add weeks one at a time. Sales are drawn at random from that rate and the term is decided again each week.</p>
+        <label class="field"><span class="lab">True conversion rate: <b id="tcv" class="tn"></b> (break-even is about 11% at a $1.20 bid)</span><input id="tc" type="range" min="0" max="0.3" step="0.005" value="0.03" style="width:100%;accent-color:var(--ink)"></label>
+        <label class="field"><span class="lab">Clicks per week</span><input class="inp tn" id="cpw" type="number" min="1" max="60" value="4" style="max-width:160px"></label>
+        <div style="display:flex;gap:12px;margin-top:20px"><button class="btn" id="addw">Add a week</button><button class="btn ghost" id="reset">Start from zero</button></div>
+      </div>
+      <div class="c8"><svg id="evo" width="100%" height="200" style="display:block;overflow:visible"></svg></div>
+    </div>
+  </details>
 </section>
 
-<!-- ======================= 02 account ======================= -->
+<!-- ======================= 2 · the whole account ======================= -->
 <section class="view" id="v-account">
-  <div class="ph"><div><p class="sec">02 · The whole simulated account, scored for the upcoming week</p><h1>Every search term, three engines</h1>
-    <p class="cap">All active search terms of the simulated account (60 products) with features as of the last complete week. Same forecasts, same economics: only the decision rules differ. Select a row to send that term through the pipeline.</p></div></div>
+  <div class="ph"><div><p class="sec">2 · The whole account</p><h1>What changes across the whole account next week?</h1>
+    <p class="cap">Every active search term in the simulated store is decided for next week. Both rule sets see the same forecasts; only the rules differ.</p></div></div>
   <div class="kpis" id="akpi"></div>
   <div class="g12" style="margin-top:48px">
-    <div class="c6"><p style="font-weight:600">Actions per engine</p><p class="note" style="margin-top:4px">Share of terms by action. WAIT = collect more data.</p><svg id="amix" width="100%" height="230" style="display:block;margin-top:16px;overflow:visible"></svg></div>
-    <div class="c6"><p style="font-weight:600">What v2_safe changes relative to v1</p><p class="note" style="margin-top:4px">Terms by v1 action (rows) and v2_safe action (columns). Off-diagonal cells are the changes.</p><div id="amat" style="margin-top:16px"></div></div>
+    <div class="c7"><p style="font-weight:600">What each rule set does</p><p class="note" style="margin-top:4px">Share of all terms by decision. Dark grey = wait for more data.</p><svg id="amix" width="100%" height="150" style="display:block;margin-top:16px;overflow:visible"></svg></div>
+    <div class="c5"><p style="font-weight:600">The biggest changes</p><p class="note" style="margin-top:4px">Terms whose decision changes from the old rules to the new ones.</p><div id="achg" style="margin-top:12px"></div></div>
   </div>
   <div style="margin-top:48px">
-    <div class="toolbar"><input class="inp" id="aq" placeholder="Filter by search term or product" style="width:320px">
-      <select class="inp" id="af" style="width:220px"><option value="">All v2_safe actions</option></select>
-      <label class="check"><input type="checkbox" id="ach"> Only terms where v1 and v2_safe differ</label><span class="muted tn" id="acount" style="font-size:13px;margin-left:auto"></span></div>
-    <div class="scroll" style="margin-top:16px"><table class="tbl" id="atbl"></table></div>
+    <p style="font-weight:600">Search terms</p><p class="note" style="margin-top:4px">Click a term to see how it was decided.</p>
+    <div class="toolbar" style="margin-top:14px"><input class="inp" id="aq" placeholder="Search terms or products" style="width:320px">
+      <label class="check"><input type="checkbox" id="aall"> Show all terms, not only the ones that change</label><span class="muted tn" id="acount" style="font-size:13px;margin-left:auto"></span></div>
+    <div class="scroll" style="margin-top:12px"><table class="tbl" id="atbl"></table></div>
   </div>
+  <details class="more" id="amatd"><summary>Full comparison table<span>every combination of old and new decision, and the rule set without uncertainty checks</span></summary>
+    <div id="amat" style="padding-bottom:28px"></div></details>
 </section>
 
-<!-- ======================= 03 simulator ======================= -->
+<!-- ======================= 3 · does it make more money ======================= -->
 <section class="view" id="v-sim">
-  <div class="ph"><div><p class="sec">03 · Closed-loop evaluation against the simulator's hidden truth</p><h1>Run the experiment yourself</h1>
-    <p class="cap">Each world simulates 18 weeks of history, fits the forecaster on that history only, then lets every policy run the same four weeks from the same snapshot (common random numbers). True profit and wrong actions are measured against the hidden conversion rates.</p></div></div>
-  <div class="g12">
-    <div class="c3">
-      <div class="presets">
-        <button class="preset" data-sp="quick"><span class="n">A</span><span><b>One world</b><span>Seed 3000, all ten policies · ≈ 8 s</span></span></button>
-        <button class="preset" data-sp="confirm"><span class="n">B</span><span><b>Confirmation run</b><span>Seeds 3000–3019, the held-out test · ≈ 2.5 min</span></span></button>
-        <button class="preset" data-sp="stress"><span class="n">C</span><span><b>Stress test: high noise</b><span>Seeds 6000–6004 · ≈ 40 s</span></span></button>
-      </div>
-      <label class="field"><span class="lab">Scenario</span><select class="inp" id="scen">
-        <option value="base">Base</option><option value="weak_relevance_link">Weak relevance link</option><option value="high_noise">High noise</option><option value="short_history">Short history (9 weeks)</option></select></label>
-      <div class="row2"><label class="field"><span class="lab">First seed</span><input class="inp tn" id="seed0" type="number" value="3000"></label>
-        <label class="field"><span class="lab">Worlds</span><input class="inp tn" id="nrep" type="number" min="1" max="40" value="1"></label></div>
-      <div class="field"><span class="lab">Policies</span><div class="pol" id="pols"></div></div>
-      <div style="display:flex;gap:12px;margin-top:24px"><button class="btn" id="srun">Run</button><button class="btn ghost" id="scancel" disabled>Cancel</button></div>
-      <div class="prog"><i id="sbar" style="width:0"></i></div>
-      <p class="note tn" id="sstat" style="margin-top:8px">Not started.</p>
-      <p class="note rule" style="margin-top:32px;padding-top:16px">Seeds 3000–3019 are the confirmation worlds behind the presentation. Exact dollar amounts can differ slightly from the committed tables because generated data files are rebuilt locally; the comparison panel shows both.</p>
-    </div>
-    <div class="c9">
-      <p style="font-weight:600" id="sttl">True profit per world</p>
-      <p class="note" style="margin-top:4px">One dot per world. Tick = mean. Hollow = oracle.</p>
-      <svg id="sstrip" width="100%" height="420" style="display:block;margin-top:12px;overflow:visible"></svg>
-      <div class="g12" style="margin-top:40px">
-        <div class="c6"><p style="font-weight:600">Profit against wrong actions</p><p class="note" style="margin-top:4px">Up and to the left is better.</p><svg id="sscat" width="100%" height="330" style="display:block;margin-top:12px;overflow:visible"></svg></div>
-        <div class="c6"><p style="font-weight:600">Paired test: v2_safe minus each policy</p><p class="note" style="margin-top:4px">Bootstrap 95% CI, Wilcoxon signed-rank, Holm correction. Needs ≥ 2 worlds.</p><div id="spair" style="margin-top:12px"></div></div>
-      </div>
-      <div style="margin-top:40px"><p style="font-weight:600">Means: this run and the committed confirmation run</p><p class="note" style="margin-top:4px">Committed = reports/tables/engine_v2_confirm_base_means.csv (seeds 3000–3019).</p><div id="smeans" style="margin-top:12px"></div></div>
-    </div>
+  <div class="ph"><div><p class="sec">3 · Does it make more money?</p><h1>Run the rules in a simulated store</h1>
+    <p class="cap">In the simulator we know how often each term truly converts, which a real account never tells you. Every rule set runs the same four weeks in the same store, and we count the real profit and the wrong decisions.</p></div></div>
+  <div class="cards two">
+    <button class="card" data-sp="quick"><span class="n">Quick check</span><b>One simulated store</b><span>About 8 seconds</span></button>
+    <button class="card" data-sp="confirm"><span class="n">Full test</span><b>20 simulated stores, the test in our slides</b><span>About 2.5 minutes</span></button>
+    <div class="runbox"><div style="display:flex;gap:12px;align-items:center"><button class="btn ghost" id="scancel" disabled hidden>Cancel</button><p class="note tn" id="sstat">Not started.</p></div>
+      <div class="prog"><i id="sbar" style="width:0"></i></div></div>
   </div>
+  <div class="kpis" id="sverdict" style="margin-top:40px"></div>
+  <div style="margin-top:44px">
+    <p style="font-weight:600" id="sttl">Profit per simulated store, four weeks</p>
+    <p class="note" style="margin-top:4px">Each dot is one store. The vertical tick is the average. Further right is more profit. “Perfect knowledge” is the ceiling: it knows the true rates. The two rule sets just above the new rules earn a little more here but make three to four times as many wrong decisions (see the statistics below).</p>
+    <svg id="sstrip" width="100%" height="420" style="display:block;margin-top:12px;overflow:visible"></svg>
+  </div>
+  <details class="more" id="sadv"><summary>Statistics, settings and stress tests<span>profit vs wrong decisions, paired tests, all numbers, other scenarios</span></summary>
+    <div class="g12" style="padding-bottom:28px">
+      <div class="c3">
+        <label class="field" style="margin-top:0"><span class="lab">Scenario</span><select class="inp" id="scen">
+          <option value="base">Base</option><option value="weak_relevance_link">Weak relevance link</option><option value="high_noise">High noise</option><option value="short_history">Short history (9 weeks)</option></select></label>
+        <div class="row2"><label class="field"><span class="lab">First seed</span><input class="inp tn" id="seed0" type="number" value="3000"></label>
+          <label class="field"><span class="lab">Stores</span><input class="inp tn" id="nrep" type="number" min="1" max="40" value="1"></label></div>
+        <div class="field"><span class="lab">Rule sets</span><div class="pol" id="pols"></div></div>
+        <div style="display:flex;gap:12px;margin-top:20px"><button class="btn" id="srun">Run with these settings</button></div>
+        <button class="btn ghost" data-sp="stress" style="margin-top:12px">Stress test: high noise, 5 stores</button>
+      </div>
+      <div class="c9">
+        <div class="g12">
+          <div class="c6"><p style="font-weight:600">Profit against wrong decisions</p><p class="note" style="margin-top:4px">Up and to the left is better.</p><svg id="sscat" width="100%" height="330" style="display:block;margin-top:12px;overflow:visible"></svg></div>
+          <div class="c6"><p style="font-weight:600">Paired test: v2_safe minus each rule set</p><p class="note" style="margin-top:4px">Bootstrap 95% CI, Wilcoxon signed-rank, Holm correction. Needs two or more stores.</p><div id="spair" style="margin-top:12px"></div></div>
+        </div>
+        <div style="margin-top:40px"><p style="font-weight:600">All averages: this run and the committed test</p><p class="note" style="margin-top:4px">Committed = reports/tables/engine_v2_confirm_base_means.csv (seeds 3000–3019). Exact dollars can differ slightly on another machine because generated data files are rebuilt locally.</p><div id="smeans" style="margin-top:12px"></div></div>
+      </div>
+    </div>
+  </details>
 </section>
 </main>
-<footer><div class="wrap"><span>All policy results come from the ground-truth simulator: scenario estimates, not real-world gains.</span><span id="fmeta"></span></div></footer>
+<footer><div class="wrap"><span>All results come from a simulated store: scenario estimates, not real-world gains.</span><span id="fmeta"></span></div></footer>
 
 <script>
 {
@@ -318,7 +361,8 @@ const usd = (v, d = 2) => v == null ? '–' : (v < 0 ? '−$' : '$') + Math.abs(
 const usd0 = v => v == null ? '–' : (v < 0 ? '−$' : '$') + Math.abs(Math.round(v)).toLocaleString('en-US');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const W = el => el.getBoundingClientRect().width || 800;
-const ACT = { COLLECT_MORE_DATA: 'WAIT', RAISE: 'RAISE', LOWER: 'LOWER', NEGATE: 'NEGATE', HARVEST: 'HARVEST', KEEP: 'KEEP', REVIEW: 'REVIEW' };
+const ACT = { COLLECT_MORE_DATA: 'Wait', RAISE: 'Raise', LOWER: 'Lower', NEGATE: 'Stop', HARVEST: 'Promote', KEEP: 'Keep', REVIEW: 'Review' };
+const PLAIN = { COLLECT_MORE_DATA: 'Wait for more data', RAISE: 'Raise the bid', LOWER: 'Lower the bid', NEGATE: 'Stop showing ads for this search', HARVEST: 'Promote to its own exact keyword', KEEP: 'Keep the bid', REVIEW: 'Flag for a person to review' };
 const api = async (path, body) => { const r = await fetch(path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {}); const j = await r.json(); if (!r.ok || j.error) throw new Error(j.error || r.statusText); return j; };
 
 /* theme + tabs */
@@ -332,20 +376,20 @@ const S = { meta: null, prods: {}, mt: 'auto', weeks: [], last: null, evo: [], a
 
 /* ================= 01 score ================= */
 const PRESETS = [
-  { t: 'Thin and clearly losing', d: 'v1 waits (only 3 clicks); v2_safe lowers: even the optimistic EV is negative', term: 'iphone 11 clear case', bid: 1.2, mt: 'auto', w: [0, 0, 0, 0, 0, 0, 0, [3, 0]] },
-  { t: 'Thin and unclear', d: 'v1 aggressive lowers on a point estimate; v2_safe waits because the range spans zero (H2)', term: 'iphone 11 phone case', bid: 1.2, mt: 'auto', w: [0, 0, 0, 0, 0, 0, 0, [8, 1]] },
-  { t: 'Two lucky clicks', d: 'Raw CVR 50%. Without gates the engine raises; v2_safe never raises on thin data', term: 'iphone 11 case', bid: 0.6, mt: 'auto', w: [0, 0, 0, 0, 0, 0, [1, 1], [1, 0]] },
-  { t: 'Irrelevant and losing', d: 'Low relevance lets v2_safe negate at 15 clicks; v1 needs 25', term: 'garden hose nozzle', bid: 1.2, mt: 'auto', w: Array(8).fill([2, 0]) },
-  { t: 'Relevant, losing for weeks', d: '32 clicks, no orders: v2_safe negates on sustained loss', term: 'iphone 11 pro max case', bid: 1.2, mt: 'auto', w: Array(8).fill([4, 0]) },
-  { t: 'Proven winner in auto', d: 'Profitable with orders and relevant: promote to an exact keyword', term: 'clear iphone 11 case shockproof', bid: 0.5, mt: 'auto', w: Array(8).fill([25, 4]) },
-  { t: 'Profitable exact keyword, underbid', d: 'Even the pessimistic EV is positive and the target bid is higher: raise', term: 'iphone 11 case clear', bid: 0.4, mt: 'exact', w: Array(8).fill([20, 4]) },
+  { t: 'Few clicks, clearly losing', d: '3 clicks, no sales, expensive bid', term: 'iphone 11 clear case', bid: 1.2, mt: 'auto', w: [0, 0, 0, 0, 0, 0, 0, [3, 0]] },
+  { t: 'Few clicks, unclear', d: '8 clicks and 1 sale: could go either way', term: 'iphone 11 phone case', bid: 1.2, mt: 'auto', w: [0, 0, 0, 0, 0, 0, 0, [8, 1]] },
+  { t: 'Two lucky clicks', d: '1 sale from 2 clicks looks great. Is it?', term: 'iphone 11 case', bid: 0.6, mt: 'auto', w: [0, 0, 0, 0, 0, 0, [1, 1], [1, 0]] },
+  { t: 'Unrelated search', d: '“garden hose nozzle” showing a phone case', term: 'garden hose nozzle', bid: 1.2, mt: 'auto', w: Array(8).fill([2, 0]) },
+  { t: 'Losing for weeks', d: '32 clicks and not a single sale', term: 'iphone 11 pro max case', bid: 1.2, mt: 'auto', w: Array(8).fill([4, 0]) },
+  { t: 'Proven winner', d: 'Steady sales at a cheap bid', term: 'clear iphone 11 case shockproof', bid: 0.5, mt: 'auto', w: Array(8).fill([25, 4]) },
+  { t: 'Profitable, bid too low', d: 'An exact keyword that could win more', term: 'iphone 11 case clear', bid: 0.4, mt: 'exact', w: Array(8).fill([20, 4]) },
 ];
 const PRESET_PRODUCT = 'B07W4FMQ5Y';
 const histEl = $('#hist');
 const buildHist = () => {
   let h = '<span></span>' + Array.from({ length: 8 }, (_, i) => `<span class="h">${i === 7 ? 'last' : '−' + (7 - i)}</span>`).join('');
   h += '<span class="rl">Clicks</span>' + S.weeks.map((w, i) => `<input class="inp" data-i="${i}" data-k="clicks" type="number" min="0" value="${w.clicks}">`).join('');
-  h += '<span class="rl">Orders</span>' + S.weeks.map((w, i) => `<input class="inp" data-i="${i}" data-k="orders" type="number" min="0" value="${w.orders}">`).join('');
+  h += '<span class="rl">Sales</span>' + S.weeks.map((w, i) => `<input class="inp" data-i="${i}" data-k="orders" type="number" min="0" value="${w.orders}">`).join('');
   histEl.innerHTML = h;
   $$('input', histEl).forEach(x => x.oninput = () => { const v = Math.max(0, parseInt(x.value || '0', 10) || 0); S.weeks[+x.dataset.i][x.dataset.k] = v; });
 };
@@ -356,17 +400,17 @@ const renderEcon = () => { const p = S.prods[$('#prod').value]; if (!p) return; 
 const loadExamples = async () => { const pid = $('#prod').value; try { const ex = await api('/api/examples?product_id=' + encodeURIComponent(pid)); $('#ex').innerHTML = ex.map(e => `<button class="chip" title="${esc(e.search_term)}" data-t="${esc(e.search_term)}"><b>${e.esci}</b>${esc(e.search_term)}</button>`).join(''); $$('#ex .chip').forEach(c => c.onclick = () => { $('#term').value = c.dataset.t; }); } catch (e) { $('#ex').innerHTML = ''; } };
 $('#prod').onchange = () => { renderEcon(); loadExamples(); };
 const presetsEl = $('#presets');
-presetsEl.innerHTML = PRESETS.map((p, i) => `<button class="preset" data-i="${i}"><span class="n">${String(i + 1).padStart(2, '0')}</span><span><b>${p.t}</b><span>${p.d}</span></span></button>`).join('');
-$$('.preset', presetsEl).forEach(b => b.onclick = () => applyPreset(+b.dataset.i, true));
+presetsEl.innerHTML = PRESETS.map((p, i) => `<button class="card" data-i="${i}"><span class="n">${String(i + 1).padStart(2, '0')}</span><b>${p.t}</b><span>${p.d}</span></button>`).join('');
+$$('.card', presetsEl).forEach(b => b.onclick = () => applyPreset(+b.dataset.i, true));
 const applyPreset = (i, run) => {
-  const p = PRESETS[i]; $$('.preset', presetsEl).forEach(b => b.classList.toggle('on', +b.dataset.i === i));
+  const p = PRESETS[i]; $$('.card', presetsEl).forEach(b => b.classList.toggle('on', +b.dataset.i === i));
   if ($('#prod').value !== PRESET_PRODUCT) { $('#prod').value = PRESET_PRODUCT; renderEcon(); loadExamples(); }
   $('#term').value = p.term; $('#bid').value = p.bid; setMT(p.mt); setWeeks(p.w); S.evo = []; drawEvo();
   if (run) runScore();
 };
 
 const rail = $$('#rail div');
-const clearStages = () => { rail.forEach(r => r.classList.remove('done')); for (let i = 0; i < 5; i++) $('#s' + i).innerHTML = i ? '' : '<p class="empty"><span class="spin"></span>&nbsp; Scoring…</p>'; };
+const clearStages = () => { rail.forEach(r => r.classList.remove('done')); for (let i = 0; i < 5; i++) $('#s' + i).innerHTML = ''; $('#verdict').innerHTML = '<p class="empty"><span class="spin"></span>&nbsp; Deciding…</p>'; };
 let runSeq = 0;
 const runScore = async (fromEvo = false) => {
   const seq = ++runSeq, btn = $('#run');
@@ -380,7 +424,7 @@ const runScore = async (fromEvo = false) => {
     renderStages(r, fromEvo);
     if (fromEvo) { S.evo.push(evoPoint(r)); drawEvo(); }
     loadScorers(body.product_id, body.term);
-  } catch (e) { $('#s0').innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+  } catch (e) { $('#verdict').innerHTML = `<p class="err">${esc(e.message)}</p>`; }
   finally { if (seq === runSeq) { btn.disabled = false; $('#addw').disabled = false; } }
 };
 $('#run').onclick = () => { S.evo = []; drawEvo(); runScore(); };
@@ -389,7 +433,8 @@ $('#term').onkeydown = e => { if (e.key === 'Enter') $('#run').click(); };
 const ms = s => s < 1 ? `${Math.round(s * 1000)} ms` : `${s.toFixed(1)} s`;
 const renderStages = (r, quiet) => {
   const T = r.timings, tt = [T.relevance, T.features, T.forecast, T.decision, T.decision];
-  ['MiniLM', 'weeks < t only', 'p̂ and 80% interval', 'p̂ × margin − CPC', 'four engines'].forEach((s, i) => $('#t' + i).textContent = (i < 3 || i === 4) ? `${s} · ${ms(i === 4 ? T.decision : tt[i])}` : s);
+  renderVerdict(r, quiet);
+  ['MiniLM', 'earlier weeks only', 'rate and 80% range', 'rate × margin − cost', 'four rule sets'].forEach((s, i) => $('#t' + i).textContent = (i < 3 || i === 4) ? `${s} · ${ms(i === 4 ? T.decision : tt[i])}` : s);
   const steps = [st0, st1, st2, st3, st4];
   steps.forEach((f, i) => setTimeout(() => { if (S.last !== r) return; $('#s' + i).innerHTML = ''; f(r, $('#s' + i)); rail[i].classList.add('done'); if (!quiet) IN($('#s' + i), 0, 8); }, quiet ? 0 : i * 260));
 };
@@ -400,7 +445,7 @@ const st0 = (r, el) => {
   el.innerHTML = `<div style="display:grid;grid-template-columns:1fr auto;gap:24px;align-items:end"><div><p class="lab">Term</p><p style="font-size:20px;font-weight:600;margin-top:2px">“${esc(r.term)}”</p></div>
     <div style="text-align:right"><p class="lab">Calibrated relevance</p><p class="tn" style="font-size:28px;font-weight:600;letter-spacing:-.02em">${R.score.toFixed(3)}</p></div></div>
     <svg width="100%" height="66" style="display:block;margin-top:12px;overflow:visible" id="relbar"></svg>
-    <p class="note" style="margin-top:6px">Cosine similarity ${R.cosine.toFixed(3)} between the term and the product text, mapped to a probability of “relevant” by the calibrator fitted on ESCI validation. ${R.relevant ? '<b style="color:var(--ink)">Relevant</b>: above the threshold.' : '<b style="color:var(--ink)">Not relevant</b>: below the threshold, so v2_safe may negate it after 15 clicks if it also loses money.'}</p>
+    <p class="note" style="margin-top:6px">Cosine similarity ${R.cosine.toFixed(3)} between the term and the product text, mapped to a probability of “relevant” by the calibrator fitted on ESCI validation. ${R.relevant ? '<b style="color:var(--ink)">Relevant</b>: above the threshold.' : '<b style="color:var(--ink)">Not relevant</b>: below the threshold, so the new rules may stop showing ads for it after 15 clicks if it also loses money.'}</p>
     <div id="scorers" class="note" style="margin-top:14px"><span class="spin"></span>&nbsp; Comparing with TF-IDF and BM25…</div>`;
   const s = $('#relbar', el), ww = W(s), x = v => v * ww;
   sv('rect', { x: 0, y: 22, width: ww, height: 6, fill: 'var(--line)' }, s);
@@ -422,14 +467,14 @@ const loadScorers = async (pid, term) => {
 const st1 = (r, el) => {
   const F = r.features, H = r.history;
   el.innerHTML = `<div class="kv">
-    <div><b>${F.clicks_8 ?? 0} / ${F.orders_8 ?? 0}</b><span>clicks / orders, last 8 weeks</span></div>
-    <div><b>${F.clicks_8 ? pct(F.orders_8 / F.clicks_8) : '–'}</b><span>raw CVR (orders ÷ clicks)</span></div>
-    <div><b>${pct(F.prod_cvr_8)}</b><span>product CVR, 8 weeks</span></div>
-    <div><b>${F.cpc_8 != null ? usd(F.cpc_8) : '–'}</b><span>observed CPC, 8 weeks</span></div>
-    <div><b>${F.eb_alpha?.toFixed(1)} / ${F.eb_beta?.toFixed(1)}</b><span>EB prior Beta(α, β), product</span></div>
-    <div><b>${pct(F.eb_mean)}</b><span>EB posterior mean</span></div>
+    <div><b>${F.clicks_8 ?? 0} / ${F.orders_8 ?? 0}</b><span>clicks / sales, last 8 weeks</span></div>
+    <div><b>${F.clicks_8 ? pct(F.orders_8 / F.clicks_8) : '–'}</b><span>conversion so far (sales ÷ clicks)</span></div>
+    <div><b>${pct(F.prod_cvr_8)}</b><span>conversion of the whole product</span></div>
+    <div><b>${F.cpc_8 != null ? usd(F.cpc_8) : '–'}</b><span>average cost per click</span></div>
+    <div><b>${F.eb_alpha?.toFixed(1)} / ${F.eb_beta?.toFixed(1)}</b><span>product prior, Beta(α, β)</span></div>
+    <div><b>${pct(F.eb_mean)}</b><span>rate after blending with the prior</span></div>
     <div><b>${F.term_age_weeks ?? '–'}</b><span>weeks since first click</span></div>
-    <div><b>${F.relevance_score?.toFixed(3)}</b><span>relevance feature</span></div></div>
+    <div><b>${F.relevance_score?.toFixed(3)}</b><span>relevance, from step 1</span></div></div>
     <svg width="100%" height="96" id="hbar" style="display:block;margin-top:24px;overflow:visible"></svg>`;
   const s = $('#hbar', el), ww = W(s), n = H.length, bw = ww / 8, mx = Math.max(1, ...H.map(h => h.clicks));
   H.forEach((h, i) => { const x = (8 - n + i) * bw, ch = 56 * h.clicks / mx, oh = 56 * h.orders / mx;
@@ -437,7 +482,7 @@ const st1 = (r, el) => {
     if (h.orders) { const b = sv('rect', { x: x + 6, y: 60 - oh, width: bw - 12, height: oh, fill: 'var(--ink)' }, s); GROW(b, 200 + i * 40, '50% 100%'); }
     tx(s, x + bw / 2, 78, `${h.clicks}/${h.orders}`, 'lbl', 'middle'); });
   sv('line', { x1: 0, x2: ww, y1: 60, y2: 60, class: 'ax2' }, s);
-  tx(s, 0, 96, 'Weekly clicks (gray bar) and orders (bright bar), oldest → newest', 'lbl');
+  tx(s, 0, 96, 'Weekly clicks (grey) and sales (bright), oldest → newest', 'lbl');
 };
 
 /* stage 3 */
@@ -467,19 +512,65 @@ const st2 = (r, el) => {
 /* stage 4 */
 const st3 = (r, el) => {
   const E = r.economics, Fc = r.forecast, d = r.decisions.find(x => x.policy === 'v2_safe');
-  const sign = v => (v >= 0 ? '+' : '−') + '$' + Math.abs(v).toFixed(2);
   el.innerHTML = `<p class="formula">EV per click = p̂ × contribution − CPC = <b>${pct(Fc.p_hat)}</b> × ${usd(E.contribution)} − ${usd(E.cpc)} = <b>${sign(d.ev)}</b></p>
     <p class="note" style="margin-top:4px">Low end ${pct(Fc.p_lo)} → ${sign(d.ev_lo)} · high end ${pct(Fc.p_hi)} → ${sign(d.ev_hi)} · break-even CVR = CPC ÷ contribution = ${pct(E.breakeven_cvr)} · target bid = p̂ × contribution × (1 − ${E.target_profit_share}) = ${usd(d.target_bid)}</p>
     <svg width="100%" height="96" id="evs" style="display:block;margin-top:18px;overflow:visible"></svg>
     <p class="cap" style="margin-top:6px;font-size:14px">${d.ev_hi < 0 ? 'The whole range is below zero: confidently unprofitable at this bid.' : d.ev_lo > 0 ? 'The whole range is above zero: confidently profitable.' : 'The range spans zero: the evidence does not yet say whether this term makes or loses money.'}</p>`;
-  const s = $('#evs', el), ww = W(s), m = Math.max(0.5, Math.abs(d.ev_lo), Math.abs(d.ev_hi)) * 1.2, x = v => ww / 2 + (ww / 2 - 10) * v / m;
+  drawEV($('#evs', el), d);
+};
+
+
+/* verdict: the answer first, in plain words */
+const sign = v => (v >= 0 ? '+' : '−') + '$' + Math.abs(v).toFixed(2);
+const drawEV = (s, d) => {
+  s.innerHTML = ''; const ww = W(s), m = Math.max(0.5, Math.abs(d.ev_lo), Math.abs(d.ev_hi)) * 1.2, x = v => ww / 2 + (ww / 2 - 10) * v / m;
   sv('line', { x1: 0, x2: ww, y1: 40, y2: 40, class: 'ax' }, s);
   sv('line', { x1: x(0), x2: x(0), y1: 10, y2: 70, class: 'ax2' }, s);
-  tx(s, x(0), 90, 'EV = 0', 'lblS', 'middle'); tx(s, 0, 90, '← loses money per click', 'lbl'); tx(s, ww, 90, 'earns per click →', 'lbl', 'end');
+  tx(s, x(0), 90, 'break-even', 'lblS', 'middle'); tx(s, 0, 90, '← loses money per click', 'lbl'); tx(s, ww, 90, 'makes money per click →', 'lbl', 'end');
   const bar = sv('line', { x1: x(d.ev_lo), x2: x(d.ev_hi), y1: 40, y2: 40, stroke: d.ev_hi < 0 || d.ev_lo > 0 ? 'var(--ink)' : 'var(--soft)', 'stroke-width': 10 }, s);
   if (!RM && !QUIET) bar.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, easing: EZ });
   sv('rect', { x: x(d.ev) - 7, y: 33, width: 14, height: 14, fill: 'var(--bg)', stroke: 'var(--ink)', 'stroke-width': 2 }, s);
   tx(s, x(d.ev_lo), 22, sign(d.ev_lo), 'lbl', 'middle'); tx(s, x(d.ev_hi), 22, sign(d.ev_hi), 'lbl', 'middle');
+};
+const bidLine = d => d.action === 'NEGATE' ? 'Added as a negative keyword' : d.action === 'HARVEST' ? `New exact keyword, bid ${usd(d.new_bid)}` :
+  (d.new_bid != null && d.new_bid !== d.current_bid) ? `Bid ${usd(d.current_bid)} → ${usd(d.new_bid)}` : `Bid stays at ${usd(d.current_bid)}`;
+const plainWhy = r => {
+  const D = Object.fromEntries(r.decisions.map(d => [d.policy, d])), v1 = D.full, v2 = D.v2_safe, F = r.features, Fc = r.forecast, E = r.economics, R = r.rules;
+  const c = F.clicks_8 || 0, o = F.orders_8 || 0, a = v2.action, low = x => PLAIN[x].charAt(0).toLowerCase() + PLAIN[x].slice(1);
+  const first = `In the last eight weeks this term got <b>${c} click${c === 1 ? '' : 's'}</b> and <b>${o} sale${o === 1 ? '' : 's'}</b>. The system expects about <b>${pct(Fc.p_hat)}</b> of clicks to become a sale (likely between ${pct(Fc.p_lo)} and ${pct(Fc.p_hi)}). At this bid it needs <b>${pct(E.breakeven_cvr)}</b> to break even.`;
+  let s = v2.ev_hi < 0 ? 'Even the optimistic estimate loses money on every click, so acting now is safe.' : v2.ev_lo > 0 ? 'Even the pessimistic estimate makes money on every click.' : 'The likely range includes both making and losing money, so it is too early to tell whether this term pays off.';
+  if (a === 'NEGATE') s += v2.reasons.includes('LOW_RELEVANCE') ? ` The search is also unrelated to the product (relevance ${F.relevance_score.toFixed(2)} of 1), so the new rules stop showing ads for it.` : ' It has lost money for long enough that the new rules stop showing ads for it.';
+  else if (a === 'LOWER') s += ' The new rules lower the bid.';
+  else if (a === 'COLLECT_MORE_DATA') s += v2.ev_lo > 0 && c < R.min_clicks ? ` But with only ${c} click${c === 1 ? '' : 's'} the new rules do not spend more yet: early on they only act to cut losses.` : ' The new rules wait for more data instead of guessing.';
+  else if (a === 'RAISE') s += ' The new rules raise the bid to win more sales while keeping a profit margin.';
+  else if (a === 'HARVEST') s += ' It sells steadily, so the new rules give it its own exact keyword and bid.';
+  else if (a === 'KEEP') s = 'The bid is already close to where the estimate says it should be, so the new rules leave it as it is.';
+  let t = v1.action === a ? (a === 'COLLECT_MORE_DATA' ? 'The old rules also wait.' : 'The old rules make the same call.') :
+    v1.action === 'COLLECT_MORE_DATA' && c < R.min_clicks ? `The old rules wait simply because the term has fewer than ${R.min_clicks} clicks, whatever the numbers say.` :
+    v1.action === 'COLLECT_MORE_DATA' ? 'The old rules wait because the estimate is still too uncertain for them.' : `The old rules would ${low(v1.action)} instead.`;
+  const nu = D.no_uncertainty.action, fa = D.full_asym.action;
+  if (a === 'COLLECT_MORE_DATA' && ['RAISE', 'HARVEST'].includes(nu)) t += ` A system that ignores uncertainty would already ${low(nu)} on ${c} click${c === 1 ? '' : 's'}: that is the kind of costly guess the new rules avoid.`;
+  else if (a === 'COLLECT_MORE_DATA' && fa === 'LOWER') t += ' A rule set that trusts the middle estimate alone would already lower the bid; in our tests that kind of guess cut bids on terms that were in fact profitable.';
+  return [first, s, t];
+};
+const renderVerdict = (r, quiet) => {
+  const D = Object.fromEntries(r.decisions.map(d => [d.policy, d])), v1 = D.full, v2 = D.v2_safe, F = r.features, Fc = r.forecast, E = r.economics;
+  const P = plainWhy(r), prod = S.prods[r.product_id];
+  const el = $('#verdict');
+  el.innerHTML = `<p class="lab">“${esc(r.term)}” · ${r.match_type} match · ${esc((prod?.title || '').slice(0, 60))}${(prod?.title || '').length > 60 ? '…' : ''}</p>
+    <div class="verdict" style="margin-top:12px">
+      <div class="vbox"><p class="who">New rules · v2_safe (proposed)</p><p class="what">${PLAIN[v2.action]}</p><p class="bid">${bidLine(v2)}</p></div>
+      <div class="vbox old"><p class="who">Old rules · v1</p><p class="what">${PLAIN[v1.action]}</p><p class="bid">${bidLine(v1)}</p></div></div>
+    <div class="plain"><p>${P[0]}</p><p>${P[1]}</p><p class="sub">${P[2]}</p></div>
+    <div class="kv" style="margin-top:32px">
+      <div><b>${F.clicks_8 ?? 0} / ${F.orders_8 ?? 0}</b><span>clicks / sales, last 8 weeks</span></div>
+      <div><b>${pct(Fc.p_hat)}</b><span>expected sales per click · likely ${pct(Fc.p_lo)}–${pct(Fc.p_hi)}</span></div>
+      <div><b>${pct(E.breakeven_cvr)}</b><span>needed to break even at ${usd(E.cpc)} a click</span></div>
+      <div><b>${sign(v2.ev_lo)} to ${sign(v2.ev_hi)}</b><span>profit per click, likely range</span></div></div>
+    <svg width="100%" height="96" id="vev" style="display:block;margin-top:22px;overflow:visible"></svg>
+    <p class="note" style="margin-top:4px">The bar is the likely profit of one click; the square is the middle estimate. Open “How the system decided” below for every step.</p>`;
+  drawEV($('#vev'), v2);
+  if (!quiet) $$('.vbox, .plain, .kv', el).forEach((c, i) => IN(c, i * 90, 10));
 };
 
 /* stage 5 */
@@ -487,22 +578,22 @@ const why = r => {
   const D = Object.fromEntries(r.decisions.map(d => [d.policy, d])), F = r.features, R = r.rules, Fc = r.forecast;
   const c = F.clicks_8 || 0, v1 = D.full, v2 = D.v2_safe, out = [], width = Fc.p_hi - Fc.p_lo;
   if (width > R.max_width) out.push(`The interval is ${pct(width)} wide, above the ${pct(R.max_width, 0)} limit, so every gated engine waits.`);
-  if (v1.action === 'COLLECT_MORE_DATA' && c < R.min_clicks) out.push(`<b>v1</b> waits because the term has ${c} clicks in 8 weeks, fewer than ${R.min_clicks}, whatever its interval says.`);
-  if (v2.action === 'COLLECT_MORE_DATA' && c < R.min_clicks && v2.ev_lo > 0) out.push(`<b>v2_safe</b> waits: the gain looks confident, but it never raises on fewer than ${R.min_clicks} clicks. Early action is only a confident LOWER.`);
-  else if (v2.action === 'COLLECT_MORE_DATA' && v2.ev_lo <= 0 && v2.ev_hi >= 0) out.push(`<b>v2_safe</b> waits because the EV range [${usd(v2.ev_lo)}, ${usd(v2.ev_hi)}] still spans zero.`);
-  if ((v2.action === 'LOWER' || v2.action === 'NEGATE') && v2.ev_hi < 0) out.push(`<b>v2_safe</b> acts because even the optimistic EV (${usd(v2.ev_hi)}) is below zero${c < R.min_clicks ? `, even with only ${c} clicks` : ''}.`);
-  if (v2.action === 'NEGATE') out.push(v2.reasons.includes('LOW_RELEVANCE') ? `It negates rather than lowers: relevance ${F.relevance_score.toFixed(3)} is below ${R.v2_relevance_threshold} and the term has ≥ ${R.min_clicks} clicks.` : `It negates: a sustained confident loss over ≥ ${R.min_clicks_negate} clicks.`);
+  if (v1.action === 'COLLECT_MORE_DATA' && c < R.min_clicks) out.push(`<b>Old rules (v1)</b> wait because the term has ${c} clicks in 8 weeks, fewer than ${R.min_clicks}, whatever its interval says.`);
+  if (v2.action === 'COLLECT_MORE_DATA' && c < R.min_clicks && v2.ev_lo > 0) out.push(`<b>New rules (v2_safe)</b> waits: the gain looks confident, but it never raises on fewer than ${R.min_clicks} clicks. Early on it only lowers bids, and only when confident.`);
+  else if (v2.action === 'COLLECT_MORE_DATA' && v2.ev_lo <= 0 && v2.ev_hi >= 0) out.push(`<b>New rules (v2_safe)</b> waits because the EV range [${usd(v2.ev_lo)}, ${usd(v2.ev_hi)}] still spans zero.`);
+  if ((v2.action === 'LOWER' || v2.action === 'NEGATE') && v2.ev_hi < 0) out.push(`<b>New rules (v2_safe)</b> acts because even the optimistic EV (${usd(v2.ev_hi)}) is below zero${c < R.min_clicks ? `, even with only ${c} clicks` : ''}.`);
+  if (v2.action === 'NEGATE') out.push(v2.reasons.includes('LOW_RELEVANCE') ? `It stops showing ads rather than lowering the bid: relevance ${F.relevance_score.toFixed(3)} is below ${R.v2_relevance_threshold} and the term has ≥ ${R.min_clicks} clicks.` : `It stops showing ads: a sustained confident loss over ≥ ${R.min_clicks_negate} clicks.`);
   if (D.full_asym.action === 'LOWER' && v2.action === 'COLLECT_MORE_DATA') out.push(`<b>v1 aggressive</b> lowers on the point estimate alone. In the confirmation run this behaviour produced about 790 bid cuts on truly profitable terms per run.`);
-  if (D.no_uncertainty.action !== v2.action && D.no_uncertainty.action !== 'KEEP') out.push(`<b>No uncertainty gates</b> treats the estimate ${pct(Fc.p_hat)} as certain and chooses ${ACT[D.no_uncertainty.action]}.`);
+  if (D.no_uncertainty.action !== v2.action && D.no_uncertainty.action !== 'KEEP') out.push(`<b>No uncertainty checks</b> treats the estimate ${pct(Fc.p_hat)} as certain and chooses ${ACT[D.no_uncertainty.action]}.`);
   if (!out.length) out.push('All four engines agree: the evidence is strong enough that the gate does not change the outcome.');
   return out;
 };
 const st4 = (r, el) => {
-  el.innerHTML = `<div class="dec">${r.decisions.map(d => `<div class="${d.policy === 'v2_safe' ? 'k' : ''}"><p class="nm">${esc(d.name)}</p>
-    <p class="ac ${d.action === 'COLLECT_MORE_DATA' ? 'wait' : ''}">${ACT[d.action]}</p>
-    <p class="bd">${d.action === 'NEGATE' ? 'add as negative exact' : (d.new_bid != null && d.new_bid !== d.current_bid ? `${usd(d.current_bid)} → ${usd(d.new_bid)}` : `bid ${usd(d.current_bid)}`)}</p>
+  el.innerHTML = `<div class="dec">${r.decisions.map(d => `<div class="${d.policy === 'v2_safe' ? 'k' : ''}"><p class="nm">${esc(PNAME[d.policy] || d.name)}</p>
+    <p class="ac ${d.action === 'COLLECT_MORE_DATA' ? 'wait' : ''}">${PLAIN[d.action]}</p>
+    <p class="bd">${bidLine(d)}</p>
     <div class="rc">${d.reasons.map(c => `<i title="${c}">${c.toLowerCase().replace(/_/g, ' ')}</i>`).join('')}</div><p class="ex">${esc(d.explanation)}</p></div>`).join('')}</div>
-    <div class="why"><p style="font-weight:600">Why the engines differ</p><ul>${why(r).map(s => `<li>${s}</li>`).join('')}</ul></div>`;
+    <div class="why"><p style="font-weight:600">Why the rule sets differ</p><ul>${why(r).map(s => `<li>${s}</li>`).join('')}</ul></div>`;
   $$('.dec>div', el).forEach((c, i) => IN(c, i * 90, 12));
 };
 
@@ -510,22 +601,22 @@ const st4 = (r, el) => {
 const tcv = () => { $('#tcv').textContent = pct(+$('#tc').value, 1); };
 $('#tc').oninput = tcv; tcv();
 const binom = (n, p) => { let k = 0; for (let i = 0; i < n; i++) if (Math.random() < p) k++; return k; };
-$('#addw').onclick = () => { if ($('#addw').disabled) return; const n = Math.max(1, Math.min(60, +$('#cpw').value || 4)); S.weeks = [...S.weeks.slice(1), { clicks: n, orders: binom(n, +$('#tc').value) }]; buildHist(); $$('.preset', presetsEl).forEach(b => b.classList.remove('on')); runScore(true); };
+$('#addw').onclick = () => { if ($('#addw').disabled) return; const n = Math.max(1, Math.min(60, +$('#cpw').value || 4)); S.weeks = [...S.weeks.slice(1), { clicks: n, orders: binom(n, +$('#tc').value) }]; buildHist(); $$('.card', presetsEl).forEach(b => b.classList.remove('on')); runScore(true); };
 $('#reset').onclick = () => { setWeeks(Array(8).fill([0, 0])); S.evo = []; drawEvo(); };
 const evoPoint = r => { const D = Object.fromEntries(r.decisions.map(d => [d.policy, d.action])); return { c: r.features.clicks_8, lo: r.forecast.p_lo, hi: r.forecast.p_hi, p: r.forecast.p_hat, be: r.economics.breakeven_cvr, v1: D.full, v2: D.v2_safe }; };
 const drawEvo = () => {
   const s = $('#evo'); s.innerHTML = ''; const ww = W(s), n = S.evo.length;
-  if (!n) { tx(s, 0, 20, 'No weeks added yet. Each added week is one column: the bar is the 80% interval,', 'lbl'); tx(s, 0, 38, 'the dashed line is break-even, and the letters show v1 / v2_safe actions.', 'lbl'); return; }
+  if (!n) { tx(s, 0, 20, 'No weeks added yet. Each week becomes one column: the bar is the likely conversion range,', 'lbl'); tx(s, 0, 38, 'the dashed line is break-even, and the letters show the old and new decision.', 'lbl'); return; }
   const mx = Math.max(0.12, ...S.evo.map(e => Math.max(e.hi, e.be))) * 1.1, y = v => 120 - 110 * v / mx, cw = Math.min(56, (ww - 64) / Math.max(n, 6));
   sv('line', { x1: 0, x2: ww, y1: 120, y2: 120, class: 'ax2' }, s);
-  tx(s, 0, 180, 'Action per scored week: W wait · L lower · N negate', 'lbl'); tx(s, 0, 194, 'R raise · H harvest · K keep', 'lbl');
-  const ab = a => ({ COLLECT_MORE_DATA: 'W', LOWER: 'L', NEGATE: 'N', RAISE: 'R', HARVEST: 'H', KEEP: 'K', REVIEW: '?' }[a]);
+  tx(s, 0, 180, 'Decision each week: W wait · L lower · S stop showing ads', 'lbl'); tx(s, 0, 194, 'R raise · P promote · K keep', 'lbl');
+  const ab = a => ({ COLLECT_MORE_DATA: 'W', LOWER: 'L', NEGATE: 'S', RAISE: 'R', HARVEST: 'P', KEEP: 'K', REVIEW: '?' }[a]);
   S.evo.forEach((e, i) => { const x = i * cw + cw / 2;
     sv('line', { x1: x, x2: x, y1: y(e.lo), y2: y(e.hi), stroke: e.v2 === 'COLLECT_MORE_DATA' ? 'var(--soft)' : 'var(--ink)', 'stroke-width': 6 }, s);
     sv('circle', { cx: x, cy: y(e.p), r: 3.5, fill: 'var(--bg)', stroke: 'var(--ink)', 'stroke-width': 1.5 }, s);
     sv('line', { x1: x - cw / 2 + 2, x2: x + cw / 2 - 2, y1: y(e.be), y2: y(e.be), stroke: 'var(--ink)', 'stroke-dasharray': '3 3' }, s);
     tx(s, x, 140, ab(e.v1), 'lblS', 'middle'); tx(s, x, 158, ab(e.v2), 'lblI', 'middle'); });
-  tx(s, ww, 140, 'v1', 'lbl', 'end'); tx(s, ww, 158, 'v2_safe', 'lbl', 'end');
+  tx(s, ww, 140, 'old', 'lbl', 'end'); tx(s, ww, 158, 'new', 'lbl', 'end');
 };
 
 /* ================= 02 account ================= */
@@ -538,49 +629,51 @@ const loadAccount = async () => {
 };
 const renderAccount = () => {
   const A = S.account, n = A.n, w = p => (A.counts[p].COLLECT_MORE_DATA || 0) / n;
-  $('#akpi').innerHTML = `<div><b class="tn">${n.toLocaleString()}</b><span>active search terms scored in ${ms(A.seconds)}</span></div>
-    <div><b class="tn">${pct(w('full'), 0)}</b><span>left waiting by the v1 engine</span></div>
-    <div><b class="tn">${pct(w('v2_safe'), 0)}</b><span>left waiting by v2_safe</span></div>
-    <div><b class="tn">${pct(w('no_uncertainty'), 0)}</b><span>left waiting without uncertainty gates</span></div>`;
+  $('#akpi').classList.add('k3');
+  $('#akpi').innerHTML = `<div><b class="tn">${n.toLocaleString()}</b><span>search terms decided in ${ms(A.seconds)}</span></div>
+    <div><b class="tn">${pct(w('full'), 0)}</b><span>left waiting by the old rules (v1)</span></div>
+    <div><b class="tn">${pct(w('v2_safe'), 0)}</b><span>left waiting by the new rules (v2_safe)</span></div>`;
   $$('#akpi>div').forEach((d, i) => IN(d, i * 80));
-  // mix
   const s = $('#amix'); s.innerHTML = ''; const ww = W(s), L = 170, R = ww;
-  [['full', 'v1 engine'], ['v2_safe', 'v2_safe (proposed)'], ['no_uncertainty', 'No uncertainty gates']].forEach(([p, nm], i) => {
+  [['full', 'Old rules · v1'], ['v2_safe', 'New rules · v2_safe']].forEach(([p, nm], i) => {
     const y = 10 + i * 56; tx(s, 0, y + 22, nm, p === 'v2_safe' ? 'lblI' : 'lblS'); let x0 = L;
     ORDER_A.forEach(a => { const c = A.counts[p][a] || 0; if (!c) return; const wdt = (R - L) * c / n;
       const r = sv('rect', { x: x0, y, width: Math.max(0, wdt - 2), height: 32, fill: SHADE[a] }, s); GROW(r, i * 120);
-      if (wdt > 52) tx(s, x0 + 6, y + 21, `${ACT[a]} ${Math.round(100 * c / n)}%`, '', 'start').setAttribute('style', `fill:${['RAISE', 'HARVEST', 'NEGATE'].includes(a) ? 'var(--bg)' : 'var(--ink)'};font-size:11px;font-weight:600`);
+      const t = sv('title', {}, r); t.textContent = `${PLAIN[a]}: ${c} terms`;
+      if (wdt > 64) tx(s, x0 + 6, y + 21, `${ACT[a]} ${Math.round(100 * c / n)}%`, '', 'start').setAttribute('style', `fill:${['RAISE', 'HARVEST', 'NEGATE'].includes(a) ? 'var(--bg)' : 'var(--ink)'};font-size:11px;font-weight:600;pointer-events:none`);
       x0 += wdt; });
   });
-  tx(s, L, 190, 'Segments in order: WAIT, KEEP, LOWER, NEGATE, RAISE, HARVEST, REVIEW', 'lbl');
-  // matrix
+  tx(s, L, 138, 'Wait · Keep · Lower · Stop · Raise · Promote · Review, left to right. Hover a segment for its count.', 'lbl');
   const acts = ORDER_A.filter(a => A.rows.some(r => r.a_full === a || r.a_v2_safe === a));
   const M = {}; A.rows.forEach(r => { const k = r.a_full + '|' + r.a_v2_safe; M[k] = (M[k] || 0) + 1; });
-  $('#amat').innerHTML = `<table class="tbl"><thead><tr><th>v1 ↓ / v2_safe →</th>${acts.map(a => `<th>${ACT[a]}</th>`).join('')}</tr></thead><tbody>${acts.map(a => `<tr><td>${ACT[a]}</td>${acts.map(b => { const v = M[a + '|' + b] || 0; return `<td style="${a !== b && v ? 'color:var(--ink);font-weight:600' : ''}">${v || '·'}</td>`; }).join('')}</tr>`).join('')}</tbody></table>
-    <p class="note" style="margin-top:8px">${(M['COLLECT_MORE_DATA|LOWER'] || 0)} terms move from WAIT to a confident LOWER, and ${(M['LOWER|NEGATE'] || 0)} lowered terms are negated instead (sustained loss, or low relevance at ≥ 15 clicks). RAISE and HARVEST are unchanged: v2_safe never acts early in the spending direction.</p>`;
-  const sel = $('#af'); sel.innerHTML = '<option value="">All v2_safe actions</option>' + ORDER_A.filter(a => A.counts.v2_safe[a]).map(a => `<option value="${a}">${ACT[a]} (${A.counts.v2_safe[a]})</option>`).join('');
+  const chg = Object.entries(M).filter(([k]) => { const [a, b] = k.split('|'); return a !== b; }).sort((x, y) => y[1] - x[1]);
+  const spendUp = chg.some(([k]) => ['RAISE', 'HARVEST'].includes(k.split('|')[1]));
+  $('#achg').innerHTML = `<ul class="chg">${chg.slice(0, 4).map(([k, v]) => { const [a, b] = k.split('|'); return `<li><b>${v}</b><span>${PLAIN[a]} → <span style="color:var(--ink)">${PLAIN[b].charAt(0).toLowerCase() + PLAIN[b].slice(1)}</span></span></li>`; }).join('')}</ul>
+    <p class="note" style="margin-top:10px">${spendUp ? '' : 'No term gets a higher bid earlier than before: the new rules only act early to cut losses. '}The other ${(n - chg.reduce((a, [, v]) => a + v, 0)).toLocaleString()} terms get the same decision from both.</p>`;
+  $('#amat').innerHTML = `<table class="tbl" style="max-width:900px"><thead><tr><th>Old rules ↓ / new rules →</th>${acts.map(a => `<th>${ACT[a]}</th>`).join('')}</tr></thead><tbody>${acts.map(a => `<tr><td>${ACT[a]}</td>${acts.map(b => { const v = M[a + '|' + b] || 0; return `<td style="${a !== b && v ? 'color:var(--ink);font-weight:600' : ''}">${v || '·'}</td>`; }).join('')}</tr>`).join('')}</tbody></table>
+    <p class="note" style="margin-top:12px">Bold cells are changes. For comparison, a rule set with no uncertainty checks would leave ${pct(w('no_uncertainty'), 0)} of terms waiting and act on everything else at once, including terms with a single click.</p>`;
   renderATable();
 };
 const renderATable = () => {
-  const A = S.account; if (!A) return; const q = $('#aq').value.toLowerCase(), f = $('#af').value, ch = $('#ach').checked;
-  let rows = A.rows.filter(r => (!q || r.search_term.toLowerCase().includes(q) || (r.title || '').toLowerCase().includes(q)) && (!f || r.a_v2_safe === f) && (!ch || r.a_full !== r.a_v2_safe));
+  const A = S.account; if (!A) return; const q = $('#aq').value.toLowerCase(), all = $('#aall').checked;
+  let rows = A.rows.filter(r => (!q || r.search_term.toLowerCase().includes(q) || (r.title || '').toLowerCase().includes(q)) && (all || r.a_full !== r.a_v2_safe));
   rows = rows.sort((a, b) => (b.clicks_8 || 0) - (a.clicks_8 || 0));
-  $('#acount').textContent = `${rows.length.toLocaleString()} of ${A.n.toLocaleString()} terms${rows.length > 400 ? ' · showing 400' : ''}`;
+  $('#acount').textContent = `${rows.length.toLocaleString()} ${all ? 'terms' : 'terms change'}${rows.length > 300 ? ' · showing the 300 with most clicks' : ''}`;
   const a = x => `<span class="act ${x === 'COLLECT_MORE_DATA' ? 'w' : ''}">${ACT[x]}</span>`;
-  $('#atbl').innerHTML = `<thead><tr><th class="l">Search term</th><th class="l">Product</th><th>Match</th><th>Clicks / orders</th><th>Bid</th><th>p̂ [80% interval]</th><th>Relevance</th><th>EV / click range</th><th>v1</th><th>v2_safe</th><th>New bid</th></tr></thead>
-    <tbody>${rows.slice(0, 400).map((r, i) => `<tr class="click" data-i="${A.rows.indexOf(r)}"><td class="t">${esc(r.search_term)}</td><td class="l t" style="color:var(--soft)">${esc(r.title)}</td><td>${r.match_type}</td><td>${r.clicks_8} / ${r.orders_8}</td><td>${usd(r.bid)}</td><td>${pct(r.p_hat)} [${pct(r.p_lo)}, ${pct(r.p_hi)}]</td><td>${r.relevance_score?.toFixed(2)}</td><td>${usd(r.ev_lo)} … ${usd(r.ev_hi)}</td><td>${a(r.a_full)}</td><td>${a(r.a_v2_safe)}</td><td>${r.a_v2_safe === 'NEGATE' ? 'negative' : usd(r.b_v2_safe)}</td></tr>`).join('')}</tbody>`;
+  $('#atbl').innerHTML = `<thead><tr><th class="l">Search term</th><th class="l">Product</th><th>Clicks / sales</th><th>Bid</th><th>Old rules</th><th>New rules</th><th>New bid</th></tr></thead>
+    <tbody>${rows.slice(0, 300).map(r => `<tr class="click" data-i="${A.rows.indexOf(r)}" title="Open in “Try a search term”"><td class="t">${esc(r.search_term)}</td><td class="l t" style="color:var(--soft);max-width:340px">${esc(r.title)}</td><td>${r.clicks_8} / ${r.orders_8}</td><td>${usd(r.bid)}</td><td>${a(r.a_full)}</td><td>${a(r.a_v2_safe)}</td><td>${r.a_v2_safe === 'NEGATE' ? 'stopped' : usd(r.b_v2_safe)}</td></tr>`).join('')}</tbody>`;
   $$('#atbl tbody tr').forEach(tr => tr.onclick = () => openUnit(A.rows[+tr.dataset.i]));
 };
-['#aq', '#af', '#ach'].forEach(s => $(s).addEventListener('input', renderATable));
+['#aq', '#aall'].forEach(s => $(s).addEventListener('input', renderATable));
 const openUnit = async r => {
-  try { const u = await api('/api/unit?key=' + encodeURIComponent(r.unit_key)); show('score'); scrollTo({ top: 0, behavior: RM ? 'auto' : 'smooth' });
-    $('#prod').value = u.product_id; renderEcon(); loadExamples(); $('#term').value = u.search_term; $('#bid').value = u.bid.toFixed(2); setMT(r.match_type === 'exact' ? 'exact' : 'auto'); setWeeks(u.weeks); $$('.preset', presetsEl).forEach(b => b.classList.remove('on')); S.evo = []; drawEvo(); runScore();
+  try { const u = await api('/api/unit?key=' + encodeURIComponent(r.unit_key)); show('score'); $('#own').open = true; requestAnimationFrame(() => $('#own').scrollIntoView({ block: 'start', behavior: RM ? 'auto' : 'smooth' }));
+    $('#prod').value = u.product_id; renderEcon(); loadExamples(); $('#term').value = u.search_term; $('#bid').value = u.bid.toFixed(2); setMT(r.match_type === 'exact' ? 'exact' : 'auto'); setWeeks(u.weeks); $$('.card', presetsEl).forEach(b => b.classList.remove('on')); S.evo = []; drawEvo(); runScore();
   } catch (e) { alertBox(e.message); }
 };
 const alertBox = m => { const p = document.createElement('p'); p.className = 'err'; p.textContent = m; $('#v-account').prepend(p); setTimeout(() => p.remove(), 6000); };
 
 /* ================= 03 simulator ================= */
-const PNAME = { oracle: 'Oracle (ceiling)', no_uncertainty: 'No uncertainty gates', full_asym: 'v1 aggressive', v2: 'v2', v2_safe: 'v2_safe (proposed)', v2_safe_norel: 'v2_safe − relevance', full: 'v1 engine', fixed_rule: 'Fixed click rule', acos_only: 'ACOS-only rule', no_op: 'No-op' };
+const PNAME = { oracle: 'Perfect knowledge (ceiling)', no_uncertainty: 'No uncertainty checks', full_asym: 'v1 aggressive', v2: 'v2', v2_safe: 'New rules · v2_safe', v2_safe_norel: 'v2_safe without relevance', full: 'Old rules · v1', fixed_rule: 'Fixed click rule', acos_only: 'ACOS-only rule', no_op: 'Do nothing' };
 const initPols = () => { $('#pols').innerHTML = S.meta.policies.map(p => `<label class="check"><input type="checkbox" value="${p}" checked> ${PNAME[p]}</label>`).join(''); };
 $$('[data-sp]').forEach(b => b.onclick = () => { const k = b.dataset.sp; $$('[data-sp]').forEach(x => x.classList.toggle('on', x === b));
   if (k === 'quick') { $('#scen').value = 'base'; $('#seed0').value = 3000; $('#nrep').value = 1; }
@@ -588,6 +681,7 @@ $$('[data-sp]').forEach(b => b.onclick = () => { const k = b.dataset.sp; $$('[da
   if (k === 'stress') { $('#scen').value = 'high_noise'; $('#seed0').value = 6000; $('#nrep').value = 5; }
   $$('#pols input').forEach(i => i.checked = true); startSim(); });
 $('#srun').onclick = () => { $$('[data-sp]').forEach(x => x.classList.remove('on')); startSim(); };
+const lockRun = on => { $$('[data-sp], #srun').forEach(b => b.disabled = on); $('#scancel').disabled = !on; $('#scancel').hidden = !on; };
 $('#scancel').onclick = async () => { if (S.job) await api('/api/sim/cancel', { id: S.job }); };
 let poll = null;
 const startSim = async () => {
@@ -595,61 +689,75 @@ const startSim = async () => {
   const pols = $$('#pols input:checked').map(i => i.value);
   if (!pols.length) { $('#sstat').textContent = 'Select at least one policy.'; return; }
   S.jobRows = []; S.jobPaired = null; S.jobMeta = { scenario: $('#scen').value, seeds: [s0, s0 + n - 1] }; drawSim();
-  $('#srun').disabled = true; $('#scancel').disabled = false; $('#sbar').style.width = '0';
+  lockRun(true); $('#sbar').style.width = '0';
   try { const { id } = await api('/api/sim', { seeds: Array.from({ length: n }, (_, i) => s0 + i), scenario: $('#scen').value, policies: pols });
     S.job = id; clearInterval(poll); poll = setInterval(pollSim, 900); pollSim();
-  } catch (e) { $('#sstat').textContent = e.message; $('#srun').disabled = false; $('#scancel').disabled = true; }
+  } catch (e) { $('#sstat').textContent = e.message; lockRun(false); }
 };
 const pollSim = async () => {
   try { const j = await api('/api/sim?id=' + S.job);
     const el = ((Date.now() / 1000) - j.t0);
     $('#sbar').style.width = (100 * j.done / j.total) + '%';
-    $('#sstat').textContent = j.state === 'running' ? `World ${Math.min(j.done + 1, j.total)} of ${j.total} · scenario ${j.scenario} · ${el.toFixed(0)} s` :
-      j.state === 'done' ? `Done: ${j.total} world${j.total > 1 ? 's' : ''} in ${j.seconds.toFixed(0)} s · ${j.rows.filter(r => r.constraint_violations).length ? 'constraint violations found' : '0 constraint violations'}` :
+    $('#sstat').textContent = j.state === 'running' ? `Store ${Math.min(j.done + 1, j.total)} of ${j.total} · ${el.toFixed(0)} s · results appear as each store finishes` :
+      j.state === 'done' ? `Done: ${j.total} store${j.total > 1 ? 's' : ''} in ${j.seconds.toFixed(0)} s, live on this machine · ${j.rows.filter(r => r.constraint_violations).length ? 'bid limit violations found' : 'no bid limit broken'}` :
       j.state === 'error' ? `Error: ${j.error}` : 'Cancelled.';
     if (j.rows.length !== S.jobRows.length || j.state !== 'running') { S.jobRows = j.rows; S.jobPaired = j.paired || null; drawSim(); }
-    if (j.state !== 'running') { clearInterval(poll); $('#srun').disabled = false; $('#scancel').disabled = true; }
-  } catch (e) { clearInterval(poll); $('#sstat').textContent = e.message; $('#srun').disabled = false; }
+    if (j.state !== 'running') { clearInterval(poll); lockRun(false); }
+  } catch (e) { clearInterval(poll); $('#sstat').textContent = e.message; lockRun(false); }
 };
 const means = rows => { const g = {}; rows.forEach(r => { (g[r.policy] = g[r.policy] || []).push(r); });
   return Object.fromEntries(Object.entries(g).map(([p, rs]) => [p, { n: rs.length, profit: avg(rs, 'true_profit'), wrong: avg(rs, 'wrong_actions'), abst: avg(rs, 'abstention_rate'), acc: avg(rs, 'direction_accuracy'), viol: rs.reduce((a, r) => a + (r.constraint_violations || 0), 0) }])); };
 const avg = (rs, k) => { const v = rs.map(r => r[k]).filter(x => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+const MAIN = ['oracle', 'no_uncertainty', 'full_asym', 'v2_safe', 'full', 'acos_only', 'no_op'];
 const drawSim = () => {
   const rows = S.jobRows || [], s = $('#sstrip'); s.innerHTML = ''; const ww = W(s), L = 190, R = ww - 80;
-  const pols = (S.meta?.policies || []).filter(p => rows.some(r => r.policy === p));
-  if (!rows.length) { tx(s, 0, 20, 'Run a preset on the left. Results appear world by world as the simulator finishes them.', 'lblS'); $('#sscat').innerHTML = ''; $('#spair').innerHTML = ''; renderMeans({}); return; }
+  const allPols = (S.meta?.policies || []).filter(p => rows.some(r => r.policy === p)), pols = allPols.filter(p => MAIN.includes(p));
+  if (!rows.length) { tx(s, 0, 20, 'Results appear store by store as the simulator finishes them.', 'lblS'); $('#sscat').innerHTML = ''; $('#spair').innerHTML = ''; $('#sverdict').innerHTML = ''; renderMeans({}); return; }
   const vals = rows.map(r => r.true_profit), lo = Math.min(-500, ...vals), hi = Math.max(2500, ...vals), x = v => L + (R - L) * (v - lo) / (hi - lo);
   const ticks = []; for (let v = Math.ceil(lo / 500) * 500; v <= hi; v += 500) ticks.push(v);
-  ticks.forEach(v => { sv('line', { x1: x(v), x2: x(v), y1: 0, y2: 380, class: v === 0 ? 'ax2' : 'ax' }, s); tx(s, x(v), 400, usd0(v), 'lbl', 'middle'); });
+  const GH = 4 + pols.length * 37; s.setAttribute('height', GH + 46);
+  ticks.forEach(v => { sv('line', { x1: x(v), x2: x(v), y1: 0, y2: GH, class: v === 0 ? 'ax2' : 'ax' }, s); tx(s, x(v), GH + 20, usd0(v), 'lbl', 'middle'); });
   const M = means(rows);
   pols.forEach((p, i) => { const y = 18 + i * 37, k = p === 'v2_safe';
     tx(s, L - 16, y + 4, PNAME[p], k ? 'lblI' : 'lblS', 'end');
     rows.filter(r => r.policy === p).forEach((r, j) => sv('circle', { cx: x(r.true_profit), cy: y + ((j * 7) % 11 - 5) * 1.4, r: k ? 5 : 4, fill: p === 'oracle' ? 'none' : (k ? 'var(--ink)' : 'var(--soft)'), stroke: p === 'oracle' ? 'var(--soft)' : 'none', 'stroke-width': 1.3, opacity: k ? 1 : .6 }, s));
     sv('line', { x1: x(M[p].profit), x2: x(M[p].profit), y1: y - 12, y2: y + 12, stroke: 'var(--ink)', 'stroke-width': 2 }, s);
     tx(s, R + 12, y + 4, usd0(M[p].profit), k ? 'lblI' : 'lbl'); });
-  tx(s, R, 418, `True profit per world (4 weeks, 60 products) · ${S.jobMeta?.scenario || ''} · ${S.jobMeta ? (S.jobMeta.seeds[0] === S.jobMeta.seeds[1] ? 'seed ' + S.jobMeta.seeds[0] : 'seeds ' + S.jobMeta.seeds.join('–')) : ''}`, 'lbl', 'end');
+  tx(s, R, GH + 38, `True profit per store over four weeks (60 products) · ${S.jobMeta?.committed ? 'committed test, ' : ''}${S.jobMeta?.scenario === 'base' ? 'base scenario' : (S.jobMeta?.scenario || '').replace(/_/g, ' ')} · ${S.jobMeta ? (S.jobMeta.seeds[0] === S.jobMeta.seeds[1] ? 'seed ' + S.jobMeta.seeds[0] : 'seeds ' + S.jobMeta.seeds.join('–')) : ''}`, 'lbl', 'end');
+  renderSimVerdict(rows, M);
   // scatter
   const c = $('#sscat'); c.innerHTML = ''; const cw = W(c), cl = 60, cr = cw - 10, ct = 10, cb = 270;
   const wr = rows.filter(r => r.wrong_actions != null), mw = Math.ceil(Math.max(100, ...wr.map(r => r.wrong_actions)) * 1.05 / 200) * 200;
   const cx = v => cl + (cr - cl) * v / mw, cy = v => cb - (cb - ct) * (v - lo) / (hi - lo);
   ticks.forEach(v => { sv('line', { x1: cl, x2: cr, y1: cy(v), y2: cy(v), class: v === 0 ? 'ax2' : 'ax' }, c); tx(c, cl - 8, cy(v) + 4, usd0(v), 'lbl', 'end'); });
   for (let v = 0; v <= mw; v += mw > 1000 ? 400 : 200) tx(c, cx(v), cb + 18, v, 'lbl', v === 0 ? 'start' : 'middle');
-  tx(c, cr, cb + 38, 'Wrong actions per world →', 'lbl', 'end');
+  tx(c, cr, cb + 38, 'Wrong decisions per store →', 'lbl', 'end');
   wr.forEach(r => sv('circle', { cx: cx(r.wrong_actions), cy: cy(r.true_profit), r: r.policy === 'v2_safe' ? 4.5 : 3.5, fill: r.policy === 'oracle' ? 'none' : (r.policy === 'v2_safe' ? 'var(--ink)' : 'var(--soft)'), stroke: r.policy === 'oracle' ? 'var(--soft)' : 'none', opacity: r.policy === 'v2_safe' ? 1 : .55 }, c));
-  const lab = pols.filter(p => M[p].wrong != null).map(p => ({ p, x: cx(M[p].wrong) + 7, y: cy(M[p].profit) - 7 })).sort((a, b) => a.y - b.y);
+  const lab = allPols.filter(p => M[p].wrong != null).map(p => ({ p, x: cx(M[p].wrong) + 7, y: cy(M[p].profit) - 7 })).sort((a, b) => a.y - b.y);
   for (let i = 1; i < lab.length; i++) for (let j = 0; j < i; j++) if (Math.abs(lab[i].y - lab[j].y) < 14 && Math.abs(lab[i].x - lab[j].x) < 130) lab[i].y = lab[j].y + 14;
   lab.forEach(l => { const t = tx(c, Math.min(l.x, cr - 4), l.y, PNAME[l.p].replace(' (proposed)', '').replace(' (ceiling)', ''), l.p === 'v2_safe' ? 'lblI' : 'lbl', l.x > cr - 120 ? 'end' : 'start'); });
   // paired
   const P = S.jobPaired && S.jobPaired.length && S.jobPaired[0].n < 2 ? null : S.jobPaired;
   $('#spair').innerHTML = !P ? `<p class="empty">${rows.length && S.jobMeta && (S.jobMeta.seeds[1] - S.jobMeta.seeds[0]) >= 1 ? 'Computed when the run finishes.' : 'A paired test needs at least two worlds. Run the confirmation preset to reproduce the slide.'}</p>` : !P.length ? '<p class="empty">v2_safe was not part of this run.</p>' :
-    `<table class="tbl"><thead><tr><th>v2_safe minus</th><th>Mean</th><th>95% CI</th><th>Wins</th><th>p (Holm)</th></tr></thead><tbody>${P.map(o => `<tr class="${o.lo > 0 ? 'k' : ''}"><td>${PNAME[o.other]}</td><td>${(o.mean_diff >= 0 ? '+' : '') + usd0(o.mean_diff)}</td><td>[${Math.round(o.lo)}, ${Math.round(o.hi)}]</td><td>${o.wins}/${o.n}</td><td>${o.p_holm == null ? '–' : o.p_holm < 0.001 ? '< 0.001' : o.p_holm.toFixed(3)}${o.lo < 0 && o.hi > 0 ? ' · n.s.' : ''}</td></tr>`).join('')}</tbody></table>
-     <p class="note" style="margin-top:8px">Bold rows: v2_safe significantly ahead (the whole CI above 0). Negative rows earn more than v2_safe; compare their wrong actions in the scatter.</p>`;
+    `<table class="tbl"><thead><tr><th>New rules minus</th><th>Mean</th><th>95% CI</th><th>Wins</th><th>p (Holm)</th></tr></thead><tbody>${P.map(o => `<tr class="${o.lo > 0 ? 'k' : ''}"><td>${PNAME[o.other]}</td><td>${(o.mean_diff >= 0 ? '+' : '') + usd0(o.mean_diff)}</td><td>[${Math.round(o.lo)}, ${Math.round(o.hi)}]</td><td>${o.wins}/${o.n}</td><td>${o.p_holm == null ? '–' : o.p_holm < 0.001 ? '< 0.001' : o.p_holm.toFixed(3)}${o.lo < 0 && o.hi > 0 ? ' · n.s.' : ''}</td></tr>`).join('')}</tbody></table>
+     <p class="note" style="margin-top:8px">Bold rows: the new rules are clearly ahead (the whole interval is above 0). Negative rows earn more than the new rules; compare their wrong decisions in the chart on the left.</p>`;
   renderMeans(M);
+};
+const renderSimVerdict = (rows, M) => {
+  const el = $('#sverdict'), v = M.v2_safe; if (!v) { el.innerHTML = ''; return; }
+  const by = {}; rows.forEach(r => { (by[r.seed] = by[r.seed] || {})[r.policy] = r; });
+  const seeds = Object.values(by), wins = o => seeds.filter(x => x.v2_safe && x[o] && x.v2_safe.true_profit > x[o].true_profit).length;
+  const k = [`<div><b class="tn">${usd0(v.profit)}</b><span>average profit per store with the new rules</span></div>`];
+  if (M.full) k.push(`<div><b class="tn">${(v.profit - M.full.profit >= 0 ? '+' : '') + usd0(v.profit - M.full.profit)}</b><span>more than the old rules · ahead in ${wins('full')} of ${seeds.length} store${seeds.length > 1 ? 's' : ''}</span></div>`);
+  if (M.full_asym && v.wrong != null && M.full_asym.wrong) k.push(`<div><b class="tn">${(M.full_asym.wrong / Math.max(1, v.wrong)).toFixed(1)}× fewer</b><span>wrong decisions than v1 aggressive (${Math.round(v.wrong)} vs ${Math.round(M.full_asym.wrong)} per store)</span></div>`);
+  if (M.oracle) k.push(`<div><b class="tn">${pct(v.profit / M.oracle.profit, 0)}</b><span>of the profit possible with perfect knowledge</span></div>`);
+  el.style.gridTemplateColumns = `repeat(${k.length},1fr)`; el.innerHTML = k.join('');
+  if (!QUIET) $$('div', el).forEach((d, i) => IN(d, i * 80));
 };
 const renderMeans = M => {
   const C = S.committed ? Object.fromEntries(S.committed.means.map(r => [r.policy, r])) : {};
   const pols = S.meta ? S.meta.policies : [];
-  $('#smeans').innerHTML = `<table class="tbl"><thead><tr><th>Policy</th><th>Worlds</th><th>True profit</th><th>Committed</th><th>Wrong actions</th><th>Committed</th><th>Waiting</th><th>Direction accuracy</th><th>Violations</th></tr></thead><tbody>${pols.map(p => { const m = M[p] || {}, c = C[p] || {};
+  $('#smeans').innerHTML = `<table class="tbl"><thead><tr><th>Rule set</th><th>Stores</th><th>True profit</th><th>Committed</th><th>Wrong decisions</th><th>Committed</th><th>Waiting</th><th>Direction accuracy</th><th>Violations</th></tr></thead><tbody>${pols.map(p => { const m = M[p] || {}, c = C[p] || {};
     return `<tr class="${p === 'v2_safe' ? 'k' : ''}"><td>${PNAME[p]}</td><td>${m.n || '–'}</td><td>${m.profit == null ? '–' : usd0(m.profit)}</td><td style="color:var(--dim)">${c.true_profit == null ? '–' : usd0(c.true_profit)}</td><td>${m.wrong == null ? '–' : Math.round(m.wrong)}</td><td style="color:var(--dim)">${c.wrong_actions == null ? '–' : Math.round(c.wrong_actions)}</td><td>${m.abst == null ? '–' : pct(m.abst, 0)}</td><td>${m.acc == null ? '–' : m.acc.toFixed(3)}</td><td>${m.n ? m.viol : '–'}</td></tr>`; }).join('')}</tbody></table>`;
 };
 
@@ -659,16 +767,22 @@ const renderMeans = M => {
     const [meta, committed] = await Promise.all([api('/api/meta'), api('/api/committed')]);
     S.meta = meta; S.committed = committed; meta.products.forEach(p => S.prods[p.product_id] = p);
     $('#prod').innerHTML = meta.products.map(p => `<option value="${p.product_id}">${esc(p.title.slice(0, 70))}</option>`).join('');
-    $('#sdot').classList.add('ok'); $('#stxt').textContent = `Models loaded · forecaster ${meta.model} · relevance MiniLM`;
+    $('#sdot').classList.add('ok'); $('#stxt').textContent = 'Live models ready'; $('#stip').title = `Forecaster ${meta.model} · relevance MiniLM · loaded in ${meta.load_seconds.toFixed(1)} s`;
     $('#fmeta').textContent = `${meta.products.length} products · ${meta.n_weeks} simulated weeks · server ready in ${meta.load_seconds.toFixed(1)} s`;
-    initPols(); renderMeans({});
+    initPols();
+    if (committed.by_rep?.length) {
+      S.jobRows = committed.by_rep; S.jobMeta = { scenario: 'base', seeds: [3000, 3019], committed: true };
+      S.jobPaired = committed.paired.map(o => { const [lo, hi] = String(o.ci95).replace(/[\[\]]/g, '').split(',').map(Number), [w, n] = String(o.wins).split('/').map(Number); return { other: o.v2_safe_minus, mean_diff: o.mean_diff, lo, hi, wins: w, n, p_holm: o.p_holm }; });
+      $('#sstat').textContent = 'Showing the committed 20-store test from our slides. Press a button to run it live.';
+    } else renderMeans({});
     applyPreset(0, true);
     const h = location.hash.slice(1); if (['account', 'sim'].includes(h)) show(h);
   } catch (e) { $('#stxt').textContent = 'Server not reachable: start it with  uv run python frontend/server.py'; }
 })();
+$$('details.more').forEach(d => d.addEventListener('toggle', () => { if (d.open) rerender(); }));
 let rzT = null;
 addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(rerender, 150); });
-const rerender = () => { QUIET = true; if (S.last) { st0(S.last, $('#s0')); st1(S.last, $('#s1')); st2(S.last, $('#s2')); st3(S.last, $('#s3')); loadScorers(S.last.product_id, S.last.term); } drawEvo(); if ($('#v-sim').classList.contains('on')) drawSim(); if (S.account && $('#v-account').classList.contains('on')) renderAccount(); QUIET = false; };
+const rerender = () => { QUIET = true; if (S.last) { renderVerdict(S.last, true); st4(S.last, $('#s4')); st0(S.last, $('#s0')); st1(S.last, $('#s1')); st2(S.last, $('#s2')); st3(S.last, $('#s3')); loadScorers(S.last.product_id, S.last.term); } drawEvo(); if ($('#v-sim').classList.contains('on')) drawSim(); if (S.account && $('#v-account').classList.contains('on')) renderAccount(); QUIET = false; };
 }
 </script>
 </body>

@@ -1,0 +1,4 @@
+.venv removed on 2026-12-13 to save space (Python 3.12.15).
+Exact package list saved in requirements-frozen.txt.
+Rebuild it from this folder with:
+  uv sync

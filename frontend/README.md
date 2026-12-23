@@ -25,7 +25,20 @@ The server uses only the Python standard library, so it adds no dependencies. It
 
 Each tab asks one question, puts the answer first, and keeps the technical detail in folded sections (`+`) that open only when you want them.
 
-### 1 · Try a search term: "Should we change the bid on this search term?"
+### 1 · The data: "How does the data become a decision?"
+An animated walk-through in seven steps. It plays on its own (about 9 s a step); **Pause**, **←** and **Next step →** (or the arrow keys) move by hand.
+
+1. **Load:** the real ESCI text (601,354 search–product pairs) and the simulated Search Term report (27,069 rows × 16 columns, 182 days, 1,058 terms, 60 products). The true conversion rates stay locked for evaluation.
+2. **Clean:** Amazon headers mapped to one schema, ratio columns dropped, row checks (types, counts ≥ 0, clicks ≤ impressions, duplicates summed).
+3. **Features:** days rolled up to weeks, then windows of 1, 2, 4 and 8 weeks before the target week only (52 features, model table 33,621 × 67).
+4. **Transform and regularise:** log1p, logit, median imputation, standardisation, empirical-Bayes shrinkage, the L2 penalty and LightGBM's early stopping.
+5. **Split:** rolling time folds and the locked final test for the forecaster, a 70/15/15 query split for relevance, and seed sets (dev, confirmation, stress) for the rule sets.
+6. **Train and select:** M0–M4 by log loss with the paired bootstrap, the inside of M3, and the relevance chain.
+7. **Use:** score, decide, replay and score against the hidden truth.
+
+The same animation is slide 4 of the presentation. The code is in `static/dataflow.js`; the deck carries an inlined copy that must be kept identical.
+
+### 2 · Try a search term: "Should we change the bid on this search term?"
 1. **Pick an example.** Seven cards reproduce the behaviours claimed in the presentation (table below).
 2. **Read the decision.** What the new rules (v2_safe) do next to the old rules (v1), with a three-sentence explanation in plain words, four key numbers, and the likely profit per click against break-even.
 
@@ -44,12 +57,12 @@ Folded sections:
 | 06 | Proven winner | Promote to its own exact keyword |
 | 07 | Profitable, bid too low | Raise the bid |
 
-### 2 · The whole account: "What changes across the whole account next week?"
+### 3 · The whole account: "What changes across the whole account next week?"
 - Every active term of the simulated account (1,523 terms), decided for next week.
 - Shows the share of terms each rule set leaves waiting (88% for v1, 68% for v2_safe), what each rule set does, and the biggest changes.
-- The table lists the terms whose decision changes. Click one to open it in tab 1. The full old-vs-new comparison table is folded below.
+- The table lists the terms whose decision changes. Click one to open it in tab 2. The full old-vs-new comparison table is folded below.
 
-### 3 · Does it make more money?
+### 4 · Does it make more money?
 - Opens on the committed 20-store test from the slides, so the result is visible straight away.
 - **Quick check** runs one simulated store live (about 8 s). **Full test** reruns all 20 (about 2.5 min).
 - Four headline numbers (profit per store, gain over v1, wrong decisions compared with v1 aggressive, share of the perfect-knowledge profit), then profit per store for the main rule sets.
@@ -57,5 +70,5 @@ Folded sections:
 
 ## Notes
 - All policy results are simulated scenario estimates, not real-world gains.
-- `data/`, `models/` and parts of `reports/` are generated locally and are not in git. A re-run on another machine reproduces the conclusions, but exact dollar amounts can differ by a few percent from the committed tables. Section 03 shows both.
+- `data/`, `models/` and parts of `reports/` are generated locally and are not in git. A re-run on another machine reproduces the conclusions, but exact dollar amounts can differ by a few percent from the committed tables. Tab 4 shows both.
 - User-entered terms are added to the simulated account as a new auto (or exact) unit of the chosen product, so the product's empirical-Bayes prior and the global rates are the real ones.

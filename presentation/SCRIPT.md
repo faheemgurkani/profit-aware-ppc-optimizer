@@ -4,12 +4,12 @@ For `presentation/index.html`, 7 slides, checked step by step against the deck.
 
 - **[→]** means press the right arrow for the next step. The first step of every slide shows on arrival; after a slide's last step, **[→]** moves to the next slide.
 - *On screen* notes say what appears at that step and what to point at. Only the quoted lines are spoken.
-- Times are targets, with the running total in brackets. Spoken text is about 1,020 words: 7 minutes at a steady 145 words a minute. If you run long, shorten slide 5.
+- Times are targets, with the running total in brackets. Spoken text is about 1,070 words: about 7:15 at a steady 145 words a minute. To finish in 7:00, shorten slide 5.
 - Numbers in **bold** are the ones to say clearly. The background for every line is in `EXPLAINER.md` (§12 decodes every slide; §16 covers labels, preprocessing, metrics and the decision rule).
 
 ---
 
-## Slide 1 · Title and problem · 0:40 [0:40]
+## Slide 1 · Title and problem · 0:55 [0:55]
 
 *On screen:* the title, "Forecast conversion. Measure the uncertainty. Act only on evidence.", the problem statement, and a chart that plays by itself. Dotted line: raw orders ÷ clicks. Solid line: model estimate. Grey band: 80% interval. Dashed line: break-even at 10%. Bottom right: the live decision. The chart is marked "Illustration".
 
@@ -17,9 +17,11 @@ For `presentation/index.html`, 7 slides, checked step by step against the deck.
 >
 > Our system does three things: **forecast** each term's conversion rate, **measure** how uncertain it is, and **act only on evidence**.
 >
-> Here, the dotted raw rate jumps around; our estimate, the solid line, is steadier, with its 80% interval as the grey band. The decision stays at WAIT while the band overlaps break-even, and turns to **RAISE** only once the whole band clears it.
+> On the chart, the dotted line is the raw rate, orders divided by clicks. It jumps around because a few clicks are mostly luck. The solid line is our estimate, and the grey band is the range the true rate is likely in. The dashed line is **break-even**, the rate at which a click pays for itself.
+>
+> While the band still **crosses** break-even, we can't tell yet whether the term makes or loses money, so we **WAIT** and collect more clicks. Once the **whole band sits above** break-even, even the worst case is profitable, so we **RAISE** the bid. Had it sat wholly below, we would lower it.
 
-## Slide 2 · Research questions · 0:45 [1:25]
+## Slide 2 · Research questions · 0:45 [1:40]
 
 *On screen:* RQ1–RQ3 on the left.
 
@@ -33,7 +35,7 @@ For `presentation/index.html`, 7 slides, checked step by step against the deck.
 
 > We designed and tuned only on development worlds, **seeds 2000 to 2009**. We froze v2_safe and the hypotheses, ran once on **20 untouched worlds, seeds 3000 to 3019**, then stress-tested on three harder scenarios.
 
-## Slide 3 · Architecture · 1:10 [2:35]
+## Slide 3 · Architecture · 1:10 [2:50]
 
 *On screen:* the pipeline diagram. The highlighted box changes at each step, and its detail appears in the panel below.
 
@@ -71,7 +73,7 @@ For `presentation/index.html`, 7 slides, checked step by step against the deck.
 
 > The dashboard shows each action's reason, interval and limits.
 
-## Slide 4 · The data · 1:05 [3:40]
+## Slide 4 · The data · 1:05 [3:55]
 
 *On screen:* a seven-chip step bar, with the current step's title and sentence above the animation.
 
@@ -101,7 +103,7 @@ For `presentation/index.html`, 7 slides, checked step by step against the deck.
 
 > and **use**: score, decide, replay, and only then compare with the hidden truth.
 
-## Slide 5 · Machine-learning core · 1:45 [5:25]
+## Slide 5 · Machine-learning core · 1:45 [5:40]
 
 *On screen:* four tabs. "Shrink thin data" shows on arrival.
 
@@ -121,7 +123,7 @@ For `presentation/index.html`, 7 slides, checked step by step against the deck.
 
 > Expected profit per click is **p-hat times margin, minus cost per click**, judged on its 80% interval. A bar wholly left of zero confidently loses; wholly right, confidently earns. v1 waited on every term under 15 clicks. v2_safe waits only while the interval spans zero, and below 15 clicks acts only with a **confident LOWER**, reversible and cost-saving, which is why the 9-click row waits. Waiting falls from **87% to 67%**. It's a deterministic rule with guardrails, not another model.
 
-## Slide 6 · Results · 0:50 [6:15]
+## Slide 6 · Results · 0:50 [6:30]
 
 *On screen:* a strip plot with one dot per world for each policy and the average on the right. The KPI row is at the bottom.
 
@@ -135,7 +137,7 @@ For `presentation/index.html`, 7 slides, checked step by step against the deck.
 
 > Paired, Holm-corrected: v2_safe beats v1 by **$659**, CI **601 to 719**, in **20 of 20** worlds, and the seller rules by about **$1,300**. Relevance: **+$19**, not significant. v1 aggressive earns $119 more: the price of **3.6 times fewer** wrong actions. That's **81%** of oracle profit, against 53% for v1, with **zero** violations.
 
-## Slide 7 · Verdicts · 0:45 [7:00]
+## Slide 7 · Verdicts · 0:45 [7:15]
 
 *On screen:* "Uncertainty pays. Relevance has not earned its place yet." and three verdicts.
 

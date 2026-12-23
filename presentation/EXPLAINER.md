@@ -771,3 +771,126 @@ This section goes through the deck **line by line**. It covers every heading, la
   - The exact dollar figures shift by a few percent because some generated data files (not in git) differ between machines.
   - In that re-run, v1 aggressive's profit edge over v2_safe ($57) was **not** significant (p = 0.43), unlike the committed run (−$119, p = 0.001). So only claim that "v1 aggressive earns slightly more" carefully: "similar profit, far more mistakes".
 - **"Isn't 'no uncertainty gates' simply the best?"** In simulated profit it is close to the top. But it makes about 1,000 wrong moves per run, including about 124 "unsafe" ones, such as raising bids on losers or blocking winners. Real sellers can't absorb that, and blocked winners never come back.
+
+---
+
+## 15. Where the data comes from
+
+**Short answer.** The *text* is real and the *ad performance* is synthetic.
+- **Real:** Amazon's public **Shopping Queries dataset (ESCI)**. It gives us real product titles, real shopper searches and human relevance labels. Licence: **Apache-2.0**. Source: github.com/amazon-science/esci-data (Reddy et al., 2022).
+- **Synthetic:** the clicks, spend, orders and sales. Our simulator generates them for those real products and searches.
+
+**Why the performance data is synthetic**
+1. **No public data exists.** A real Search Term report lives only inside a seller's own Amazon Ads account, and Amazon keeps it for only about 65 days. No public dataset of these reports exists, and we had no authorised seller data.
+2. **The course allows it.** The brief accepts synthetic data "to demonstrate the workflow".
+3. **The simulator knows the truth.** It knows each term's true conversion rate, so we can score whether a decision was *actually* right. Real data can never tell you that.
+
+### 15.1 What the data looks like
+
+**ESCI (real), the US slice we use.** Each row is one (search, product) pair with a label:
+- **E** Exact, **S** Substitute, **C** Complement or **I** Irrelevant.
+
+| Item | Small version (relevance task) | Large version (simulator catalogue) |
+|---|---|---|
+| Pairs | 601,354 | 1,818,825 |
+| Unique searches | 29,844 | 97,345 |
+| Label mix | E 43.5%, S 35.1%, I 16.9%, C 4.5% | E 68.6%, S 20.3%, I 8.9%, C 2.2% |
+| What we take | 5,000 searches, split 70/15/15 **by query** | 60 products, each with ≥ 12 judged searches |
+
+**Synthetic Search Term report**
+- Files: `data/synthetic/search_term_report.parquet`, plus an Amazon-style `.csv` copy.
+- Size: **27,069 rows × 16 columns**.
+- Coverage: 182 days (26 weeks), 60 products and 1,058 different search terms. 21,702 rows are auto and 5,367 are exact.
+- Rows: one row = one search term on one day in one ad group. Like Amazon's own report, a row appears only when that term got at least one click.
+
+| Column group | Columns |
+|---|---|
+| Keys | `date`, `campaign_id/name`, `ad_group_id/name`, `targeting`, `match_type`, `search_term`, `product_id` |
+| Counts and money | `impressions`, `clicks`, `spend`, `orders`, `units`, `sales` |
+
+Example row:
+
+| date | search_term | match | impressions | clicks | spend | orders | sales |
+|---|---|---|---|---|---|---|---|
+| 2026-01-05 | mini projector | auto | 1,301 | 2 | $1.06 | 0 | $0 |
+
+The CSV copy uses Amazon's real header names, for example `Customer Search Term`, `7 Day Total Orders (#)` and `Cost Per Click (CPC)`. This lets the same adapter later read a real export unchanged.
+
+A separate `ground_truth.parquet` holds each term's hidden true conversion rate. Only the evaluation code reads it; it is never a model input.
+
+### 15.2 How it is pre-processed (`src/ppc_optimizer/data/` and `features/`)
+1. **Adapter** (`report_adapter.py`).
+   - Maps Amazon's header names to our names, ignoring case and spaces.
+   - Parses `$` and `%` strings, lower-cases the search terms, and hashes campaign and ad-group names into IDs.
+   - **Drops every ratio column** (CTR, CPC, ACOS, ROAS, conversion rate), because averaging ratios is a classic bug.
+2. **Validation** (`schema.py`).
+   - Types are checked, and counts must be ≥ 0.
+   - `clicks ≤ impressions` is checked: violations are flagged, not deleted.
+   - Duplicate rows are summed.
+3. **Weekly roll-up.**
+   - Daily rows are summed per term per week.
+   - Every ratio is recomputed from the sums.
+   - The last week is marked "provisional", because Amazon's 7-day attribution is still incomplete then.
+4. **Model table** (`build_model_table`): **33,621 rows × 67 columns**, one row per term per target week. It contains:
+   - totals and rates over the last 1, 2, 4 and 8 weeks;
+   - lifetime totals, term age and trends;
+   - price, contribution and margin;
+   - the relevance score;
+   - the product's empirical-Bayes prior;
+   - the target: next week's orders ÷ clicks.
+
+   **Only weeks before the target week are used**, which makes the table leakage-safe.
+5. **Splits are by time, never random.** The forecaster needs at least 10 training weeks. The last 4 weeks are a holdout that is untouched until the final evaluation.
+
+### 15.3 How each piece is used
+
+| Data | Used for |
+|---|---|
+| ESCI small (5,000 searches) | Train and test the relevance scorers: TF-IDF, BM25, MiniLM and the calibrator. The 0.7217 threshold is tuned on validation. |
+| ESCI large (60 products) | The simulator's catalogue and its search terms. The ESCI class sets each term's hidden conversion rate. |
+| Synthetic report → model table | Train and select the conversion forecaster (M0–M3) and its 80% interval. |
+| Forecasts + prices | The decision engine (v1, v2_safe and the others). |
+| Simulator + ground truth | Closed-loop replay: true profit and wrong decisions per policy, over 20 worlds. |
+
+### 15.4 A real dataset with a similar structure
+
+No public dataset matches an Amazon Search Term report exactly. The closest real one is the **Criteo Sponsored Search Conversion Log Dataset** from Criteo AI Lab (ailab.criteo.com).
+
+**What it is**
+- Real logs from Criteo Predictive Search: a sample of **90 days of live traffic**.
+- **Each row is one click** on a product ad shown after a shopper searched.
+- Size: about 6.4 GB uncompressed, or 310 MB compressed.
+
+**Main fields**
+| Field | Meaning |
+|---|---|
+| `Sale` | Did the click lead to a purchase within 30 days? |
+| `SalesAmountInEuro` | Revenue of that sale |
+| `time_delay_for_conversion` | Time from click to purchase |
+| `product_price` | Price of the advertised product |
+| Click timestamp | When the click happened |
+| Other features | Anonymised product, category, brand, device and audience features |
+
+`Sale`, `SalesAmountInEuro`, `time_delay_for_conversion` and `product_price` (recorded mostly for sales) all reveal the outcome. They must never be used as model inputs.
+
+**Licence**
+- The dataset page carries the **Creative Commons Attribution-NonCommercial-ShareAlike (CC BY-NC-SA 4.0)** licence text, plus Criteo's dataset terms of use.
+- In practice: free for research and coursework with attribution, **not for commercial use**, and derived data must use the same licence.
+- Confirm the exact wording in the README that comes with the download before redistributing anything.
+
+**How it compares with our data**
+| | Our synthetic report | Criteo Sponsored Search log |
+|---|---|---|
+| Unit | term × day (aggregated) | one click |
+| Clicks, sales, revenue | yes | yes |
+| Spend / CPC | yes | **no** |
+| Search text | yes (real ESCI searches) | **no** (anonymised) |
+| True conversion rate known | yes (simulator) | no |
+| Licence | ours + ESCI Apache-2.0 | CC BY-NC-SA 4.0 (non-commercial) |
+
+**How it would plug in.** Group clicks by product (or another hashed ID) and week, then sum clicks and sales. That gives the same "clicks / orders per week" history our model table is built from. This dataset could therefore test the **forecasting half on real, sparse, delayed conversions**. It cannot test relevance, because it has no search text, or bidding, because it has no costs and no counterfactual truth. Policy evaluation still needs the simulator.
+
+**Other public advertising data**
+- Criteo's Attribution and 1 TB click logs, and Avazu CTR logs: real, but display or click-through data, not search terms with costs.
+- Kaggle "PPC campaign performance" files: campaign level and often synthetic, under CC0 licences.
+- Neither type is closer to our setting than the Criteo sponsored-search log.

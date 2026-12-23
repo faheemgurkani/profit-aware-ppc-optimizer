@@ -277,7 +277,7 @@ window.DataFlow = (svg) => {
   /* 7 · use and evaluate */
   const s7 = g => {
     const B = [['Trained models', 'forecaster M3 + MiniLM', 'log loss 0.319 vs 0.351 global'], ['Score every term', 'features as of last week', '1,523 terms in about 0.1 s'],
-      ['Rule sets decide', 'EV gate · bid guardrails', 'v2_safe leaves 68% waiting, v1 88%'], ['Simulator replays', '4 weeks · same random draws', '20 worlds, seeds 3000–3019'],
+      ['Rule sets decide', 'EV gate · bid guardrails', 'terms waiting: v1 87% → v2_safe 67%'], ['Simulator replays', '4 weeks · same random draws', '20 worlds, seeds 3000–3019'],
       ['Scored vs hidden truth', 'true profit · wrong decisions', '+$659 per world vs v1 · 20/20']];
     const bw = 280, gap = (1600 - 5 * bw) / 4, y = 60;
     const paths = [];

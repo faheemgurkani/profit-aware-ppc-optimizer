@@ -582,3 +582,192 @@ Each panel shows true profit, as bars and $, and wrong actions, as the small num
 
 ---
 
+## 12. Every line on every slide, decoded
+
+This section goes through the deck **line by line**. It covers every heading, label, axis, number and footer, including the text that only appears when you step through a slide. Each entry says *what it means* and *what it tells the audience about our results*. If a word is on screen, it is explained here.
+
+### First, five statistical words that appear on the slides
+
+| Word | Plain meaning | How to say it out loud |
+|---|---|---|
+| **Mean** | The average over the 20 simulated worlds | "On average across 20 worlds…" |
+| **95% CI [a, b]** | A confidence interval: the range where the true average difference most plausibly lies. If it doesn't include 0, the difference is real, not luck. | "We're 95% confident the gain is between $601 and $719." |
+| **p-value** | If there were truly *no* difference, how often would we see a result this consistent by chance? Smaller means more convincing. Below 0.05 is the usual bar. | "p < 0.001: less than a 1-in-1,000 chance this is luck." |
+| **Holm-adjusted p** | The p-value made stricter because we ran 7 comparisons at once, which prevents "test enough things and something looks significant" | "Even after correcting for multiple tests…" |
+| **n.s.** | Not significant: the evidence is too weak to claim a difference | "No measurable difference." |
+
+### Slide 1: title and problem
+
+| On screen | Meaning | What it tells the audience |
+|---|---|---|
+| SE-807 Machine Learning · MS-AIAS, NUST | The course and programme | Context |
+| Profit-aware PPC optimizer | The project name. "Profit-aware" means decisions use **profit** (contribution minus cost), not ACOS. | The core difference from what sellers do |
+| Forecast conversion. Measure the uncertainty. Act only on evidence. | The system's three jobs: forecaster, intervals, gate | The whole method in one line |
+| Problem: sellers judge … by ACOS alone and change bids after a handful of clicks | Two failures: the wrong metric (no margin) and too little data (noise) | Why a new method is needed |
+| Abdul Ahad 538491 · Muhammad Faheem 583671 · Dr. Neelma Naz, Instructor | The team, with registration numbers, and the instructor | – |
+| Legend: Model estimate / 80% interval / Raw orders ÷ clicks / Illustration | The solid line is the Bayesian estimate, the band is the 80% range and the dotted line is the naive rate. "Illustration" means synthetic, not results. | Raw rates lie early on, and the model is steadier |
+| Y-axis 0–40%, X-axis 0–160 | Conversion rate against the number of clicks so far | – |
+| Break-even | The CVR where profit per click = 0 (here 10%) | The line a decision must clear |
+| Clicks N · Orders K | The evidence accumulated so far | – |
+| WAIT · collect data → RAISE bid · interval clears break-even | The engine's decision updating live | **The key idea:** act when the *range* clears break-even, not after a fixed click count |
+
+### Slide 2: research questions
+
+| On screen | Meaning | What it tells the audience |
+|---|---|---|
+| Research questions: three questions, three testable claims | Each RQ becomes a claim that can be proven wrong | Scientific framing |
+| RQ1 · Forecasting: Does ML forecast conversion better than averages? | Is our model more accurate than "orders ÷ clicks"? | Answered on slide 4: **yes** (log loss 0.319 vs 0.620) |
+| RQ2 · Relevance and margin: does semantic relevance improve the actions? | Does knowing what the term *means* help decisions? | Answered by H3: **not measurably, yet** |
+| RQ3 · Uncertainty: can uncertainty gates stop premature changes? | Can confidence ranges prevent rash moves? | Answered by H1 and H2: **yes** |
+| H1: The interval-gated engine earns more true profit than v1 | "Interval-gated" means it acts only when the EV range clears 0. "True profit" is measured against the simulator's hidden truth. | Confirmed: +$659 |
+| H2: Far fewer wrong actions than the aggressive variant, zero violations | Safety claim | Confirmed: 224 vs 796, with 0 violations |
+| H3: Relevance adds profit over the same engine without it | The cleanest test of relevance: the same engine, with only relevance removed | Not confirmed: +$19, n.s. |
+| The connecting lines | Which question each claim answers: RQ1 → H1, RQ3 → H1 and H2, RQ2 → H3 | – |
+| Design · development seeds 2000–2009 | Practice worlds used while building | We tuned only here |
+| Freeze · v2_safe and hypotheses fixed | Choices locked before the test | No cherry-picking |
+| Confirm · untouched seeds 3000–3019 | 20 brand-new worlds, run once | The headline numbers come from here |
+| Stress · three scenarios, seeds 6000–6004 | Harder worlds | Robustness |
+| Footer: hypotheses fixed before the confirmation run | – | **Why the results are credible** |
+
+### Slide 3: architecture (one step per box)
+
+| On screen | Meaning | What it tells the audience |
+|---|---|---|
+| From raw search terms to a safe bid action | The pipeline's purpose | – |
+| Solid arrows / moving dots | Data flowing between stages. The highlighted box's incoming arrows glow. | – |
+| Dashed line: "Ground truth for evaluation only" | The simulator's hidden true CVR goes **only** to the evaluation box, never to the models | No cheating: models never see the answer |
+| ESCI benchmark: E Exact, S Substitute, C Complement, I Irrelevant | Amazon's human-labelled query–product pairs (§4) | Real language, real labels |
+| Simulator: a strip of 26 week bars. "Weeks 0–17 · history with seller drift", "18–21 · policies act" | 18 weeks of history in which the simulated seller randomly changes bids, then 4 weeks where each strategy controls the account and gets scored. The last few bars are unused. | The test window is the 4 weeks after the history |
+| Search-term reports table (Term A/B/C; Illustrative rows) | What a seller sees. Note Term A: 2 clicks, 1 order, ACOS 8%. ACOS says "great", but 2 clicks prove nothing. | The "handful of clicks" problem in one row |
+| Features: Mean \|SHAP\| bars (Term CVR all weeks 0.297, Relevance 0.169, EB posterior mean 0.067, Product CVR 8 weeks 0.046) | Which inputs drive the forecast most (§5.2). They come from LightGBM, on the logit (log-odds) scale, averaged over the holdout terms. | History matters most; relevance is the #2 clue |
+| Relevance NLP: 0 · unrelated … 1 · same meaning, threshold 0.7217, "tuned on ESCI validation" | Above 0.7217 counts as relevant. The threshold was set on validation data, not the test or the simulator. | No tuning on test data |
+| Forecaster: 0.351 / 0.620 / 0.325 / **0.319** / 0.320 | Holdout log loss of the global rate, rolling mean, EB, logistic (selected, underlined) and LightGBM | RQ1: ML beats the averages |
+| Decision engine: RAISE / LOWER / NEGATE / HARVEST / WAIT with their conditions | The five actions (§4, box 7) | Every action has a rule and a reason |
+| Policy evaluation: 20 × 4 · Paired · Wilcoxon · 95% CI | 20 worlds × 4 weeks; same worlds for every strategy (common random numbers); a signed-rank test with Holm correction; bootstrap confidence intervals | How we prove the claims (§6.3) |
+| Dashboard: Reason · Interval · Limits · Export | Every recommendation shows its reason code, EV range and guardrails, and can be exported | Explainability: a seller can see *why* |
+| Footer: "Select a stage or step with the arrow keys" | Presenter hint | – |
+
+### Slide 4: machine-learning core
+
+**Tab 1: Shrink thin data**
+
+| On screen | Meaning | What it tells the audience |
+|---|---|---|
+| Dots, "Raw orders ÷ clicks", Y-axis 0–60% | Each dot is a term at its raw CVR. Bigger dots mean more clicks. | Thin terms scatter to extremes |
+| "Shrunk toward the prior: thin terms move most", hollow circles, trails | Hollow circles are the old positions; trails show how far each estimate moved | EB corrects noisy terms and leaves well-evidenced ones alone |
+| Product prior (dashed) | The typical CVR for that product, learned from data | – |
+| Clicks per term (log scale) · illustration | The x-axis is compressed so 1, 3, 10, 30, 100 and 300 are evenly spaced. The data is illustrative. | – |
+| Log loss, terms with 1–4 clicks (holdout): Rolling 0.825 / EB 0.312 / Logistic 0.305 | On thin terms, the rolling mean is 2.7× worse | **RQ1 answer**, strongest where data is thinnest |
+| Log loss, all terms: 0.620 / 0.325 / 0.319 | The same picture across all terms | – |
+| Selected: logistic regression on EB features. LightGBM added nothing significant. | Logistic regression uses the EB estimate as an input. LightGBM's +0.0009 gain had a CI that included 0. | We chose the simplest model that significantly helps |
+
+**Tab 2: Honest intervals**
+
+| On screen | Meaning | What it tells the audience |
+|---|---|---|
+| Bars 81.9% / 84.3% / 85.6% / 71.5% · under | The share of terms whose hidden true CVR fell inside the 80% range, by how many clicks of history the term had | Honest for most terms; overconfident for 50+ click terms |
+| 80% target (dashed) | What a perfectly calibrated 80% interval would hit | Bars near the line are good |
+| White lines under the bars; "Interval width (lines above) narrows as evidence grows" | The average interval width: 0.162 → 0.132 → 0.097 → 0.068 | More data gives a tighter range, as it should |
+| **82.6%** of terms had their true conversion rate inside the interval, against an 80% target | Overall coverage | We can trust the ranges the gate relies on |
+| Top features, mean \|SHAP\| | As on slide 3 | – |
+
+**Tab 3: Semantic relevance**
+
+| On screen | Meaning | What it tells the audience |
+|---|---|---|
+| Rings, a Query in the centre, E/S/C/I dots | Meaning space: closer means more similar (illustration) | How embeddings separate relevant from irrelevant |
+| Similarity 0.72 (dashed ring) | The decision threshold | Inside counts as relevant |
+| ESCI test set, relevant vs irrelevant | The evaluation task: E+S = relevant, C+I = irrelevant | – |
+| Macro-F1 (axis from 0.5): TF-IDF 0.583, BM25 0.578, **MiniLM · used 0.609**, Hybrid 0.611 | Balanced accuracy over both classes. The axis starts at 0.5 to make the gaps visible. | Meaning beats word overlap |
+| PR-AUC (axis from 0.8): 0.836 / 0.850 / **0.879** / 0.880 | Ranking quality | Same conclusion |
+| "· used" | MiniLM was chosen. The hybrid's +0.002 isn't worth running three scorers. | Simplicity rule again |
+
+**Tab 4: Gate on the interval**
+
+| On screen | Meaning | What it tells the audience |
+|---|---|---|
+| EV per click = p̂ × margin − CPC | p̂ ("p-hat") is the forecast CVR. Margin is the contribution per sale; CPC is the cost per click. | Profit, not ACOS |
+| judged on its 80% interval, not its point estimate | Decisions use EV_lo and EV_hi | Caution built into the rule |
+| Rows "3 clicks … 2 clicks" (bold = 15+ clicks), bars, squares | Each row is an illustrative term's EV range and best guess | – |
+| ← Loses money · EV = 0 · Earns → | The zero line | A range entirely on one side means a confident decision |
+| Toggle v1 engine → v2_safe; WAIT / LOWER / RAISE | v1 waits on all thin terms. v2_safe lowers the confidently losing ones. | The v2 change, visualised |
+| 87% → 67% of terms left waiting | Real abstention rates from the confirmation run | v2 acts on far more terms |
+| v1 waits on every term under 15 clicks … / v2 waits only while the interval spans zero. Early action is a confident LOWER only: reversible and cost-saving. | The two rules in words | Asymmetric caution |
+| Footer: mechanism diagrams are illustrations; all metrics are from the holdout and ESCI test sets | Charts that *explain* are synthetic; every *number* is real | Honesty about what is shown |
+
+### Slide 5: results
+
+| On screen | Meaning | What it tells the audience |
+|---|---|---|
+| Every replication, every policy | A strip plot: one dot per world per policy, with a tick at the average and the average as a label | The whole distribution, not just averages |
+| True profit per replication → ($ axis, −$1,000 to $2,000+) | Total true profit over 4 weeks across 60 products | – |
+| Row averages: Oracle $2,389 · No gates $2,224 · v1 aggressive $2,052 · v2 $2,027 · **v2_safe $1,933** · v2_safe − relevance $1,914 · v1 $1,274 · ACOS-only $636 · Fixed rule $634 · No-op −$387 | The full ranking (§7) | Our engines earn about 3× the seller rules; doing nothing loses money |
+| More profit, far fewer wrong actions | A scatter: x = wrong actions, y = profit; up and left is better | v2_safe gives the best profit for its level of safety |
+| Wrong actions per replication → / ↑ True profit | Axis labels | – |
+| Paired tests: what is significant | The forest plot (§7, step 3) | Which differences are real |
+| v2_safe minus … · Wins · p (Holm) | Column headers: the comparison, how many of the 20 worlds v2_safe won, and the corrected p-value | – |
+| "+$659 [601, 719]" style labels | Average paired difference [95% CI] | – |
+| "0.60 · n.s." | Relevance: not significant | H3 fails |
+| ← v2_safe earns less · v2_safe earns more → | Direction of the $0 line | Bars left of 0 are policies that earn more than v2_safe (with more mistakes) |
+| KPI +$659 · vs v1, wins 20 of 20 | The H1 headline | – |
+| KPI 87% → 67% · terms left waiting | The gate change | – |
+| KPI 81% · of oracle profit (v1: 53%) | $1,933 ÷ $2,389. v1 reached $1,274 ÷ $2,389. | We closed most of the gap to the ceiling |
+| KPI 3.6× fewer · wrong actions vs v1 aggressive | 796 ÷ 224 | The H2 headline |
+| KPI 0 · constraint violations | No bid ever broke a guardrail | Safe by construction |
+| Footer: held-out confirmation, 20 replications × 4 weeks, seeds 3000–3019. Simulated scenario estimates. | Where the numbers come from and what they are | Not real-world gains |
+
+### Slide 6: verdicts
+
+| On screen | Meaning | What it tells the audience |
+|---|---|---|
+| Uncertainty pays. Relevance has not earned its place yet. | H1 and H2 hold; H3 doesn't | An honest bottom line |
+| Confirmed · H1: +$659 over v1, 95% CI [601, 719], p < 0.001 | §8 | – |
+| Confirmed · H2: 224 vs 796 wrong actions; direction accuracy 0.870 vs 0.773 | Direction accuracy is the share of moves that pointed the right way: 87% vs 77% | – |
+| Not confirmed · H3: +$19 from relevance, p = 0.60; the forecaster already carries it | The term's history already encodes what relevance would add | – |
+| Stress panels: Weak relevance link / High noise / Short history, 9 weeks; rows v1 engine, **v2_safe**, v1 aggressive; $ and a small number | True profit and wrong actions per scenario (§8) | The conclusion survives harder worlds |
+| Stress test · true profit · wrong actions | The panel legend | – |
+| Next: cold-start terms with zero clicks · Make v2_safe the default · Validate on real seller reports | Future work (§8) | – |
+| Footer: stress tests, 5 replications per scenario | A small sample, so the results are consistent but not formally significant | – |
+
+---
+
+## 13. What the results mean, question by question
+
+### RQ1: Can ML forecast conversion better than averages? **Yes.**
+- **Evidence:** holdout log loss of 0.319 for logistic regression, against 0.620 for the rolling mean. On thin terms (1–4 clicks) it is 0.305 against 0.825.
+- **Meaning:** a naive average is badly wrong exactly where sellers make most of their decisions. Shrinkage (EB) gives most of the improvement; logistic regression adds a small, significant gain. More complex models (LightGBM) add nothing measurable.
+- **What to say:** "Most of the value is in handling thin data correctly, not in a bigger model."
+
+### RQ2: Do relevance and margin give better recommendations? **Not measurably, in this simulator.**
+- **Relevance (H3):** +$19, CI [−39, 80], p = 0.60. Removing relevance from the forecaster also leaves log loss unchanged (0.3193 with it, 0.3191 without).
+- **But relevance is #2 in SHAP. Why no gain?** SHAP measures how much the model *uses* a feature, not how much it *adds* beyond the others.
+  - When relevance is removed, the term's conversion history carries the same information, so accuracy stays the same.
+  - **Analogy:** two witnesses who saw the same thing. The jury listens to both, but dropping one doesn't change the verdict.
+- **Margin:** in the original v1 ablation, replacing the true contribution with an ACOS-style value changed profit by −$37, which is not significant (CI [−103, 29], p = 0.31).
+  - The full profit framework still beats the ACOS-based seller rules by about $1,300.
+  - That gap comes from the whole method (forecasts, intervals and the gate), not from margin alone.
+- **What we did fix:** in v1, relevance *cost* $215, because it vetoed actions on data-rich terms where it carries no information. In v2 that harm is gone.
+- **What to say:** "Relevance should matter for brand-new terms with no clicks, where there is no history to lean on. That is our next experiment."
+
+### RQ3: Can uncertainty gates stop premature changes? **Yes, if the gate is the interval and not a click count.**
+- **H1:** gating on the interval earns **+$659** over gating on clicks, winning in **20 of 20** worlds.
+- **H2:** compared with acting on thin evidence (v1 aggressive), it makes **3.6× fewer wrong actions** for at most a ~6% profit difference.
+  - Compared with no gate at all, it makes **4.4× fewer** wrong actions (224 vs 987) for ~13% less simulated profit.
+- **What to say:** "Uncertainty is not a brake on profit. It is a filter that removes bad moves. The click-count gate was the expensive part, not the uncertainty."
+
+### The single sentence to remember
+> In 20 untouched simulated worlds, the interval-gated engine earned 81% of the best possible profit, with a quarter of the mistakes of the aggressive alternatives and no rule violations, and relevance did not change the outcome.
+
+---
+
+## 14. Things someone might bring up from the report or the code
+
+- **"The report shows v1 earning $1,177, but the slides say $1,274."**
+  - The report's v1 evaluation used a **different set of 20 worlds** (the original ablation run).
+  - The slides use the engine-v2 confirmation seeds 3000–3019.
+  - Within each run, every policy faced the same worlds, so comparisons are fair *within* a table, not across tables.
+- **"Did you re-run it?"**
+  - Yes. Re-running the confirmation on a second machine (20 worlds, seeds 3000–3019) reproduced the conclusions: v2_safe beat v1 by **+$681**, CI [612, 749], 20/20 wins. Relevance was still not significant (+$51, p = 0.43). The wrong-action ratio was again about 3.7× (219 vs 815).
+  - The exact dollar figures shift by a few percent because some generated data files (not in git) differ between machines.
+  - In that re-run, v1 aggressive's profit edge over v2_safe ($57) was **not** significant (p = 0.43), unlike the committed run (−$119, p = 0.001). So only claim that "v1 aggressive earns slightly more" carefully: "similar profit, far more mistakes".
+- **"Isn't 'no uncertainty gates' simply the best?"** In simulated profit it is close to the top. But it makes about 1,000 wrong moves per run, including about 124 "unsafe" ones, such as raising bids on losers or blocking winners. Real sellers can't absorb that, and blocked winners never come back.

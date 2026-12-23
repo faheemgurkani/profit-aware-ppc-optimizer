@@ -1,5 +1,5 @@
 # profit-aware-ppc-optimizer — common tasks. Run `make help`.
-.PHONY: help setup lint format test esci simulate features train relevance recommend evaluate sensitivity annotation app all clean
+.PHONY: help setup lint format test esci simulate features train relevance recommend evaluate sensitivity annotation app console all clean
 
 SEED ?= 42
 
@@ -48,6 +48,9 @@ sensitivity:  ## Policy comparison under perturbed simulator assumptions
 
 app:  ## Launch the Streamlit dashboard (T-C9)
 	uv run streamlit run app/Home.py
+
+console:  ## Launch the demo console (live pipeline, account view, simulator) at http://127.0.0.1:8600
+	uv run python frontend/server.py
 
 all: simulate relevance features train recommend evaluate sensitivity annotation  ## Full pipeline
 

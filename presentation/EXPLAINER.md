@@ -2,6 +2,8 @@
 
 This file walks through every slide, chart and number in `presentation/index.html`, in the order you present them. Each idea gets a plain explanation, an everyday analogy and, where useful, a worked example. Every number here comes from the project's result tables (`reports/tables/`) and `ENGINE_V2_CHANGES.md`.
 
+> A timed 7-minute speaking script is in `presentation/SCRIPT.md`.
+>
 > **Keep in mind throughout:** all policy results come from a **simulator**. They are scenario estimates, not proven real-world gains.
 
 ---
@@ -926,3 +928,145 @@ Sources:
 - [Trellis: SP Search Term report](https://gotrellis.com/resources/reports/amazon-ads-st-manual-report)
 - [cih468/Criteo_Conversion (column notes)](https://github.com/cih468/Criteo_Conversion)
 - [Kaggle PPC Campaign Performance Data (CC0)](https://www.kaggle.com/datasets/aashwinkumar/ppc-campaign-performance-data)
+
+---
+
+## 16. Questions and answers: labels, preprocessing, models, metrics and decisions
+
+In order: the data's labels, what we predict, how the data is prepared, the models, how they are scored and tested, the results, and how the predictions become one bid decision.
+
+### 16.1 What do the ESCI labels mean, and what kind of classification does that make?
+
+Each search–product pair in Amazon's ESCI dataset has one of four labels (shares from the US small version):
+- **E, Exact (43.5%):** the product is what the shopper searched for ("mini projector" → a mini projector).
+- **S, Substitute (35.1%):** not quite it, but it could replace it ("apple charger" → a third-party Lightning cable).
+- **C, Complement (4.5%):** goes with it, but isn't it ("phone case" → a screen protector).
+- **I, Irrelevant (16.9%):** unrelated ("garden hose nozzle" → an iPhone case).
+
+We merge the four labels into two classes, so the task is **binary classification**:
+- **Relevant (1) = E + S:** the shopper might buy it instead.
+- **Not relevant (0) = C + I:** the shopper wouldn't buy it in place of what they searched for.
+
+What follows from that:
+- **The classes are imbalanced:** about 79% of pairs are relevant. A model that answers "relevant" every time would already score high accuracy, so we score with **macro-F1**, which weights both classes equally (§16.6).
+- **No classifier is trained on the labels:** MiniLM gives a similarity score between the search and the product title. Platt scaling, fitted on the validation set, turns that score into a probability (§16.5). A threshold of 0.7217, also picked on validation to maximise macro-F1, makes the yes/no call.
+- **Ad decisions use the probability, not the yes/no:** a low relevance score (such as 0.35) is what lets the new rules stop a bad search term sooner.
+
+### 16.2 What are we predicting, and what are the labels for each model?
+
+We predict two things, and both feed one decision: what to do with each search term's bid next week.
+
+| | Relevance model | Conversion forecaster |
+|---|---|---|
+| Question | Is this search relevant to the product? | How likely is a click to turn into a sale? |
+| Label | 1 if ESCI marks the pair E or S, 0 if C or I | Per click: 1 if it led to an order, 0 if not. In practice, next week's orders ÷ clicks for each search term. |
+| Model used | MiniLM (`all-MiniLM-L6-v2`) + Platt calibration | M3, logistic regression on empirical-Bayes features |
+| Metric | Macro-F1 | Log loss, plus interval coverage |
+| Output used by the rules | Calibrated relevance probability | p̂ (predicted conversion rate) with an 80% interval |
+
+### 16.3 Did we scale and regularise the data?
+
+Yes. Most of it is for the conversion forecaster (M3). The relevance side needs very little.
+
+**Cleaning and features (first)**
+- **Ratios recomputed from sums:** ratio columns (CTR, CPC, ACOS, ROAS, CVR) are dropped and recomputed from summed counts after days are rolled up to weeks. An average of daily ratios is not the weekly ratio.
+- **Row checks:** types enforced by a pandera schema; counts must be zero or more; clicks can't exceed impressions (bad rows are flagged, not deleted); duplicates are summed.
+- **No look-ahead:** features use only the weeks before the week being predicted (windows of 1, 2, 4 and 8 weeks, 52 features).
+- **Click weighting:** each term-week counts as many training examples as it had clicks: its sales count as 1s and the rest of its clicks as 0s. A term with 50 clicks counts more than one with 2.
+
+**Scaling and transforms (M3)**
+- **log(1 + x)** on counts and money (clicks, orders, spend, sales, price). These have long right tails, and this squashes them.
+- **Logit, log(p / (1 − p)),** on rates (conversion rate, click-through rate, priors). Rates are first clipped to [0.0001, 0.9999] so 0 and 1 don't blow up. This stretches rates near 0 and 1 onto an open scale, which suits a logistic model.
+- **Median imputation:** missing values are filled with the training median. ACOS is undefined when there are no sales, so a "missing ACOS" flag tells the model it was filled in.
+- **Standardisation:** every feature gets mean 0 and standard deviation 1, so one penalty treats all weights fairly.
+- **Fitted on training rows only:** the medians, means and standard deviations come from the training data and are reused on validation and test, so nothing leaks.
+
+**Regularisation**
+- **L2 penalty** on the logistic regression weights (C = 1) keeps the weights small, so the model doesn't overfit noisy terms.
+- **Empirical-Bayes shrinkage:** each product gets a prior rate learned from the data. A term with few clicks is pulled toward its product's rate; a term with many clicks keeps its own rate. It regularises the data itself, and its outputs are also features for M3.
+- **LightGBM (M4, compared but not chosen):** early stopping on validation (51 rounds), at least 50 rows per leaf, learning rate 0.05.
+
+**Relevance (MiniLM)**
+- The model's own tokenizer handles the text (it is uncased), and the pretrained model is used as is, not fine-tuned on our data, so no further scaling or regularisation is needed.
+- Platt calibration rescales the similarity score into a probability.
+
+### 16.4 What do the relevance models have in common, and why does MiniLM win?
+
+- **What they share:** all three turn the search and the product title into numbers and measure how similar the two are.
+  - **TF-IDF and BM25** count shared words, giving rare words more weight.
+  - **MiniLM** is a small pretrained sentence-embedding model. It turns each text into a meaning vector, and we compare the two vectors with cosine similarity.
+- **The same last two steps for all three:** Platt calibration turns the score into a probability, and a threshold tuned on validation makes the yes/no call. So yes, it is classification.
+- **Why MiniLM is better:** it compares meaning, not words.
+  - "apple charger" → "Lightning cable" share no words, so keyword methods miss the match. MiniLM catches it.
+  - "iphone 11 case" → "iphone 11 screen protector" share most words, so keyword methods think it matches. MiniLM sees the difference.
+
+### 16.5 What is Platt calibration?
+
+It turns a raw score into an honest probability.
+- **The problem:** MiniLM's cosine similarity is a score, not a probability. A similarity of 0.6 doesn't mean "60% chance this search is relevant".
+- **The fix:** fit a tiny logistic regression with one input (the similarity) and one output (relevant or not). It learns an S-shaped curve, probability = 1 / (1 + e^−(a·score + b)), fitted on the **validation** set.
+- **What it gives us:** after calibration, a probability of 0.8 really means about 80% of such pairs are relevant. That matters because the decision rule uses relevance as a probability, for example to stop ads sooner when relevance is low.
+- **It never reorders pairs:** the curve only goes up, so ranking is unchanged. The 0.7217 threshold is applied to the calibrated probabilities.
+- **Penalty:** very weak (C = 10,000), so the curve follows the data rather than being held back.
+
+### 16.6 What do the metrics mean?
+
+- **F1** is the harmonic mean of precision (of the pairs we call relevant, how many are) and recall (of the truly relevant pairs, how many we find).
+- **Macro-F1:** compute F1 for "relevant" and F1 for "not relevant" separately, then take the plain average. Each class counts equally, so the model must also get the small "not relevant" class right. (Micro or weighted F1 would let the 79% majority dominate.)
+- **PR-AUC:** how well the scores rank relevant pairs above irrelevant ones, over every possible threshold.
+- **Log loss:** the average of −log(probability given to what actually happened). It rewards good probabilities and punishes being confidently wrong. Lower is better.
+- **Interval coverage:** each forecast comes with an "80% likely range". That range should contain the true rate 80% of the time.
+
+### 16.7 What does "paired bootstrap" mean here?
+
+- **Paired:** both models predict the *same* rows, so we compare their loss row by row. A row that's hard for one is hard for the other, so that difficulty cancels out.
+- **Bootstrap:** draw the rows again at random, with repeats, thousands of times, and recompute the average gap each time. That gives a 95% range for the true gap.
+- **The verdict:** if the range doesn't include zero, the gain is real.
+  - M2 vs M0: log loss 0.029 lower, accepted.
+  - M3 vs M2: 0.0040 lower, 95% CI [0.0015, 0.0066], accepted.
+  - M4 vs M3: 0.0009 lower, but the range includes 0, so LightGBM's small gain could be luck and we keep the simpler M3.
+- The same idea, with Wilcoxon signed-rank tests and Holm correction, compares the rule sets across the 20 worlds (§6.3).
+
+### 16.8 What are the results?
+
+- **Relevance (ESCI test set):** MiniLM macro-F1 **0.609** [0.589, 0.630], against TF-IDF 0.583 and BM25 0.578. PR-AUC 0.879. A hybrid of all three reaches only 0.611, not worth running three scorers.
+- **Forecaster (final test, weeks 22–25):** M3 log loss **0.319**, against 0.351 for the global average rate and 0.620 for the rolling mean. On thin terms (1–4 clicks): 0.305 against 0.825.
+- **Intervals:** the true rate falls inside the 80% interval **82.6%** of the time, so the stated uncertainty can be trusted.
+- **Decisions (20 held-out worlds, seeds 3000–3019):**
+  - **+$659** per simulated store over the old rules (v1), 95% CI [601, 719], in **20 of 20** worlds.
+  - **81%** of the profit possible with perfect knowledge (v1: 53%).
+  - **3.6× fewer wrong actions** than the aggressive old rules (224 vs 796), and 0 guardrail violations. A wrong action is a change that the true rates show was a mistake (§6.2).
+- **The honest caveat:** relevance added only +$19 (p = 0.60), so in this simulator its benefit isn't proven (RQ2, H3). The term's own conversion history already carries the same signal.
+
+All profit results come from the simulator, not real ad accounts.
+
+### 16.9 What is a bid?
+
+- **The bid** is the most a seller will pay for one click on their ad, set per search term. Amazon runs an auction: a higher bid wins more ad slots, which means more clicks and more spend.
+- **What you pay:** the actual cost per click is a bit less than the bid; in our simulator it is 70–95% of it.
+- **Guardrails:** bids stay within $0.20–$4.00 and move at most +20% or −30% in one step.
+
+### 16.10 How do the predictions become one decision? Is there a separate model?
+
+- **No separate model.** It's a fixed decision rule built on expected profit, not a learned model.
+- **One formula combines them:** expected profit per click = p̂ × profit per sale − cost per click, where profit per sale is price × margin.
+- **It is worked out twice,** at the low and the high end of the 80% range:
+  - Even the optimistic (high) end loses money → **LOWER** the bid, or **NEGATE** (stop showing ads for that search) if relevance is low or the loss has lasted.
+  - Even the pessimistic (low) end makes money → **RAISE** the bid, or **HARVEST** a proven winner into its own exact keyword.
+  - The range crosses break-even → **WAIT** for more data.
+- **Relevance speeds up the stop:** a search judged unrelated can be negated at 15 clicks instead of 25.
+- **Guardrails** limit how far a bid can move, and odd cases are flagged for a person to review.
+- **Tuning:** the rule's settings were tuned only on the development worlds (seeds 2000–2009), then tested once on the 20 held-out worlds.
+- **How it helps:** it stops sellers reacting to noise, such as two lucky clicks, while still cutting clear losers early.
+
+### 16.11 How do the two data licences differ?
+
+| | **Apache-2.0** (ESCI, which we use) | **CC BY-NC-SA 4.0** (Criteo, the comparable real dataset) |
+|---|---|---|
+| Made for | Software, though often used for datasets | Creative works and data |
+| Commercial use | Allowed | Not allowed (NC = non-commercial) |
+| Credit required | Keep the licence and notices, and say what you changed | Credit the source (BY = attribution) |
+| Sharing changed versions | Any licence, even closed | Same licence only (SA = share-alike) |
+| Patents | Explicit patent grant | Says nothing about patents |
+
+Both allow a university project. With Apache-2.0, the project could also be used commercially. With Criteo, it would have to stay non-commercial, and any dataset derived from it would have to carry the same licence.

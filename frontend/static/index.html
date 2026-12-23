@@ -162,6 +162,14 @@ footer{border-top:1px solid var(--line);padding:20px 0 28px;font-size:12px;color
 footer .wrap{display:flex;justify-content:space-between;gap:24px}
 .spin{width:12px;height:12px;border:1.5px solid var(--faint);border-top-color:var(--ink);border-radius:50%;animation:sp .8s linear infinite;display:inline-block}
 @keyframes sp{to{transform:rotate(360deg)}}
+/* data flow */
+.dfbar{display:grid;grid-template-columns:1fr auto;gap:32px;align-items:end;border-top:1px solid var(--line2);padding-top:20px}
+.dft{font-size:24px;font-weight:600;letter-spacing:-.015em;margin-top:4px}
+.dfbar .cap{margin-top:6px;max-width:980px}
+.dfctl{display:flex;gap:10px}
+.dfctl .btn{min-width:44px;justify-content:center}
+.dfprog{height:2px;background:var(--line);margin-top:20px;position:relative;overflow:hidden}
+.dfprog i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--ink)}
 /* guided layout */
 .c5{grid-column:span 5}.c7{grid-column:span 7}
 .h2{font-size:18px;font-weight:600;letter-spacing:-.01em;display:flex;align-items:center}
@@ -209,9 +217,10 @@ details.more>summary:hover::after{color:var(--ink)}
   <div class="wrap">
     <div class="brand"><b>Profit-aware PPC optimizer</b><span>Demo</span></div>
     <nav class="tabs" aria-label="Sections">
-      <button data-v="score" class="on"><i>1</i>Try a search term</button>
-      <button data-v="account"><i>2</i>The whole account</button>
-      <button data-v="sim"><i>3</i>Does it make more money?</button>
+      <button data-v="data" class="on"><i>1</i>The data</button>
+      <button data-v="score"><i>2</i>Try a search term</button>
+      <button data-v="account"><i>3</i>The whole account</button>
+      <button data-v="sim"><i>4</i>Does it make more money?</button>
     </nav>
     <div class="status"><span class="txt" title="" id="stip"><span class="dot" id="sdot"></span><span id="stxt">Connecting…</span></span>
       <button class="iconbtn" id="mode" aria-label="Switch light or dark mode"><svg class="ico sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="ico moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
@@ -221,9 +230,22 @@ details.more>summary:hover::after{color:var(--ink)}
 
 <main class="wrap">
 
-<!-- ======================= 1 · try a search term ======================= -->
-<section class="view on" id="v-score">
-  <div class="ph"><div><p class="sec">1 · Try a search term</p><h1>Should we change the bid on this search term?</h1>
+<!-- ======================= 1 · the data ======================= -->
+<section class="view on" id="v-data">
+  <div class="ph"><div><p class="sec">1 · The data</p><h1>How the data becomes a decision</h1>
+    <p class="cap">Seven steps from raw files to a scored bid decision: what is loaded, how it is cleaned, turned into features, transformed and regularised, split into training, validation and test, used to train and pick the models, and finally evaluated.</p></div></div>
+  <div class="dfbar">
+    <div><p class="lab tn" id="dfn">Step 1 of 7</p><p class="dft" id="dft"></p><p class="cap" id="dfd"></p></div>
+    <div class="dfctl"><button class="btn ghost" id="dfprev" aria-label="Previous step">←</button><button class="btn ghost" id="dfplay" aria-label="Pause">Pause</button><button class="btn" id="dfnext">Next step →</button></div>
+  </div>
+  <div class="dfprog"><i id="dfbarfill"></i></div>
+  <svg id="dflow" width="100%" style="display:block;margin-top:28px;overflow:visible;aspect-ratio:1600/560"></svg>
+  <p class="note" style="margin-top:20px">All counts are from this repository’s data and committed tables. The ad performance is simulated; the search and product text is real (Amazon ESCI, Apache-2.0). Use ← → to move between steps.</p>
+</section>
+
+<!-- ======================= 2 · try a search term ======================= -->
+<section class="view" id="v-score">
+  <div class="ph"><div><p class="sec">2 · Try a search term</p><h1>Should we change the bid on this search term?</h1>
     <p class="cap">Pick an example. The system reads the term's last eight weeks, estimates how often a click will turn into a sale, and decides what to do with the bid. It shows what our new rules (v2_safe) decide next to the old ones (v1).</p></div></div>
 
   <p class="h2"><span class="stepn">1</span>Pick an example</p>
@@ -290,7 +312,7 @@ details.more>summary:hover::after{color:var(--ink)}
 
 <!-- ======================= 2 · the whole account ======================= -->
 <section class="view" id="v-account">
-  <div class="ph"><div><p class="sec">2 · The whole account</p><h1>What changes across the whole account next week?</h1>
+  <div class="ph"><div><p class="sec">3 · The whole account</p><h1>What changes across the whole account next week?</h1>
     <p class="cap">Every active search term in the simulated store is decided for next week. Both rule sets see the same forecasts; only the rules differ.</p></div></div>
   <div class="kpis" id="akpi"></div>
   <div class="g12" style="margin-top:48px">
@@ -309,7 +331,7 @@ details.more>summary:hover::after{color:var(--ink)}
 
 <!-- ======================= 3 · does it make more money ======================= -->
 <section class="view" id="v-sim">
-  <div class="ph"><div><p class="sec">3 · Does it make more money?</p><h1>Run the rules in a simulated store</h1>
+  <div class="ph"><div><p class="sec">4 · Does it make more money?</p><h1>Run the rules in a simulated store</h1>
     <p class="cap">In the simulator we know how often each term truly converts, which a real account never tells you. Every rule set runs the same four weeks in the same store, and we count the real profit and the wrong decisions.</p></div></div>
   <div class="cards two">
     <button class="card" data-sp="quick"><span class="n">Quick check</span><b>One simulated store</b><span>About 8 seconds</span></button>
@@ -347,6 +369,7 @@ details.more>summary:hover::after{color:var(--ink)}
 </main>
 <footer><div class="wrap"><span>All results come from a simulated store: scenario estimates, not real-world gains.</span><span id="fmeta"></span></div></footer>
 
+<script src="dataflow.js"></script>
 <script>
 {
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -368,7 +391,7 @@ const api = async (path, body) => { const r = await fetch(path, body ? { method:
 /* theme + tabs */
 const root = document.documentElement;
 $('#mode').onclick = () => { root.dataset.mode = root.dataset.mode === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('ppc-mode', root.dataset.mode); } catch (e) {} };
-const show = v => { $$('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); $$('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v)); try { history.replaceState(null, '', '#' + v); } catch (e) {} if (v === 'account') loadAccount(); if (v === 'sim') { drawSim(); } };
+const show = v => { $$('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); $$('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v)); try { history.replaceState(null, '', '#' + v); } catch (e) {} if (v === 'account') loadAccount(); if (v === 'sim') { drawSim(); } if (v === 'data') flowStart(); else flowStop(); if (v === 'score' && !S.last && S.meta) applyPreset(0, true); };
 $$('nav.tabs button').forEach(b => b.onclick = () => show(b.dataset.v));
 
 /* ================= state ================= */
@@ -761,6 +784,27 @@ const renderMeans = M => {
     return `<tr class="${p === 'v2_safe' ? 'k' : ''}"><td>${PNAME[p]}</td><td>${m.n || '–'}</td><td>${m.profit == null ? '–' : usd0(m.profit)}</td><td style="color:var(--dim)">${c.true_profit == null ? '–' : usd0(c.true_profit)}</td><td>${m.wrong == null ? '–' : Math.round(m.wrong)}</td><td style="color:var(--dim)">${c.wrong_actions == null ? '–' : Math.round(c.wrong_actions)}</td><td>${m.abst == null ? '–' : pct(m.abst, 0)}</td><td>${m.acc == null ? '–' : m.acc.toFixed(3)}</td><td>${m.n ? m.viol : '–'}</td></tr>`; }).join('')}</tbody></table>`;
 };
 
+/* ================= 1 · the data ================= */
+const FLOW = window.DataFlow ? DataFlow($('#dflow')) : null;
+let fStep = 0, fPlay = true, fT = null, fBar = null;
+const FDWELL = 9000;
+const flowShow = i => {
+  if (!FLOW) return; fStep = (i + FLOW.steps) % FLOW.steps; FLOW.show(fStep);
+  const m = FLOW.meta[fStep]; $('#dfn').textContent = `Step ${fStep + 1} of ${FLOW.steps}`; $('#dft').textContent = m.t; $('#dfd').textContent = m.d;
+  IN($('#dft'), 0, 6); IN($('#dfd'), 60, 6);
+  $('#dfnext').textContent = fStep === FLOW.steps - 1 ? 'Start again' : 'Next step →';
+  clearTimeout(fT); if (fBar) fBar.cancel(); const bar = $('#dfbarfill'); bar.style.width = '0';
+  if (fPlay) { if (!RM && bar.animate) fBar = bar.animate([{ width: '0%' }, { width: '100%' }], { duration: FDWELL, easing: 'linear', fill: 'forwards' }); fT = setTimeout(() => flowShow(fStep + 1), FDWELL); }
+};
+const flowStart = () => { if (FLOW) flowShow(fStep); };
+const flowStop = () => { clearTimeout(fT); if (fBar) fBar.cancel(); if (FLOW) FLOW.stop(); };
+const setPlay = on => { fPlay = on; $('#dfplay').textContent = on ? 'Pause' : 'Play'; $('#dfplay').setAttribute('aria-label', on ? 'Pause' : 'Play'); flowShow(fStep); };
+$('#dfnext').onclick = () => { fPlay = false; $('#dfplay').textContent = 'Play'; flowShow(fStep + 1); };
+$('#dfprev').onclick = () => { fPlay = false; $('#dfplay').textContent = 'Play'; flowShow(fStep - 1); };
+$('#dfplay').onclick = () => setPlay(!fPlay);
+addEventListener('keydown', e => { if (!$('#v-data').classList.contains('on') || /input|select|textarea/i.test(e.target.tagName)) return;
+  if (e.key === 'ArrowRight') { e.preventDefault(); $('#dfnext').click(); } else if (e.key === 'ArrowLeft') { e.preventDefault(); $('#dfprev').click(); } });
+
 /* ================= boot ================= */
 (async () => {
   try {
@@ -775,8 +819,7 @@ const renderMeans = M => {
       S.jobPaired = committed.paired.map(o => { const [lo, hi] = String(o.ci95).replace(/[\[\]]/g, '').split(',').map(Number), [w, n] = String(o.wins).split('/').map(Number); return { other: o.v2_safe_minus, mean_diff: o.mean_diff, lo, hi, wins: w, n, p_holm: o.p_holm }; });
       $('#sstat').textContent = 'Showing the committed 20-store test from our slides. Press a button to run it live.';
     } else renderMeans({});
-    applyPreset(0, true);
-    const h = location.hash.slice(1); if (['account', 'sim'].includes(h)) show(h);
+    const h = location.hash.slice(1); show(['score', 'account', 'sim'].includes(h) ? h : 'data');
   } catch (e) { $('#stxt').textContent = 'Server not reachable: start it with  uv run python frontend/server.py'; }
 })();
 $$('details.more').forEach(d => d.addEventListener('toggle', () => { if (d.open) rerender(); }));

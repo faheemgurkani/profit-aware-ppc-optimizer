@@ -21,34 +21,39 @@ uv run python frontend/server.py  # → http://127.0.0.1:8600
 
 The server uses only the Python standard library, so it adds no dependencies. It binds to `127.0.0.1`. An optional first argument sets the port: `uv run python frontend/server.py 8700`. The first scoring request takes a few seconds while MiniLM loads; later ones take about 0.1 s.
 
-## What each section shows
+## How to use it
 
-### 01 · Score a search term
-- Enter a product, a search term, its match type, the current bid and the last eight weeks of clicks and orders.
-- The five stages (relevance → features → forecast → expected value → decision) fill in from the live result.
-- Four engines decide side by side, each with its reason codes and the engine's own explanation. A short list then says why they differ.
-- **Seven scenarios** reproduce the behaviours claimed in the presentation:
+Each tab asks one question, puts the answer first, and keeps the technical detail in folded sections (`+`) that open only when you want them.
 
-| # | Scenario | What it shows |
+### 1 · Try a search term: "Should we change the bid on this search term?"
+1. **Pick an example.** Seven cards reproduce the behaviours claimed in the presentation (table below).
+2. **Read the decision.** What the new rules (v2_safe) do next to the old rules (v1), with a three-sentence explanation in plain words, four key numbers, and the likely profit per click against break-even.
+
+Folded sections:
+- **Or enter your own search term:** product, term, match type, bid, and the last eight weeks of clicks and sales. Example searches from the ESCI dataset are one click away.
+- **How the system decided:** the five steps with their timings. Relevance (MiniLM, compared with TF-IDF and BM25), history and features, the M0–M3 forecasts with the 80% range, the profit-per-click formula, and all four rule sets with their reasons.
+- **Experiment: add new weeks of data:** set a true conversion rate, add weeks of traffic one at a time, and watch when each rule set becomes willing to act.
+
+| # | Example | What it shows |
 |---|---|---|
-| 01 | Thin and clearly losing | v1 waits (under 15 clicks); v2_safe makes a confident LOWER |
-| 02 | Thin and unclear | v1 aggressive lowers on a point estimate; v2_safe waits (the H2 mechanism) |
-| 03 | Two lucky clicks | Without gates the engine raises on a 50% raw rate; v2_safe never raises early |
-| 04 | Irrelevant and losing | Low relevance lets v2_safe negate at 15 clicks; v1 needs 25 |
-| 05 | Relevant, losing for weeks | NEGATE on sustained loss |
-| 06 | Proven winner in auto | HARVEST to an exact keyword |
-| 07 | Profitable exact keyword, underbid | RAISE |
+| 01 | Few clicks, clearly losing | v1 waits (under 15 clicks); v2_safe lowers the bid because even the optimistic estimate loses money |
+| 02 | Few clicks, unclear | v1 aggressive lowers on the middle estimate; v2_safe waits because the range crosses break-even (H2) |
+| 03 | Two lucky clicks | Without uncertainty checks the system raises the bid; v2_safe never spends more on thin data |
+| 04 | Unrelated search | Low relevance lets v2_safe stop showing ads at 15 clicks; v1 needs 25 |
+| 05 | Losing for weeks | v2_safe stops showing ads after a sustained loss |
+| 06 | Proven winner | Promote to its own exact keyword |
+| 07 | Profitable, bid too low | Raise the bid |
 
-- **Evidence over time:** set a hidden true CVR and add weeks of traffic. Orders are drawn from that rate, and every week is scored again by the real model. The chart shows the 80% interval against break-even and each engine's action, week by week.
+### 2 · The whole account: "What changes across the whole account next week?"
+- Every active term of the simulated account (1,523 terms), decided for next week.
+- Shows the share of terms each rule set leaves waiting (88% for v1, 68% for v2_safe), what each rule set does, and the biggest changes.
+- The table lists the terms whose decision changes. Click one to open it in tab 1. The full old-vs-new comparison table is folded below.
 
-### 02 · Account, next week
-- Every active term of the simulated account (1,523 terms), scored for the upcoming week by v1, v2_safe and the no-gate engine.
-- Shows the share of terms left waiting (88% → 68%), the action mix, and a v1 → v2_safe transition matrix.
-- A filterable table lists every term; select a row to send that term through section 01.
-
-### 03 · Simulator evaluation
-- Runs the closed-loop experiment for any seeds and scenario: one world in about 8 s, or the full 20-world confirmation (seeds 3000–3019) in about 2.5 min.
-- Draws the same strip plot, profit-vs-wrong-actions scatter and paired tests (bootstrap CI, Wilcoxon, Holm) as the presentation, and places the committed means next to the live ones.
+### 3 · Does it make more money?
+- Opens on the committed 20-store test from the slides, so the result is visible straight away.
+- **Quick check** runs one simulated store live (about 8 s). **Full test** reruns all 20 (about 2.5 min).
+- Four headline numbers (profit per store, gain over v1, wrong decisions compared with v1 aggressive, share of the perfect-knowledge profit), then profit per store for the main rule sets.
+- Folded: scenario and seed settings, the high-noise stress test, profit vs wrong decisions, the paired tests (bootstrap CI, Wilcoxon, Holm), and every average next to the committed table.
 
 ## Notes
 - All policy results are simulated scenario estimates, not real-world gains.

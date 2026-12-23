@@ -4,7 +4,7 @@ For `presentation/index.html`, 7 slides, checked step by step against the deck.
 
 - **[→]** means press the right arrow for the next step. The first step of every slide shows on arrival; after a slide's last step, **[→]** moves to the next slide.
 - *On screen* notes say what appears at that step and what to point at. Only the quoted lines are spoken.
-- Times are targets, with the running total in brackets. Spoken text is about 1,350 words: about 9 minutes at a steady 145 words a minute. Lines marked *(optional)* save about 30 seconds. Slides 5–7 explain every chart in plain words, which takes longer; to finish in 7:00, shorten slides 3 and 4.
+- Times are targets, with the running total in brackets. Slides 1–4 have timings. Slides 5–7 are written for understanding, not time: for each step they say how to read the chart, then give an example, an analogy, what it means, why we do it and what it yields (the small italic labels). Pick what your audience needs.
 - Numbers in **bold** are the ones to say clearly. The background for every line is in `EXPLAINER.md` (§12 decodes every slide; §16 covers labels, preprocessing, metrics and the decision rule).
 
 ---
@@ -103,67 +103,209 @@ For `presentation/index.html`, 7 slides, checked step by step against the deck.
 
 > and **use**: score, decide, replay, and only then compare with the hidden truth.
 
-## Slide 5 · Machine-learning core · 2:45 [6:40]
+## Slide 5 · Machine-learning core
 
-*On screen:* four tabs, one per idea. "Shrink thin data" shows on arrival. Each **[→]** opens the next tab.
+*On screen:* "Four ideas that make the engine work", with four tabs: Shrink thin data, Honest intervals, Semantic relevance, Gate on the interval. The first tab shows on arrival; each **[→]** opens the next. The footer says the diagrams are illustrations, but every number comes from the real test sets.
 
-*Shrink thin data. Left: each dot is one search term. Up = its raw sale rate (orders ÷ clicks). Right = more clicks (squeezed scale: 1, 3, 10, 30, 100, 300). Bigger dot = more clicks. Dots slide from a hollow circle (raw rate) toward the dashed line (the product's typical rate). Right: two small score tables.*
+> This slide shows the four ideas inside our engine, one tab each.
 
-> First idea: **don't trust thin data**. Each dot is a search term: its height is its raw sale rate, and further right means more clicks. On the left, one lucky sale makes a term look like a 50% converter. Watch the dots slide toward the dashed line, the product's typical rate. Thin terms move a lot; busy terms barely move. That's **empirical Bayes**.
+### Tab 1 · Shrink thin data
+
+*On screen:* left, a chart of dots. Each dot is one search term. Height = its raw sale rate (orders ÷ clicks, 0–60%). Left to right = how many clicks it has (1, 3, 10, 30, 100, 300; squeezed so all fit). Bigger dot = more clicks. Hollow circles mark where each dot started; trails show how far it moved toward the dashed line, the product's typical rate. Right: two small tables of log-loss scores.
+
+*How to read it*
+> Each dot is one search term. The higher it sits, the more often its clicks turned into sales, and the further right, the more clicks we've seen. Watch the dots move: each one slides from its hollow circle toward the dashed line, which is the typical sale rate for that product.
+
+*Example*
+> Take a term with 2 clicks and 1 sale. On paper, that's a 50% sale rate, an amazing term. But it's one lucky sale. Now take a term with 200 clicks and 40 sales: 20%, and that one is solid. Empirical Bayes treats them differently. If the product's terms usually convert at about 10%, the 2-click term gets pulled down to around 14%, while the 200-click term barely moves, to about 19%.
+
+*Analogy*
+> It's like a new restaurant with a single five-star review. You don't believe it's the best restaurant in town yet. You assume it's probably about as good as similar restaurants, until more reviews come in. A restaurant with 2,000 reviews, you take at its word.
+
+*Why*
+> Sellers make most of their decisions on terms with only a handful of clicks, exactly where raw rates swing wildly. Acting on those swings means raising bids on lucky terms and cutting unlucky ones.
+
+*What it yields: the scores on the right*
+> We measure prediction quality with **log loss**, a penalty score where lower is better. It punishes confident mistakes hardest. If you say "90% chance of a sale" and there's no sale, that's a big penalty; say "10%" and there's no sale, and it's tiny. On terms with only one to four clicks, a simple rolling average scores **0.825**, and our model scores **0.305**, almost three times better. Over all terms, it's **0.620** against **0.319**. So the biggest gain is exactly where the data is thinnest.
 >
-> On the right, **log loss** is a penalty score: lower is better, and confident mistakes cost the most. On terms with one to four clicks, a rolling average scores **0.825** and ours **0.305**. Over all terms, it's **0.620** against **0.319**.
+> We also tried a bigger, more complex model, LightGBM. It wasn't significantly better, so we kept the simpler one: **logistic regression** on top of these shrunk estimates. Simpler is easier to trust and explain.
+
+**[→]**
+
+### Tab 2 · Honest intervals
+
+*On screen:* four bars, one per group of terms by clicks of history: under 5, 5–19, 20–49, 50+. Bar height = how often the true rate fell inside our 80% range: 81.9%, 84.3%, 85.6%, 71.5%. Dashed line = the 80% target. The white lines above the bars show how wide the range is, getting shorter from left to right. Big number: 82.6%. Right: the features the model relies on most.
+
+*How to read it*
+> Our model never gives just one number. It gives a range: "we're **80% sure** the true sale rate is between here and here." This chart checks whether that promise is honest. Each bar is a group of terms, sorted by how many clicks they've had. Its height is how often the true rate actually landed inside our range. The dashed line is the 80% we promised.
+
+*Example*
+> Suppose for one term we say "between 7% and 18%". If we make a hundred promises like that, about 80 should turn out right. We got **82.6%** overall, so we keep our promise, slightly on the safe side.
+
+*Analogy*
+> It's a weather forecaster. If she says "80% chance of rain" on a hundred days, it should rain on about eighty of them. If it rains on all hundred, or only on thirty, you stop trusting her forecasts.
+
+*What else it shows*
+> The white lines are the width of the range. For terms with under 5 clicks, it's wide, about **16 percentage points**. For terms with 50 or more, it's narrow, about **7**. More evidence means more certainty, as it should. The one weak spot is the busiest terms, at 71.5%, slightly overconfident. We don't hide it.
+
+*Why it matters*
+> Our decision rule, on the last tab, acts only when this range is clearly on one side of break-even. If the range lied, the rule would act on false confidence. Honest ranges are what make the caution safe.
+
+*The list on the right*
+> These are the clues the model leans on most: the term's own sale history first, then relevance, then the shrunk estimate from tab 1.
+
+**[→]**
+
+### Tab 3 · Semantic relevance
+
+*On screen:* left, a "meaning space". The search sits in the centre, and products are dots around it, labelled E (exact), S (substitute), C (complement) and I (irrelevant). Closer to the centre = closer in meaning. The dashed ring at a similarity of 0.72 is the cut-off. Right: two bar charts of scores, macro-F1 (axis from 0.5) and PR-AUC (axis from 0.8), for TF-IDF, BM25, MiniLM (used) and a hybrid.
+
+*How to read it*
+> Relevance asks one question: does this search actually match the product we're advertising? We treat it as **yes or no**. Exact matches and substitutes, things the shopper might buy instead, count as yes. Complements and irrelevant products count as no. Our language model, **MiniLM**, turns the search and each product title into points in a "meaning space". The closer a dot is to the centre, the closer its meaning. Anything inside the dashed ring counts as yes.
+
+*Example*
+> "Apple charger" and a "braided Lightning cable" share no words at all, but they mean the same thing to a shopper, and MiniLM puts them close together. "iPhone 11 case" and "iPhone 11 screen protector" share almost every word, but you'd never buy one instead of the other, so MiniLM keeps them apart. Keyword methods get both of these wrong.
+
+*Analogy*
+> It's the difference between a shop assistant who understands what you're looking for and one who only matches the exact words you said.
+
+*The scores on the right*
+> The top chart is **macro-F1**. It scores how well the model gets **both** the yes cases and the no cases right, and counts the two equally. Why not plain accuracy? Because 79% of pairs are yes. A lazy model that always says "yes" would be 79% accurate while being useless at spotting bad matches; its macro-F1 would be only about 0.44. MiniLM scores **0.609**, beating the keyword methods TF-IDF at 0.583 and BM25 at 0.578. The bottom chart, **PR-AUC**, scores how well good matches are ranked above bad ones, and it tells the same story: **0.879**.
 >
-> *(optional)* A bigger model, LightGBM, wasn't significantly better, so we kept the simpler logistic regression.
+> The hybrid, all three combined, is only 0.002 better, not worth running three models. One more step, **Platt scaling**, turns MiniLM's similarity score into a true probability, so 0.8 really means "about 80% likely relevant".
 
-**[→]** *Honest intervals. Four bars, one per group of terms by number of clicks. Bar height = how often the true rate landed inside our range. Dashed line = the 80% target. White lines = how wide the range is. Big number: 82.6%.*
+*Why it matters*
+> If a search clearly doesn't match the product, there's no point paying for those clicks while we wait for proof. Low relevance lets the engine stop a bad term sooner: after 15 clicks instead of 25.
 
-> Every forecast comes with a range: "we're **80% sure** the true rate is in here." Each bar is a group of terms, by number of clicks, and its height is how often the truth really landed inside. The dashed line is the 80% we promised. We hit **82.6%** overall, and the white lines show the range narrowing as clicks build up.
+**[→]**
 
-**[→]** *Semantic relevance. Left: the search in the centre, products around it as dots labelled E, S, C, I. Closer = closer in meaning. Dashed ring = the cut-off. Right: two score charts; their axes start at 0.5 and 0.8 so the gaps show.*
+### Tab 4 · Gate on the interval
 
-> Third, **relevance**: does the search match our product? It's a yes-or-no question: Exact and Substitute are yes, Complement and Irrelevant are no. **MiniLM** puts the search in the centre and products around it by meaning; inside the dashed ring counts as yes. **Macro-F1** scores getting both the yes and the no cases right, counted equally, because 79% of pairs are yes. MiniLM scores **0.609**, beating the keyword methods, because it understands meaning, not just shared words.
->
-> *(optional)* "Apple charger" and "Lightning cable" share no words, but MiniLM still knows they match.
+*On screen:* each row is one search term (illustrative). The bar = its range of profit per click; the small square = the best guess. The vertical line = zero: left of it loses money, right of it earns. Bold rows have 15 or more clicks. The action on the right of each row (LOWER, WAIT, RAISE) changes when the switch at the top moves from "v1 engine" to "v2_safe". The big number, the share of terms left waiting, drops to 67%.
 
-**[→]** *Gate on the interval. Each row is one search term. The bar = its range of profit per click; the square = the best guess. Vertical line = zero: left loses money, right earns. Bold rows have 15+ clicks. The switch moves from "v1 engine" to "v2_safe"; the actions on the right change, and the big number drops to 67%.*
+*How to read it*
+> This is where everything comes together into a decision. For each term, we work out its **profit per click**: the chance of a sale, times the profit we make on a sale, minus what the click costs. Because the chance of a sale is a range, from tab 2, the profit is a range too. That's each bar. Left of the zero line, a click loses money; right of it, a click earns money.
 
-> Last, **the decision**. Each bar is a term's profit per click, shown as a range: the chance of a sale, times the profit per sale, minus what the click costs. Left of zero loses money; right of zero earns.
->
-> **Whole bar left:** we're sure it loses, so we **lower** the bid and spend less. **Whole bar right:** we're sure it earns, so we **raise** it to win more clicks. **Bar crossing zero:** we can't tell yet, so we **wait**.
->
-> Watch the switch. v1 waited on every term under 15 clicks, even clear losers. v2_safe waits only when the bar crosses zero, and on thin data it allows only a lower, which is cheap and easy to undo. That's why the 9-click row still waits. Waiting drops from **87% to 67%**.
+*Example*
+> Say a product sells for $40 with a 30% margin, so each sale makes us $12, and a click costs 80 cents.
+> - If the term's sale chance is somewhere between 2% and 5%, every click makes between −56 and −20 cents. **Whole bar left of zero:** we're sure it's losing, so we **lower** the bid and spend less on it.
+> - Between 8% and 14%, every click makes between +16 and +88 cents. **Whole bar right of zero:** we're sure it earns, so we **raise** the bid to win more of these clicks.
+> - Between 4% and 12%, we're somewhere between −32 and +64 cents. The bar **crosses zero**, so we can't tell yet, and we **wait** for more clicks.
 
-## Slide 6 · Results · 1:25 [8:05]
+*What each action does*
+> - **Raise:** bid more, so the ad shows more often for a term that makes money.
+> - **Lower:** bid less, so we stop overpaying for a term that loses money.
+> - **Negate:** stop showing the ad for that search at all, when it keeps losing or doesn't match the product.
+> - **Harvest:** give a proven winner its own exact keyword, so we can control its bid directly.
+> - **Wait:** change nothing and collect more evidence.
 
-*On screen:* "Every replication, every policy". Each row is one bidding strategy. Each dot = its true profit in one of the 20 test worlds; the number on the right = its average. Further right = more profit. The five big numbers at the bottom stay for all three steps.
+*Now watch the switch*
+> Our first engine, **v1**, had a blunt rule: wait on every term with fewer than 15 clicks, no matter what. Even a term that was obviously losing money kept costing us. Our final engine, **v2_safe**, waits only when the bar crosses zero. On thin data, it allows just one kind of action, a **lower**, because lowering a bid is cheap and easy to undo, while raising on a guess spends real money. That's why the 9-click row still waits even though its bar is on the earning side: it's too early to spend more on it. The share of terms left waiting drops from **87% to 67%**.
 
-> Now the results, from 20 test worlds. Each row is a strategy, and each dot is its real profit in one world, so further right is better. The **oracle** cheats by knowing the true rates, so it shows the best possible: **$2,389**. v2_safe makes **$1,933**, our first engine **$1,274**, the usual seller rules about **$635**, and doing nothing loses money.
+*Analogy*
+> Think of a volume knob. Turning it down when the music is clearly too loud is safe: you can always turn it back up. Turning it up on a hunch can hurt.
 
-**[→]** *"More profit, far fewer wrong actions". Each dot = one strategy in one world. Up = more profit. Right = more wrong actions. Top-left is best.*
+*Why it's built this way*
+> This is a fixed, transparent rule, not another learned model. Every decision comes with its reason and its range, and bids always stay within limits: $0.20 to $4.00, and no more than 20% up or 30% down in one step.
 
-> Up is profit; right is **wrong actions**, moves the truth shows were mistakes, like raising a loser or cutting a winner. **Top-left** is best. Strategies without our safety check sit far right: a bit more profit, many more mistakes.
+## Slide 6 · Results
 
-**[→]** *"Paired tests: what is significant". Each row compares v2_safe with one other strategy. Square = average profit difference; line = its likely range (95% confidence interval). Vertical line = $0: right means v2_safe earns more. "Wins" = how many of the 20 worlds v2_safe won. "p (Holm)" = how likely the difference is just luck.*
+*On screen:* "Every replication, every policy". Each row is one bidding strategy. Each dot = the true profit it made in one of the 20 test worlds; the number on the right = its average. Further right = more profit. A row of five big numbers at the bottom stays for all three steps.
 
-> Which differences are **real**? Each row compares v2_safe with another strategy. The square is the profit difference, and the line is its likely range. If the line misses zero, the difference is real, not luck.
->
-> Against v1: **$659** more, winning **20 of 20** worlds. Against the seller rules: about **$1,300**. Relevance: **$19**, and the line crosses zero, so no real effect. The bolder strategies earn a little more, but make about **3.6 times** the mistakes. The bottom row: **81%** of the best possible profit, and **no** guardrail broken.
->
-> *(optional)* The p column is the chance a result is luck, made stricter because we ran seven comparisons at once.
+*How to read it*
+> Now the results, from the 20 test worlds that were never used while building. Each row is one bidding strategy. Each dot is how much **real profit** it made in one world, measured against the true sale rates, so luck doesn't count. Further right is better. Twenty dots per row show how consistent each strategy is, not just its average.
 
-## Slide 7 · Verdicts · 0:50 [8:55]
+*Example*
+> - The top row, the **oracle**, cheats: it's given the true sale rates. It shows the best anyone could do, **$2,389**.
+> - Our **v2_safe** makes **$1,933** on average.
+> - Our first engine, v1, makes **$1,274**.
+> - The rules sellers commonly use, "cut the bid if ACOS is high" and "block after 10 clicks with no sale", make only about **$635**.
+> - Doing nothing at all **loses** $387.
 
-*On screen:* three cards, one per claim, each with a big number and "Confirmed" or "Not confirmed".
+*Analogy*
+> The oracle is a student who sat the exam with the answer key. Nobody can beat that score, but it tells us how close to perfect we got.
 
-> Our claims. **H1, confirmed:** $659 more than v1, with under a one-in-a-thousand chance of luck. **H2, confirmed:** 224 mistakes against 796. **H3, not confirmed:** relevance adds only $19, because by the time a term has enough clicks to act on, its own history already says what relevance would.
->
-> *(optional)* Like a reference letter: useful for a new hire, but not after a year of watching their work.
+*The five numbers at the bottom*
+> - **+$659** more than v1, winning in 20 of 20 worlds.
+> - **87% → 67%** of terms left waiting: we act more often.
+> - **81%** of the oracle's profit, against 53% for v1.
+> - **3.6 times fewer** wrong moves than the aggressive version.
+> - **0** rule violations: no bid ever went outside its limits.
 
-**[→]** *Three panels, one per harder world. Bars = profit; small number on the right = mistakes.*
+**[→]**
 
-> In harder worlds, with weaker relevance, noisier shoppers and only nine weeks of history, v2_safe still beats v1, by **$567 to $644**. Next: relevance for brand-new terms with no clicks, v2_safe as the default, and real seller data.
->
-> On 20 brand-new worlds, our careful engine earned **81%** of the best possible profit, with about **a quarter** of the mistakes. Thank you.
+*On screen:* "More profit, far fewer wrong actions". Each dot = one strategy in one world. Up = more profit. Right = more wrong actions. Top-left is best.
+
+*How to read it*
+> Profit isn't the whole story. This chart puts profit going **up** and mistakes going **right**. A **wrong action** is a move the truth shows was a mistake: raising the bid on a term that actually loses money, giving a loser its own keyword, or lowering or blocking a term that actually makes money. The best place to be is **top-left**: lots of profit, few mistakes.
+
+*Example*
+> In a typical test world, v2_safe makes about **224** wrong moves. The aggressive version makes about **796**, and the version with no safety check at all about **987**.
+
+*Analogy*
+> Two drivers on the same route. One drives recklessly and arrives a couple of minutes earlier, but has far more near-misses. The other arrives slightly later with almost none. Which one would you hand your car to?
+
+*What it means*
+> The strategies without our safety check sit far to the right: they earn a little more, but with three to four times as many mistakes. In a real account, those mistakes are blocked winners that never come back, and money spent on losers.
+
+**[→]**
+
+*On screen:* "Paired tests: what is significant". Each row compares v2_safe with one other strategy. The square = the average profit difference; the short line through it = its likely range (95% confidence interval). The vertical line is $0: right means v2_safe earns more, left means it earns less. "Wins" = how many of the 20 worlds v2_safe did better. "p (Holm)" = how likely the difference is just luck; "n.s." means not significant.
+
+*How to read it*
+> This chart answers the key question: which differences are **real**, and which could just be luck? Each row compares v2_safe with one other strategy. The square is how much more, or less, v2_safe earned on average, and the short line through it is the range the true difference almost certainly falls in. If that line **doesn't touch zero**, the difference is real.
+
+*Why "paired"*
+> Every strategy plays the exact same 20 worlds, with the same shoppers and the same random events. So we compare them world by world, like two runners on the same track on the same day. That way, the difference comes from the strategy, not from one getting easier conditions.
+
+*Example*
+> - Against v1: **+$659**, with a range of **$601 to $719**, and v2_safe wins in **all 20** worlds. Clearly real.
+> - Against the seller rules: about **+$1,300**, also 20 of 20.
+> - With and without relevance: just **+$19**, with a range from −$39 to +$80. The line crosses zero, so there's no real difference. That is our honest negative result.
+> - The bolder strategies at the bottom earn a little more: **$119** more for v1 aggressive and $291 for no safety check. That's the price of safety, and it buys about 3.6 times fewer mistakes.
+
+*The p column*
+> The p column is the chance of seeing a result this consistent by pure luck. Under 0.001 means less than one in a thousand. Because we tested seven comparisons at once, we made each test stricter, the **Holm correction**, the same way buying more lottery tickets makes a "lucky win" less surprising.
+
+*Analogy*
+> The price of safety is like an insurance premium: you pay a little every month, and in return you avoid the big disasters.
+
+## Slide 7 · Verdicts
+
+*On screen:* headline "Uncertainty pays. Relevance has not earned its place yet." Three cards, one per claim, each with a big number and "Confirmed" or "Not confirmed".
+
+*What each card says*
+> Back to our three claims.
+> - **H1, confirmed:** our careful engine earns **$659** more than our first engine, with less than a one-in-a-thousand chance that's luck. So good forecasts plus a smart gate make more money.
+> - **H2, confirmed:** **224** wrong moves against **796** for the aggressive version. And when it does act, **87** of every 100 moves point the right way, against 77. Caution prevents harm.
+> - **H3, not confirmed:** relevance adds only **$19**, which could easily be luck.
+
+*Why H3 failed*
+> Relevance does help predict sales; it's the second most important clue. But by the time a term has enough clicks to act on, its own sales history already tells us the same thing, so relevance adds nothing new.
+
+*Analogy*
+> A reference letter is very useful when you hire someone new. After a year of watching their work, you don't need the letter anymore.
+
+**[→]**
+
+*On screen:* three panels, one per harder world: "Weak relevance link", "High noise", "Short history, 9 weeks". Each shows v1, v2_safe and v1 aggressive. Bars = profit; the small number on the right = wrong actions.
+
+*How to read it*
+> Finally, we made the worlds deliberately harder, to see if the result breaks. First, relevance becomes a weaker clue. Second, shoppers behave much more randomly. Third, we have only nine weeks of history instead of eighteen. The bars are profit, and the small numbers are mistakes.
+
+*Example*
+> In the weak-relevance world, v1 makes **$1,531**, v2_safe **$2,141**, and the aggressive version **$2,254**, but with **663** mistakes against v2_safe's **193**. v1 makes the fewest mistakes, 78, only because it barely acts at all, and it leaves about $600 on the table.
+
+*What it means*
+> In every harder world, v2_safe still beats v1, by **$567 to $644**, and the aggressive version still makes about three times as many mistakes. The conclusion holds even when conditions get worse.
+
+*What's next, and why*
+> - **Cold-start terms:** brand-new searches with zero clicks, where there's no history at all. That's where relevance should finally pay off.
+> - **v2_safe as the default** engine.
+> - **Real seller reports**, to check the simulated gains in a real account.
+
+*Close*
+> In one sentence: on 20 brand-new worlds, our careful engine earned **81%** of the best possible profit, with about **a quarter** of the mistakes of the aggressive alternative, and without ever breaking a rule. Thank you.
 
 ---
 

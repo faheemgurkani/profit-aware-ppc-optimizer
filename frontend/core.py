@@ -80,6 +80,7 @@ class Core:
         self._st = None
         self._st_lock = threading.Lock()
         self.jobs: dict[str, dict] = {}
+        self._jobs_lock = threading.Lock()
         # the account's "now": features as of the last complete week, scored for the next one
         self.account_table = build_model_table(
             self.daily, self.catalog, self.rel, self.fcfg, include_future=True, only_future=True
@@ -353,7 +354,16 @@ class Core:
                 "as_of_week": self.n_weeks - 1}  # fmt: skip
 
     # ------------------------------------------------------------------ closed-loop simulation jobs
-    def start_sim(self, seeds: list[int], scenario: str, policies: list[str]) -> str:
+    def start_sim(self, seeds: list[int], scenario: str, policies: list[str]) -> str | None:
+        """Start a background run; one at a time, and only the last few finished jobs are kept."""
+        with self._jobs_lock:
+            if any(j["state"] == "running" for j in self.jobs.values()):
+                return None
+            for old in [k for k, j in self.jobs.items() if j["state"] != "running"][:-4]:
+                del self.jobs[old]
+            return self._launch(seeds, scenario, policies)
+
+    def _launch(self, seeds: list[int], scenario: str, policies: list[str]) -> str:
         jid = uuid.uuid4().hex[:10]
         job = {"id": jid, "state": "running", "done": 0, "total": len(seeds), "rows": [], "error": None,
                "scenario": scenario, "seeds": seeds, "policies": policies, "t0": time.time()}  # fmt: skip

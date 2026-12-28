@@ -62,13 +62,13 @@ window.DataFlow = (svg) => {
   el('line', { x1: 0, y1: 0, x2: 0, y2: 6, stroke: 'var(--faint)', 'stroke-width': 2 }, ht);
 
   const STEPS = [
-    { k: 'Load', t: 'Load two sources', d: 'Real text from Amazon’s ESCI dataset, and simulated ad performance for 60 of its products. The true conversion rates are locked away.' },
-    { k: 'Clean', t: 'Clean and validate', d: 'Amazon-style report headers are mapped to one schema. Ratio columns are dropped, because ratios must be recomputed from sums.' },
-    { k: 'Features', t: 'Weekly roll-up and features', d: 'Days become weeks. Each row then looks back over 1, 2, 4 and 8 weeks, using only weeks before the one it predicts.' },
-    { k: 'Transform', t: 'Transform and regularise', d: 'Skewed counts are log-scaled, rates logit-scaled, gaps filled, everything standardised. Thin evidence is shrunk toward the product.' },
-    { k: 'Split', t: 'Split without leakage', d: 'The forecaster is split by time, relevance by query, and the rule sets by simulated world. The final test is opened once.' },
-    { k: 'Train', t: 'Train and select', d: 'Five forecasters compete on validation log loss. A more complex model wins only if it is significantly better.' },
-    { k: 'Use', t: 'Decide and evaluate', d: 'The chosen models score every term each week. The rule sets act, and the simulator scores them against the hidden truth.' },
+    { k: 'Load', t: 'Load two sources', d: 'Real ESCI text, and simulated ad results for 60 products. The true rates stay hidden.' },
+    { k: 'Clean', t: 'Clean and validate', d: 'Report headers mapped to one schema. Ratio columns dropped.' },
+    { k: 'Features', t: 'Weekly roll-up and features', d: 'Days become weeks. Features look back 1, 2, 4 and 8 weeks.' },
+    { k: 'Transform', t: 'Transform and regularise', d: 'Log and logit scaling, gaps filled, standardised, thin evidence shrunk.' },
+    { k: 'Split', t: 'Split without leakage', d: 'Split by time, by query and by simulated world. The final test is opened once.' },
+    { k: 'Train', t: 'Train and select', d: 'Five forecasters. A more complex one wins only if clearly better.' },
+    { k: 'Use', t: 'Decide and evaluate', d: 'Score every term, decide, then check against the hidden truth.' },
   ];
   const sw = 1600 / STEPS.length;
   const strip = el('g', {}, svg);
@@ -85,13 +85,13 @@ window.DataFlow = (svg) => {
       hdr.forEach(([h, dx, a]) => T(c, x + dx, 160, h, 'df-d', a || 'start'));
       rows.forEach((r, i) => { const rg = el('g', {}, c); r.forEach(([s, dx, a, cls]) => T(rg, x + dx, 198 + i * 34, s, cls || 'df-s', a || 'start')); el('line', { x1: x, x2: x + 720, y1: 210 + i * 34, y2: 210 + i * 34, stroke: 'var(--line)' }, rg); slide(rg, d0 + 700 + i * 160); });
     };
-    card(0, 'ESCI · real text', 'Amazon Shopping Queries dataset · Apache-2.0 · US, small version',
+    card(0, 'ESCI · real text', 'Amazon Shopping Queries dataset',
       [[601354, 'search–product pairs'], [29844, 'unique searches'], [4, 'labels: E, S, C, I']],
       [[['mini projector', 0], ['CiBest video projector', 300], ['E', 720, 'end', 'df-k']], [['card games for adults', 0], ['party card game', 300], ['E', 720, 'end', 'df-k']],
        [['apple charger', 0], ['braided Lightning cable', 300], ['S', 720, 'end', 'df-k']], [['phone case', 0], ['screen protector', 300], ['C', 720, 'end', 'df-k']],
        [['garden hose nozzle', 0], ['iPhone 11 case', 300], ['I', 720, 'end', 'df-k']]],
       [['Search', 0], ['Product (title, shortened)', 300], ['Label', 720, 'end']], 0);
-    card(880, 'Simulator · synthetic ad performance', 'search_term_report.parquet · laid out like Amazon’s Search Term report',
+    card(880, 'Simulator · synthetic ad performance', 'Laid out like Amazon’s Search Term report',
       [[27069, 'rows × 16 columns'], [182, 'days = 26 weeks'], [1058, 'search terms, 60 products']],
       [[['2026-01-05', 0, '', 'df-m'], ['mini projector', 130], ['2', 470, 'end'], ['$1.06', 580, 'end'], ['0', 720, 'end']],
        [['2026-02-14', 0, '', 'df-m'], ['whey protein', 130], ['1', 470, 'end'], ['$0.96', 580, 'end'], ['1', 720, 'end']],
@@ -101,7 +101,7 @@ window.DataFlow = (svg) => {
       [['Date', 0], ['Search term', 130], ['Clicks', 470, 'end'], ['Spend', 580, 'end'], ['Orders', 720, 'end']], 250);
     const f = el('g', {}, g); fade(f, 1700);
     el('line', { x1: 0, x2: 1600, y1: 410, y2: 410, stroke: 'var(--line)' }, f);
-    lock(f, 0, 430); T(f, 28, 446, 'ground_truth.parquet holds each term’s true conversion rate. Only the evaluation reads it; no model ever sees it.', 'df-s');
+    lock(f, 0, 430); T(f, 28, 446, 'True conversion rates: read only by the evaluation, never by a model.', 'df-s');
   };
 
   /* 2 · clean */
@@ -121,7 +121,7 @@ window.DataFlow = (svg) => {
     ['Money, percentages and dates parsed into numbers', 'Search terms lower-cased, spaces normalised', 'Counts must be ≥ 0', 'clicks ≤ impressions: violations flagged, not deleted', 'Duplicate rows summed and logged', 'Campaign and ad-group names hashed into IDs', 'Types enforced by a pandera schema']
       .forEach((s, i) => { const y = 56 + i * 48; const r = el('g', {}, g); fade(r, 500 + i * 140, 6); tick(r, 920, y - 10, 600 + i * 140); T(r, 960, y, s, 'df-s'); });
     const n = el('g', {}, g); fade(n, 1700);
-    T(n, 0, 446, 'Why drop the ratios? The average of daily CTRs is not the CTR of the week. Only additive columns are kept, and every rate is recomputed after summing.', 'df-s');
+    T(n, 0, 446, 'Rates are recomputed after summing: the average of daily CTRs is not the weekly CTR.', 'df-s');
   };
 
   /* 3 · weekly roll-up and features */
@@ -130,7 +130,7 @@ window.DataFlow = (svg) => {
     const x0 = 0, dw = 1600 / 182;
     const H = i => 4 + Math.abs(Math.sin(i * 1.7) * 18 + Math.sin(i * .31) * 10);
     for (let i = 0; i < 182; i++) { const r = el('rect', { x: x0 + i * dw + .5, y: 76 - H(i), width: Math.max(1, dw - 1.5), height: H(i), class: 'df-low' }, g); grow(r, i * 4, '50% 100%', 'Y', 400); }
-    T(g, 0, 120, '→ 26 weekly rows: additive columns summed, every ratio recomputed, the last week marked provisional', 'df-d');
+    T(g, 0, 120, '→ 26 weekly rows, the last one provisional', 'df-d');
     const ww = 1600 / 26;
     for (let w = 0; w < 26; w++) {
       let s = 0; for (let i = w * 7; i < w * 7 + 7; i++) s += H(i);
@@ -200,7 +200,7 @@ window.DataFlow = (svg) => {
       }); }
     const n = el('g', {}, g); fade(n, 1600);
     T(n, 0, 410, 'Regularisation', 'df-k');
-    T(n, 0, 436, 'L2 penalty on the logistic weights (C = 1) · empirical-Bayes prior per product · LightGBM: early stopping (51 rounds) and at least 50 rows per leaf · intervals widen when evidence is thin', 'df-s');
+    T(n, 0, 436, 'L2 penalty (C = 1), a prior per product, LightGBM early stopping (51 rounds)', 'df-s');
   };
 
   /* 5 · split */
@@ -243,7 +243,7 @@ window.DataFlow = (svg) => {
 
   /* 6 · train and select */
   const s6 = g => {
-    T(g, 0, 18, 'Chosen on the validation folds: a more complex model must lower log loss significantly (paired bootstrap)', 'df-k');
+    T(g, 0, 18, 'A more complex model must lower log loss significantly', 'df-k');
     const M = [['M0', 'Global rate', .3506, ''], ['M1', 'Rolling mean', .6197, 'rejected: worse than M0 on validation'], ['M2', 'Empirical Bayes', .3248, 'accepted: log loss 0.029 lower than M0'],
       ['M3', 'Logistic regression', .3193, 'accepted: 0.0040 lower than M2, 95% CI [0.0015, 0.0066]'], ['M4', 'LightGBM', .3202, 'rejected: 0.0009 lower, but the CI includes 0']];
     const bx = 260, bmax = 520, sc = v => (v - .28) / (.64 - .28) * bmax;

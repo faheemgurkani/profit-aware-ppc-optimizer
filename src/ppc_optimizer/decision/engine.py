@@ -9,7 +9,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from ppc_optimizer.data.schema import TERM_KEY
+from ppc_optimizer.data.schema import unit_key
 from ppc_optimizer.decision.explain import add_explanations
 from ppc_optimizer.decision.rules import decide_actions
 
@@ -23,7 +23,7 @@ def build_decision_table(
     )
     u = units.copy()
     if "unit_key" not in u:
-        u["unit_key"] = u[TERM_KEY].astype(str).agg("|".join, axis=1)
+        u["unit_key"] = unit_key(u)
     if "exact_active" not in u:
         ex = u[(u["match_type"] == "exact") & u["active"] & ~u["negated"]]
         active_pairs = set(zip(ex["product_id"], ex["search_term"], strict=True))

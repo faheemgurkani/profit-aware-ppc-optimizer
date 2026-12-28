@@ -262,9 +262,9 @@
 <style>
 /* ---------- tokens ---------- */
 :root{color-scheme:dark;
-  --bg:#0a0a0a;--ink:#ededed;--soft:#a3a3a3;--dim:#737373;--faint:#404040;--line:#262626;--line2:#383838;--hi:#fafafa;--hiInk:#0a0a0a}
+  --bg:#0D0F12;--surface:#14171B;--ink:#E8EAED;--soft:#A9AFB7;--dim:#7A818B;--faint:#4A515A;--line:#23282E;--line2:#30363D;--hi:#E8EAED;--hiInk:#0D0F12;--acc:#5BA4F0;--accInk:#061423}
 :root[data-mode=light]{color-scheme:light;
-  --bg:#fafafa;--ink:#141414;--soft:#525252;--dim:#8a8a8a;--faint:#c8c8c8;--line:#e5e5e5;--line2:#d0d0d0;--hi:#141414;--hiInk:#fafafa}
+  --bg:#F5F6F8;--surface:#FFFFFF;--ink:#15181C;--soft:#4F5661;--dim:#78808A;--faint:#B5BCC5;--line:#E3E6EA;--line2:#D2D7DD;--hi:#15181C;--hiInk:#F5F6F8;--acc:#1F6FCB;--accInk:#FFFFFF}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;overflow:hidden}
 body{background:var(--bg);color:var(--ink);font:24px/1.4 Inter,Arial,sans-serif;transition:background .5s,color .5s}
@@ -279,7 +279,7 @@ svg text{font-family:Inter,Arial,sans-serif}
 .js .r{opacity:0}
 .hd{position:absolute;left:128px;top:96px;width:1664px}
 .sec{font-size:20px;font-weight:500;color:var(--dim)}
-.hd h2{font-size:56px;font-weight:600;letter-spacing:-.025em;line-height:1.1;margin-top:12px}
+.hd h2{font-size:56px;font-weight:600;letter-spacing:-.025em;line-height:1.1;margin-top:24px}
 .rule{border-top:1px solid var(--line)}
 .lab{font-size:18px;color:var(--dim)}
 .cap{font-size:22px;color:var(--soft);line-height:1.4}
@@ -288,8 +288,8 @@ svg text{font-family:Inter,Arial,sans-serif}
 .num{font-variant-numeric:tabular-nums;font-weight:600;letter-spacing:-.035em;line-height:1}
 .ft{position:absolute;left:128px;top:960px;width:1664px;padding-top:16px;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr auto auto;gap:32px;font-size:16px;color:var(--dim)}
 .ft .tk{display:flex;gap:4px;align-items:center}
-.ft .tk i{width:16px;height:2px;background:var(--line2);transition:background .3s}
-.ft .tk i.on{background:var(--ink)}
+.ft .tk i{width:16px;height:3px;border-radius:2px;background:var(--line2);transition:background .3s}
+.ft .tk i.on{background:var(--acc)}
 .ft .pg{min-width:48px;text-align:right}
 .lbl{fill:var(--dim);font-size:17px}
 .lblS{fill:var(--soft);font-size:19px}
@@ -301,7 +301,7 @@ svg text{font-family:Inter,Arial,sans-serif}
 .mrow{display:grid;grid-template-columns:236px 1fr 72px;gap:16px;align-items:center;font-size:19px;height:36px}
 .mrow .t{height:8px;background:var(--line)}
 .mrow .f{height:100%;background:var(--faint);transform-origin:0 50%}
-.mrow.k .f{background:var(--ink)}
+.mrow.k .f{background:var(--acc)}
 .mrow .n,.mrow .v{color:var(--soft)}
 .mrow .v{text-align:right}
 .mrow.k .n,.mrow.k .v{color:var(--ink);font-weight:600}
@@ -311,14 +311,14 @@ svg text{font-family:Inter,Arial,sans-serif}
 #s1 .team{display:grid;grid-template-columns:repeat(3,1fr);gap:32px}
 #s1 .team b{display:block;font-size:22px;font-weight:600}
 #s1 .team span{font-size:18px;color:var(--dim)}
-#sim .band{fill:var(--ink);opacity:.1}
-#sim .mean{fill:none;stroke:var(--ink);stroke-width:3;stroke-linejoin:round}
+#sim .band{fill:var(--acc);opacity:.18}
+#sim .mean{fill:none;stroke:var(--acc);stroke-width:3;stroke-linejoin:round}
 #sim .raw{fill:none;stroke:var(--soft);stroke-width:1.5;stroke-dasharray:2 6}
 #sim .be{stroke:var(--soft);stroke-width:1.5;stroke-dasharray:8 6}
 .lg{display:flex;gap:32px;font-size:18px;color:var(--soft);align-items:center}
 .lg i{display:inline-block;width:24px;vertical-align:middle;margin-right:10px}
-#decide{font-size:20px;font-weight:600;padding:8px 16px;border:1px solid var(--line2);color:var(--soft);transition:background .3s,color .3s,border-color .3s}
-#decide.go{background:var(--hi);color:var(--hiInk);border-color:var(--hi)}
+#decide{font-size:20px;font-weight:600;padding:8px 16px;border:1px solid var(--line2);border-radius:10px;color:var(--soft);transition:background .3s,color .3s,border-color .3s}
+#decide.go{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
 
 /* s2 */
 .row{position:absolute;left:128px;width:1664px;height:168px;border-top:1px solid var(--line)}
@@ -328,8 +328,8 @@ svg text{font-family:Inter,Arial,sans-serif}
 .row .h p.t{color:var(--soft)}
 #links path{fill:none;stroke:var(--line2);stroke-width:1.5}
 .tl{position:absolute;top:0;width:384px}
-.tl i{display:block;width:16px;height:16px;border:1.5px solid var(--line2);background:var(--bg);margin-bottom:20px}
-.tl.k i{background:var(--ink);border-color:var(--ink)}
+.tl i{display:block;width:16px;height:16px;border-radius:50%;border:1.5px solid var(--line2);background:var(--bg);margin-bottom:20px}
+.tl.k i{background:var(--acc);border-color:var(--acc)}
 .tl b{display:block;font-size:22px;font-weight:600}
 .tl span{font-size:18px;color:var(--dim)}
 
@@ -338,14 +338,14 @@ svg text{font-family:Inter,Arial,sans-serif}
 #pipe .nd text{fill:var(--ink);font:600 21px Inter,Arial,sans-serif;transition:fill .4s}
 #pipe .nd text.s{fill:var(--dim);font:400 16px Inter,Arial,sans-serif}
 #pipe .nd{cursor:pointer}
-#pipe .nd.act rect.b{fill:var(--hi);stroke:var(--hi)}
-#pipe .nd.act text{fill:var(--hiInk)}
-#pipe .nd.act text.s{fill:var(--hiInk);opacity:.6}
+#pipe .nd.act rect.b{fill:var(--acc);stroke:var(--acc)}
+#pipe .nd.act text{fill:var(--accInk)}
+#pipe .nd.act text.s{fill:var(--accInk);opacity:.7}
 #pipe .halo{fill:none;stroke:var(--ink);stroke-width:1.5;opacity:0}
 #pipe .eg{fill:none;stroke:var(--line2);stroke-width:1.5;transition:stroke .4s}
-#pipe .eg.hot{stroke:var(--ink)}
+#pipe .eg.hot{stroke:var(--acc)}
 #pipe .gt{stroke-dasharray:5 6}
-#pipe .pk{fill:var(--ink)}
+#pipe .pk{fill:var(--acc)}
 .facts{display:grid;gap:32px;width:100%}
 .facts div{border-top:1px solid var(--line);padding-top:14px}
 .facts b{display:block;font-size:30px;font-weight:600;letter-spacing:-.02em}
@@ -364,14 +364,14 @@ svg text{font-family:Inter,Arial,sans-serif}
 /* s4 */
 #tabs{display:flex;gap:48px;height:44px;border-bottom:1px solid var(--line)}
 #tabs span{font-size:21px;color:var(--dim);border-bottom:2px solid transparent;height:44px;transition:color .3s,border-color .3s}
-#tabs span.on{color:var(--ink);border-color:var(--ink)}
+#tabs span.on{color:var(--ink);border-color:var(--acc)}
 .view{position:absolute;left:128px;top:352px;width:1664px;height:568px;visibility:hidden}
 .view.on{visibility:visible}
 .side{position:absolute;left:989px;top:0;width:675px}
 .bigN{font-size:96px;font-weight:600;letter-spacing:-.045em;line-height:1}
 .tog{display:flex;gap:32px;font-size:20px;color:var(--dim)}
 .tog span{border-bottom:2px solid transparent;padding-bottom:6px;transition:color .3s,border-color .3s}
-.tog span.on{color:var(--ink);border-color:var(--ink)}
+.tog span.on{color:var(--ink);border-color:var(--acc)}
 
 /* s5 */
 #kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:32px}
@@ -387,17 +387,17 @@ svg text{font-family:Inter,Arial,sans-serif}
 .sens{position:absolute;top:620px;width:533px;border-top:1px solid var(--line);padding-top:20px}
 .sens .mrow{grid-template-columns:150px 1fr 86px 48px}
 .sens .mrow .w{color:var(--dim);text-align:right;font-size:17px}
-#next{display:grid;grid-template-columns:auto 1fr;gap:32px;align-items:baseline;font-size:22px}
+#next{display:grid;grid-template-columns:96px 1fr 1fr 1fr;gap:32px;align-items:baseline;font-size:22px}
 
 /* chrome: appears on pointer movement */
 #ui{position:fixed;right:20px;bottom:20px;display:flex;gap:6px;z-index:5;opacity:0;transition:opacity .4s}
 #ui.show,#ui:focus-within{opacity:1}
-#ui button{height:40px;min-width:40px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0 10px}
+#ui button{height:40px;min-width:40px;border:1px solid var(--line2);border-radius:10px;background:var(--surface);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0 10px}
 #ui button:hover{border-color:var(--soft)}
-button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .ico{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 [data-mode=dark] .sun,[data-mode=light] .moon{display:none}
-#prog{position:fixed;left:0;top:0;height:2px;background:var(--ink);z-index:5;transition:width .6s cubic-bezier(.2,.7,.2,1)}
+#prog{position:fixed;left:0;top:0;height:3px;background:var(--acc);z-index:5;transition:width .6s cubic-bezier(.2,.7,.2,1)}
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -422,7 +422,7 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
     <p><b>Dr. Neelma Naz</b><span>Instructor</span></p>
   </div>
   <div class="r at" style="left:976px;top:232px;width:816px">
-    <div class="lg"><span><i style="border-top:3px solid var(--ink)"></i>Model estimate</span><span><i style="height:14px;background:var(--ink);opacity:.15"></i>80% interval</span><span><i style="border-top:2px dotted var(--soft)"></i>Raw orders ÷ clicks</span><span style="margin-left:auto;color:var(--dim)">Illustration</span></div>
+    <div class="lg"><span><i style="border-top:3px solid var(--acc)"></i>Model estimate</span><span><i style="height:14px;background:var(--acc);opacity:.3;border-radius:3px"></i>80% interval</span><span><i style="border-top:2px dotted var(--soft)"></i>Raw orders ÷ clicks</span><span style="margin-left:auto;color:var(--dim)">Illustration</span></div>
     <svg id="sim" style="display:block;margin-top:16px;overflow:visible" width="816" height="528" viewBox="0 0 816 528" role="img" aria-label="Live illustration: as clicks arrive, the raw conversion rate jumps around while the model's estimate and its 80% interval settle; the engine waits until the interval clears break-even, then acts"></svg>
   </div>
   <div class="r at rule" style="left:976px;top:816px;width:816px;padding-top:24px;display:flex;justify-content:space-between;align-items:center">
@@ -433,7 +433,7 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 
 <!-- 2 · questions → hypotheses -->
 <section class="slide" id="s2" aria-label="Research questions and hypotheses" data-note="Hypotheses fixed before the confirmation run">
-  <div class="hd r"><p class="sec">Research questions</p><h2>Three questions, three testable claims</h2></div>
+  <div class="hd r"><h2>Three questions, three testable claims</h2></div>
   <svg id="links" class="at" style="left:0;top:0;overflow:visible" width="1920" height="1080" aria-hidden="true"></svg>
   <div class="row" data-own style="top:272px"><div class="q"><p class="lab">RQ1 · Forecasting</p><p class="t">Does ML forecast conversion better than averages?</p></div><div class="h"><p class="lab">H1</p><p class="t">The interval-gated engine earns more true profit than v1</p></div></div>
   <div class="row" data-own style="top:440px"><div class="q"><p class="lab">RQ2 · Relevance and margin</p><p class="t">Does semantic relevance improve the actions?</p></div><div class="h"><p class="lab">H2</p><p class="t">Far fewer wrong actions than the aggressive variant, zero violations</p></div></div>
@@ -449,7 +449,7 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 
 <!-- 3 · architecture -->
 <section class="slide" id="s3" aria-label="Pipeline and architecture" data-note="Select a stage or step with the arrow keys">
-  <div class="hd r"><p class="sec">Architecture</p><h2>From raw search terms to a safe bid action</h2></div>
+  <div class="hd r"><h2>From raw search terms to a safe bid action</h2></div>
   <svg id="pipe" class="at" style="left:128px;top:272px;overflow:visible" width="1664" height="400" viewBox="0 0 1664 400" role="img" aria-label="Pipeline: ESCI benchmark to simulator to search-term reports to features to forecaster to decision engine; ESCI also feeds relevance NLP, which feeds features and the decision engine; the decision engine drives the dashboard and is scored by policy evaluation against simulator ground truth"></svg>
   <div class="r at rule" style="left:128px;top:712px;width:1664px;height:208px">
     <div class="at" style="left:0;top:24px;width:520px"><h3 class="h3" id="iT" style="font-size:36px"></h3><p class="cap" id="iW" style="margin-top:12px"></p></div>
@@ -459,14 +459,14 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 
 <!-- 4 · data pipeline -->
 <section class="slide" id="sdata" aria-label="Data pipeline" data-note="Counts from this repository’s data and committed tables · ad performance simulated, search and product text real (ESCI)">
-  <div class="hd r"><p class="sec">Data</p><h2>How the data is loaded, prepared, split and used</h2></div>
+  <div class="hd r"><h2>How the data is loaded, prepared, split and used</h2></div>
   <div class="at" style="left:128px;top:238px;width:1664px"><p class="h3" id="dfT" style="font-size:30px"></p><p class="cap" id="dfD" style="margin-top:8px;max-width:1500px"></p></div>
   <svg id="dflowd" class="at" style="left:128px;top:352px;overflow:visible" width="1664" height="582" role="img" aria-label="Seven-step data pipeline: load, clean, features, transform, split, train, use"></svg>
 </section>
 
 <!-- 4 · ML core -->
 <section class="slide" id="s4" aria-label="Machine learning models" data-note="Mechanism diagrams are illustrations; all metrics are from the holdout and ESCI test sets">
-  <div class="hd r"><p class="sec">Machine learning core</p><h2>Four ideas that make the engine work</h2></div>
+  <div class="hd r"><h2>Four ideas that make the engine work</h2></div>
   <div id="tabs" class="r at" style="left:128px;top:272px;width:1664px"><span>Shrink thin data</span><span>Honest intervals</span><span>Semantic relevance</span><span>Gate on the interval</span></div>
 
   <div class="view" id="v0">
@@ -516,7 +516,7 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 
 <!-- 5 · results -->
 <section class="slide" id="s5" aria-label="Results" data-note="Held-out confirmation: 20 replications × 4 weeks, seeds 3000–3019. Simulated scenario estimates.">
-  <div class="hd r"><p class="sec">Results</p><h2 id="rT">Every replication, every policy</h2></div>
+  <div class="hd r"><h2 id="rT">Every replication, every policy</h2></div>
   <svg id="res" class="at" style="left:128px;top:272px;overflow:visible" width="1664" height="512" viewBox="0 0 1664 512" role="img" aria-label="True profit of each of 20 replications for ten policies, then profit against wrong actions per replication"></svg>
   <svg id="forest" class="at" style="left:128px;top:272px;overflow:visible;visibility:hidden" width="1664" height="512" viewBox="0 0 1664 512" role="img" aria-label="Paired differences, v2_safe minus each policy, with 95% confidence intervals, wins and Holm-adjusted p-values"></svg>
   <div id="kpis" class="at" style="left:128px;top:816px;width:1664px">
@@ -530,12 +530,12 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 
 <!-- 6 · verdicts -->
 <section class="slide" id="s6" aria-label="Verdicts and stress tests" data-note="Stress tests: 5 replications per scenario. Policy results are simulated scenario estimates.">
-  <div class="hd r"><p class="sec">Verdicts</p><h2>Uncertainty pays. Relevance has not earned its place yet.</h2></div>
+  <div class="hd r"><h2>Uncertainty pays. Relevance has not earned its place yet.</h2></div>
   <div class="vd" data-own style="left:128px"><p class="st">Confirmed <em>· H1</em></p><p class="num">+$659</p><p class="cap">over v1, 95% CI [601, 719], p &lt; 0.001</p></div>
   <div class="vd" data-own style="left:693px"><p class="st">Confirmed <em>· H2</em></p><p class="num">224 <span style="color:var(--dim)">vs</span> 796</p><p class="cap">wrong actions; direction accuracy 0.870 vs 0.773</p></div>
   <div class="vd" data-own style="left:1259px"><p class="st" style="color:var(--soft)">Not confirmed <em>· H3</em></p><p class="num">+$19</p><p class="cap">from relevance, p = 0.60; the forecaster already carries it</p></div>
   <div id="sens"></div>
-  <div id="next" class="r at rule" style="left:128px;top:856px;width:1664px;padding-top:20px"><span class="lab" style="font-size:20px">Next</span><span>Cold-start terms with zero clicks &nbsp;·&nbsp; Make v2_safe the default &nbsp;·&nbsp; Validate on real seller reports</span></div>
+  <div id="next" class="r at rule" style="left:128px;top:856px;width:1664px;padding-top:20px"><span class="lab" style="font-size:20px">Next</span><span>Cold-start terms with zero clicks</span><span>Make v2_safe the default</span><span>Validate on real seller reports</span></div>
 </section>
 
 </div>
@@ -593,7 +593,7 @@ window.DataFlow = (svg) => {
     .df-d{fill:var(--dim);font-size:14px}
     .df-k{fill:var(--ink);font-size:16px;font-weight:600}
     .df-n{fill:var(--ink);font-size:32px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-    .df-m{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;fill:var(--soft)}
+    .df-m{font-size:14px;fill:var(--soft);font-variant-numeric:tabular-nums}
     .df-box{fill:none;stroke:var(--line2);stroke-width:1}
     .df-boxk{fill:none;stroke:var(--ink);stroke-width:1.5}
     .df-ink{fill:var(--ink)} .df-mid{fill:var(--soft)} .df-low{fill:var(--faint)} .df-line{fill:var(--line2)}
@@ -901,7 +901,7 @@ const SENS = [['Weak relevance link', [['v1 engine', 1531, 78], ['v2_safe', 2141
 
 /* ---------- footers ---------- */
 const SL = $$('.slide');
-SL.forEach((s, i) => { const f = document.createElement('div'); f.className = 'ft'; f.innerHTML = `<span>Profit-aware PPC optimizer${s.dataset.note && i ? ' &nbsp;·&nbsp; ' + s.dataset.note : ''}</span><span class="tk"></span><span class="pg">${i + 1} / ${SL.length}</span>`; s.appendChild(f); });
+SL.forEach((s, i) => { const f = document.createElement('div'); f.className = 'ft'; f.innerHTML = `<span>${s.dataset.note && i ? s.dataset.note : 'Profit-aware PPC optimizer'}</span><span class="tk"></span><span class="pg">${i + 1} / ${SL.length}</span>`; s.appendChild(f); });
 
 /* ================= 1 · live evidence simulation ================= */
 const S1 = (() => {
@@ -913,7 +913,7 @@ const S1 = (() => {
   const band = sv('path', { class: 'band' }, svg), raw = sv('polyline', { class: 'raw' }, svg), mean = sv('polyline', { class: 'mean' }, svg);
   sv('line', { x1: X0, x2: X1, y1: ys(BE), y2: ys(BE), class: 'be' }, svg);
   txt(svg, X1, ys(BE) + 26, 'Break-even', 'lblS', 'end');
-  const dot = sv('circle', { r: 7, fill: 'var(--ink)' }, svg);
+  const dot = sv('circle', { r: 7, fill: 'var(--acc)' }, svg);
   const dec = $('#decide'), cN = $('#cN'), cK = $('#cK');
   let timer = null, n, k, pts, r = rng(Date.now() % 100000 + 7), truth;
   const reset = () => { n = 0; k = 0; pts = []; truth = .2 + r() * .05; raw.setAttribute('points', ''); mean.setAttribute('points', ''); band.setAttribute('d', ''); dot.setAttribute('cx', -50); cN.textContent = 0; cK.textContent = 0; dec.textContent = 'WAIT · collect data'; dec.classList.remove('go'); };
@@ -1124,7 +1124,7 @@ const S4 = (() => {
     const v1 = c < 15 ? 'WAIT' : lo > 0 ? 'RAISE' : hi < 0 ? 'LOWER' : 'WAIT', v2 = lo > 0 ? (c < 15 ? 'WAIT' : 'RAISE') : hi < 0 ? 'LOWER' : 'WAIT';
     return { g, bar, d, v1, v2 }; });
   let gT = [];
-  const gateState = v => { gRows.forEach(r => { const a = v === 1 ? r.v1 : r.v2; r.d.textContent = a; r.d.style.fill = a === 'WAIT' ? 'var(--dim)' : 'var(--ink)'; r.bar.style.stroke = a === 'WAIT' ? 'var(--faint)' : 'var(--ink)'; });
+  const gateState = v => { gRows.forEach(r => { const a = v === 1 ? r.v1 : r.v2; r.d.textContent = a; r.d.style.fill = a === 'WAIT' ? 'var(--dim)' : 'var(--acc)'; r.bar.style.stroke = a === 'WAIT' ? 'var(--faint)' : 'var(--acc)'; });
     $('#gv1').classList.toggle('on', v === 1); $('#gv2').classList.toggle('on', v === 2);
     $('#gRule').textContent = v === 1 ? 'v1 waits on every term under 15 clicks, whatever its interval says.' : 'v2 waits only while the interval spans zero. Early action is a confident LOWER only: reversible and cost-saving.'; };
   const playGate = () => {
@@ -1170,7 +1170,7 @@ const S5 = (() => {
   const dots = [];
   ORDER.forEach((p, i) => POL[p].profit.forEach((v, j) => {
     const k = p === 'v2_safe', o = p === 'oracle';
-    const c = sv('circle', { cx: 0, cy: 0, r: k ? 6.5 : 5, fill: k ? 'var(--ink)' : o ? 'none' : 'var(--soft)', stroke: o ? 'var(--soft)' : 'none', 'stroke-width': 1.5 }, svg);
+    const c = sv('circle', { cx: 0, cy: 0, r: k ? 6.5 : 5, fill: k ? 'var(--acc)' : o ? 'none' : 'var(--soft)', stroke: o ? 'var(--soft)' : 'none', 'stroke-width': 1.5 }, svg);
     c.style.opacity = 0;
     dots.push({ c, a: [px(v), rowY(i) + ((j * 7) % 11 - 5) * 1.8], b: [wx(POL[p].wrong[j]), py(v)], op: k ? 1 : .5 });
   }));
@@ -1187,7 +1187,7 @@ const S5 = (() => {
   const frows = PAIRED.map(([n, m, lo, hi, w, p], i) => { const g = sv('g', {}, fo), y = fy(i), k = lo > 0, z = lo < 0 && hi > 0;
     sv('line', { x1: 0, x2: 1664, y1: y + 27, y2: y + 27, class: 'ax' }, g);
     txt(g, 0, y + 7, n, 'lblI');
-    const ci = sv('line', { x1: fx(lo), x2: fx(hi), y1: y, y2: y, stroke: k ? 'var(--ink)' : 'var(--soft)', 'stroke-width': 6 }, g); ci.style.transformBox = 'fill-box'; ci.style.transformOrigin = 'center';
+    const ci = sv('line', { x1: fx(lo), x2: fx(hi), y1: y, y2: y, stroke: k ? 'var(--acc)' : 'var(--soft)', 'stroke-width': 6, 'stroke-linecap': 'round' }, g); ci.style.transformBox = 'fill-box'; ci.style.transformOrigin = 'center';
     sv('rect', { x: fx(m) - 6, y: y - 6, width: 12, height: 12, fill: k ? 'var(--ink)' : 'var(--bg)', stroke: 'var(--ink)', 'stroke-width': 2 }, g);
     txt(g, m > 0 ? fx(hi) + 20 : fx(lo) - 20, y + 6, (m > 0 ? '+' : '') + money(m) + `  [${lo}, ${hi}]`, k ? 'lblI' : 'lblS', m > 0 ? 'start' : 'end');
     txt(g, 1500, y + 6, w, 'lblS', 'end'); txt(g, 1664, y + 6, p + (z ? ' · n.s.' : ''), z ? 'lbl' : 'lblS', 'end');

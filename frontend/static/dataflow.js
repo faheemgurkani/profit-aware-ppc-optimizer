@@ -42,7 +42,7 @@ window.DataFlow = (svg) => {
     .df-d{fill:var(--dim);font-size:14px}
     .df-k{fill:var(--ink);font-size:16px;font-weight:600}
     .df-n{fill:var(--ink);font-size:32px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-    .df-m{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;fill:var(--soft)}
+    .df-m{font-size:14px;fill:var(--soft);font-variant-numeric:tabular-nums}
     .df-box{fill:none;stroke:var(--line2);stroke-width:1}
     .df-boxk{fill:none;stroke:var(--ink);stroke-width:1.5}
     .df-ink{fill:var(--ink)} .df-mid{fill:var(--soft)} .df-low{fill:var(--faint)} .df-line{fill:var(--line2)}

@@ -1,0 +1,434 @@
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{cite}
+\renewcommand{\citedash}{-}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{needspace}
+\usepackage{xcolor}
+\usepackage{orcidlink}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor={red!45!black},
+  citecolor={green!35!black}, urlcolor={blue!55!black}}
+\newcommand{\doilink}[1]{\href{https://doi.org/#1}{doi:\,\nolinkurl{#1}}}
+\newcommand{\vs}{v2\_safe}
+\renewcommand{\algorithmicrequire}{\textbf{Input:}}
+\renewcommand{\algorithmicensure}{\textbf{Output:}}
+
+\begin{document}
+\bstctlcite{IEEEexample:BSTcontrol}
+
+\title{Profit-Aware Bid and Keyword Decisions for Sparse Sponsored-Search Terms}
+
+\author{\IEEEauthorblockN{Muhammad Faheem\,\orcidlink{0009-0009-3169-5312}}
+\IEEEauthorblockA{National University of Sciences and Technology (NUST)\\
+Islamabad, Pakistan\\
+faheemgurkani@gmail.com}
+\and
+\IEEEauthorblockN{Abdul Ahad}
+\IEEEauthorblockA{National University of Sciences and Technology (NUST)\\
+Islamabad, Pakistan}
+}
+
+\maketitle
+
+\begin{abstract}
+Sellers on Amazon Sponsored Products change bids and add negative keywords every week, usually by comparing a search term's advertising cost of sales (ACOS) with a target. However, ACOS ignores product margin, and most search terms collect too few clicks to be judged on their own history. Auto-bidding research optimises bids for platforms with large logs, and conversion studies improve predictions without deciding when evidence is too thin to act on. This study investigates whether calibrated conversion forecasts, query relevance and an explicit uncertainty gate give more profitable and safer weekly decisions than ACOS rules. We built a pipeline on Amazon's public ESCI relevance data and a ground-truth simulator of 60 products and 1,412 search terms, and replayed every policy in closed loop. A redesigned engine was frozen on development runs and tested once on 20 untouched replications. A click-weighted logistic forecaster reached a holdout log loss of 0.3193, against 0.6197 for a rolling mean, and its 80\% intervals covered the true rate 82.6\% of the time. The redesigned engine, which also cuts bids on sparse terms whose profit interval lies below zero, earned \$1,933 per four-week run. The original engine earned \$1,274 (difference \$659, 95\% CI [601, 719]) and an ACOS rule \$636, and the redesign made no constraint violations. However, relevance added no significant profit once the forecaster used it (\$19, CI [-39, 80]). These findings demonstrate that, in this simulator, the evidence gate matters more than forecaster complexity. Sellers could gate on the profit interval instead of a click count, but real gains still need a controlled live test.
+\end{abstract}
+
+\begin{IEEEkeywords}
+sponsored search, bid optimisation, conversion rate prediction, empirical Bayes, uncertainty quantification, query relevance, decision support, simulation
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+A seller running Sponsored Products campaigns faces the same three questions every week for thousands of search terms. Should the bid go up, go down, or stay? Should the term become a negative keyword? Should a converting term be harvested into an exact-match campaign? The common answer compares each term's ACOS, the ratio of ad spend to attributed sales, with a fixed target such as 30\%.
+
+That rule has two blind spots. ACOS says nothing about margin: a 20\% ACOS keeps a 33\%-margin product profitable and loses money on a 9\%-margin one. The second blind spot is evidence. In our simulated account, 85\% of term-months have fewer than ten clicks, so a term's own conversion rate is mostly noise. A rule that negates every term without an order after ten clicks drops many good ones, as Section~\ref{sec:results} shows.
+
+Machine learning can address both problems, but it creates a third. A forecaster outputs a number for every term, including terms it knows almost nothing about. Without a rule for when to act, better forecasts can still produce worse decisions. We therefore treat the decision rule, and not only the model, as the object of study.
+
+We ask three research questions. \textbf{RQ1:} does a learned forecaster predict next-week conversion better than historical averages? \textbf{RQ2:} does adding query-product relevance and product margin give more useful recommendations? \textbf{RQ3:} can uncertainty checks prevent premature bid changes and negative keywords when evidence is weak?
+
+\needspace{4\baselineskip}
+\noindent\textit{Contributions.} The paper makes four contributions.
+\begin{itemize}
+\item A decision pipeline that scores each term by expected contribution per click, with calibrated intervals and bounded, explained actions. It acts on margin, not ACOS.
+\item A forecasting comparison under a frozen selection rule. Shrinkage does most of the work, and gradient boosting adds nothing significant.
+\item A diagnosis of why the first engine abstained on 87\% of terms. A click minimum stacked on an interval discarded decisions the interval had already made safely.
+\item A redesigned engine, frozen on development runs and confirmed once on untouched replications, with hypotheses stated in advance (Table~\ref{tab:hyp}).
+\end{itemize}
+
+All outcomes come from a simulator, which is the only way to know a term's true conversion rate. We state that boundary in Section~\ref{sec:lim} and keep every policy number labelled as a scenario estimate. Section~\ref{sec:rw} reviews prior work and the gap. Section~\ref{sec:method} gives the method and protocol, Section~\ref{sec:results} the results, and Section~\ref{sec:disc} the mechanisms behind them.
+
+\section{Related Work}\label{sec:rw}
+
+Prior work falls into four strands, summarised in Table~\ref{tab:lit}.
+
+\begin{table*}[t]
+\centering
+\caption{Related work cited in Section~\ref{sec:rw}. ``Unc.'' marks methods that model uncertainty in the quantity they decide on; ``Seller'' marks methods built for a single advertiser's keyword set. n/r: not reported in the source; n/a: not applicable to a dataset or measurement study.}
+\label{tab:lit}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llllcc@{}}
+\toprule
+Work & Year & Area & Main contribution & Unc. & Seller \\
+\midrule
+Fan and Delage~\cite{fan2022risk} & 2022 & Bidding & Risk-aware bid optimisation under a display budget & yes & n/r \\
+Tunuguntla et al.~\cite{tunuguntla2023} & 2023 & Keyword bidding & Dynamic programme for a generic and branded keyword portfolio & n/r & yes \\
+Feng et al.~\cite{feng2023} & 2023 & Auto-bidding & Online bidding with a return-on-spend constraint & n/r & n/r \\
+Ou et al.~\cite{ou2024} & 2024 & Survey & Bid optimisation in real-time bidding & n/r & n/r \\
+Guo et al.~\cite{guo2024diffbid} & 2024 & Auto-bidding & Conditional diffusion model of bid trajectories & n/r & n/r \\
+Aggarwal et al.~\cite{aggarwal2024} & 2024 & Survey & Auto-bidding algorithms, equilibria and auction design & n/r & n/r \\
+Majima et al.~\cite{majima2024} & 2024 & Keyword bidding & Bayesian keyword performance and bandit bids & yes & yes \\
+Jha et al.~\cite{jha2026} & 2026 & ROAS prediction & Hierarchical Bayesian model of return on ad spend & yes & n/r \\
+Guo et al.~\cite{guo2022calib} & 2022 & Conversion & Calibration under delayed feedback by distillation & n/r & n/r \\
+Wang et al.~\cite{wang2023ulc} & 2023 & Conversion & Unbiased correction of delayed labels & n/r & n/r \\
+Jin et al.~\cite{jin2023autofuse} & 2023 & Conversion & Cold-start prediction with multi-level features & n/r & n/r \\
+Fan et al.~\cite{fan2023maxbias} & 2023 & Calibration & Maximisation bias and a variance-adjusting correction & n/r & n/r \\
+Yang et al.~\cite{yang2024desc} & 2024 & Calibration & Multi-field post-hoc calibration & n/r & n/r \\
+Xue et al.~\cite{xue2026} & 2026 & Survey & Conversion prediction techniques and evaluation & n/r & n/r \\
+Reddy et al.~\cite{reddy2022esci} & 2022 & Dataset & ESCI query-product relevance benchmark & n/a & n/a \\
+Chen et al.~\cite{chen2022wands} & 2022 & Dataset & WANDS product search relevance labels & n/a & n/a \\
+Yao et al.~\cite{yao2022reprbert} & 2022 & Relevance & Distilled BERT relevance model for e-commerce & n/r & n/r \\
+Thomas et al.~\cite{thomas2024} & 2024 & Relevance labels & LLM labels selected against searcher feedback & n/r & n/r \\
+Dash et al.~\cite{dash2024} & 2024 & Audit & Sponsored results and search quality on Amazon & n/r & n/r \\
+Tang et al.~\cite{tang2025lref} & 2025 & Relevance & LLM-based relevance framework for e-commerce & n/r & n/r \\
+Jeunen et al.~\cite{jeunen2023} & 2023 & Evaluation & Simulation environment for learning to bid & n/r & n/r \\
+Yeom et al.~\cite{yeom2026} & 2026 & Evaluation & Off-policy evaluation in deterministic auctions & n/r & n/r \\
+Blake et al.~\cite{blake2015} & 2015 & Measurement & Field experiment on paid search returns & n/a & n/a \\
+Lewis and Rao~\cite{lewis2015} & 2015 & Measurement & Statistical power of advertising experiments & n/a & n/a \\
+Gordon et al.~\cite{gordon2019} & 2019 & Measurement & Experiments against observational methods & n/a & n/a \\
+Gordon et al.~\cite{gordon2023} & 2023 & Measurement & Large-scale test of non-experimental methods & n/a & n/a \\
+Waisman et al.~\cite{waisman2025} & 2025 & Measurement & Bandit-based causal inference in real-time bidding & n/a & n/a \\
+\midrule
+This paper & 2026 & Keyword decisions & Margin-based rules with an interval gate that may abstain & yes & yes \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Bid and keyword decisions}
+Work on bidding has moved from closed-form policies towards learned ones. In 2022, Fan and Delage derived a closed-form risk-aware bidding strategy that maximises expected profit while controlling the risk of overspending a display budget~\cite{fan2022risk}. Tunuguntla et al.\ modelled a retailer's portfolio of generic and branded keywords as a multi-period dynamic programme with spillover and memory effects~\cite{tunuguntla2023}. Feng et al.\ then gave an online algorithm with near-optimal regret that always respects a return-on-spend constraint~\cite{feng2023}.
+
+By 2024 the field had turned generative. DiffBid models whole bidding trajectories with a conditional diffusion model to avoid error propagation over long horizons~\cite{guo2024diffbid}, and two surveys mapped auto-bidding and real-time bid optimisation~\cite{aggarwal2024,ou2024}. Majima et al.\ is the work closest to ours. They bid per keyword using only impressions, clicks, conversions and cost, predict keyword performance as a distribution with a Bayesian network, and pick bids with a bandit~\cite{majima2024}. Jha et al.\ model the full distribution of return on ad spend with a hierarchical Bayesian network~\cite{jha2026}. None of these methods decides when to abstain, and none uses product margin and query relevance together.
+
+\subsection{Conversion prediction with sparse feedback}
+Conversion-rate research has concentrated on label quality and calibration. Guo et al.\ calibrated conversion predictions under delayed feedback with a teacher trained on complete labels~\cite{guo2022calib}, and Wang et al.\ corrected delayed labels with an auxiliary model whose loss is provably unbiased~\cite{wang2023ulc}. In 2023 two further problems came into focus. Jin et al.\ showed that tail values of high-cardinality features hurt cold-start ads~\cite{jin2023autofuse}. Fan et al.\ showed that the largest predicted values overestimate the true maximum whenever the model selects its own evaluation set, and called this maximisation bias~\cite{fan2023maxbias}. Yang et al.\ then calibrated across many fields at once, where each field value has few samples~\cite{yang2024desc}, and Xue et al.\ surveyed the area~\cite{xue2026}. These methods target platforms with large logs. A single seller's account has a few thousand terms, so this paper falls back on classical shrinkage and calibration (Section~\ref{sec:method}).
+
+\subsection{Query-product relevance}
+The ESCI dataset gave product search a public benchmark with Exact, Substitute, Complement and Irrelevant labels~\cite{reddy2022esci}, and WANDS added another annotated catalogue the same year~\cite{chen2022wands}. ReprBERT distilled BERT into a representation model cheap enough for online e-commerce relevance~\cite{yao2022reprbert}. Thomas et al.\ showed in 2024 that large language models, once selected against real searcher feedback, label relevance about as accurately as human labellers~\cite{thomas2024}. LREF extended LLM-based relevance prediction for e-commerce search in 2025~\cite{tang2025lref}. Relevance also matters for advertising itself: Dash et al.\ found that sponsored results can push Amazon shoppers towards less relevant and costlier products~\cite{dash2024}.
+
+\subsection{Evaluating bidding policies offline}
+Logged data cannot show what a bid that was never placed would have earned. Jeunen et al.\ built AuctionGym in 2023 to learn and evaluate bidding strategies in simulation~\cite{jeunen2023}. Yeom et al.\ approximated propensities from a bid-landscape model, because winner-takes-all auctions break standard off-policy estimators~\cite{yeom2026}. Live measurement is hard as well. Field experiments show that attributed returns overstate incremental ones~\cite{blake2015}, that returns are very noisy to measure~\cite{lewis2015}, and that observational methods often fail to recover experimental lifts~\cite{gordon2019,gordon2023}. Waisman et al.\ embed experiments inside real-time bidding with a bandit to estimate those lifts~\cite{waisman2025}.
+
+\needspace{4\baselineskip}
+\subsection{Research gap}
+No study we found joins three things at the level of a single seller: margin-based profit per click, calibrated intervals on conversion for terms with very few clicks, and an explicit rule for when to abstain. Prior keyword bidders~\cite{majima2024} model uncertainty but always bid. Relevance models~\cite{yao2022reprbert,tang2025lref} rank results but are not tested as inputs to keyword decisions. The bidding studies we reviewed also do not report a confirmation run kept apart from the runs used for design.
+
+\section{Proposed Methodology}\label{sec:method}
+
+The method fills this gap with a pipeline of four parts: a weekly conversion forecaster with intervals, a relevance scorer, a rule engine that may abstain, and a closed-loop simulator that knows the true conversion rate.
+
+\subsection{Decision signal}
+Let $c$ be contribution per unit sold, that is price minus cost of goods, referral fee and fulfilment fee. Break-even ACOS equals the margin $c/\text{price}$. For a term with predicted conversion rate $\hat p$ and cost per click $\mathrm{CPC}$, the engine uses the expected contribution per click
+\begin{equation}
+\mathrm{EV} = \hat p\, c - \mathrm{CPC}. \label{eq:ev}
+\end{equation}
+Replacing $\hat p$ with the lower and upper ends of its interval gives $\mathrm{EV}_{lo}$ and $\mathrm{EV}_{hi}$.
+
+\subsection{Data and simulator}
+Relevance is measured on ESCI~\cite{reddy2022esci}, using a 5,000-query sample of its small US version (29,943 validation and test pairs, split by query). The simulator draws 60 products from the large version, each with at least 12 judged queries, and keeps their real queries as 1,412 search terms. A term's ESCI class sets its latent conversion rate $\theta$. Daily traffic follows a saturating response to the bid, negative-binomial impressions, binomial clicks and orders, a CPC that is a discount of the bid, campaign budgets and a seven-day attribution lag.
+
+Over 26 weeks the account shows a click-through rate of 0.31\%, a conversion rate of 10.4\%, an ACOS of 33.3\% and a mean CPC of \$0.94. Of all term-months, 85\% have fewer than ten clicks, and 15\% of unit-weeks hit their budget. These aggregates fall inside ranges that we took from public seller-tool benchmarks before calibration. That is a plausibility check, not a validation.
+
+\subsection{Conversion forecasting}
+The unit is a targeting row (campaign, ad group, match type and search term) in one week. The target is next week's orders over clicks, weighted by clicks. Features use only earlier weeks: 1-, 2-, 4- and 8-week windows of clicks, orders, spend and their ratios, cumulative counts, trends, margin, relevance and as-of empirical-Bayes priors. A unit test perturbs future weeks and checks that no feature changes.
+
+Shrinkage towards a group mean is the classical answer to many small samples~\cite{efron1975,casella1985}, and log loss and the Brier score are proper scores for the probabilities that follow~\cite{gneiting2007,niculescu2005}. Five models are compared: a global mean (M0), a 4-week rolling mean (M1), a Beta-Binomial empirical-Bayes model (M2)~\cite{casella1985}, a click-weighted logistic regression (M3) and LightGBM with a cross-entropy objective (M4)~\cite{ke2017lightgbm}. For $O$ orders in $K$ clicks and a per-product prior $\mathrm{Beta}(\alpha_g, \beta_g)$ fitted by the method of moments, M2 predicts
+\begin{equation}
+\hat p_{\mathrm{EB}} = \frac{\alpha_g + O}{\alpha_g + \beta_g + K}. \label{eq:eb}
+\end{equation}
+Products with too few terms or a non-positive between-term variance fall back to the global prior. The selection rule was fixed before any holdout run. A more complex model replaces the current one only if its per-click log loss is lower with a 95\% paired-bootstrap interval that excludes zero, and it is not worse on terms with 1-4 clicks.
+
+\subsection{Uncertainty intervals}
+The engine's interval is the 80\% interval of the M2 posterior $\mathrm{Beta}(\alpha_g + O, \beta_g + K - O)$, re-centred on the selected model's prediction. It widens automatically when clicks are few. Split-conformal intervals~\cite{angelopoulos2023} are reported as a diagnostic. Because the simulator knows $\theta$, we can measure coverage of the true rate and not only of the noisy observed rate.
+
+\subsection{Relevance scoring}
+Three scorers compare each query with the product's title, bullets and brand: TF-IDF cosine (R1), BM25 (R2)~\cite{robertson2009} and a MiniLM sentence-embedding bi-encoder (R3)~\cite{reimers2019,wang2020minilm}. Each score is Platt-calibrated to $P(\text{relevant})$ on ESCI validation, with Exact and Substitute counted as relevant. The macro-F1 threshold is tuned on validation, and the best validation scorer goes downstream. A logistic hybrid of all scores (R5) and a cross-encoder on a 300-query subsample~\cite{nogueira2019} serve as references.
+
+\subsection{Original decision engine}
+Algorithm~\ref{alg:v1} lists the original engine's rules in priority order. The target bid is $b^\ast = \hat p\, c\,(1-\tau)$ with $\tau = 0.30$, so 30\% of contribution is kept as profit. New bids move at most $+20\%$ or $-30\%$ per week, stay within \$0.20-\$4.00, and changes below 5\% are ignored. Every action carries reason codes and a plain-language explanation.
+
+Four ablations remove one component each. The margin ablation values an order at average order value times the 30\% ACOS target instead of at $c$. The relevance ablation drops the relevance veto from negation and harvesting. The gate ablation removes the evidence gate and collapses the interval to the point estimate. A fourth variant, the asymmetric gate, lets every \textsc{lower} pass the gate; it was chosen after a smoke run and is therefore post hoc. Two rule baselines complete the set. The ACOS rule cuts a bid by 10\% when ACOS is above 30\% and raises it by 10\% when ACOS is below 30\% with at least one order. The fixed rule negates any term with no order after 10 clicks, and otherwise moves bids by 10\%: up below 20\% ACOS, down above 40\%.
+
+\begin{algorithm}[t]
+\caption{Original engine, rules in priority order}\label{alg:v1}
+\small
+\begin{algorithmic}[1]
+\REQUIRE $\hat p$, interval $[p_{lo}, p_{hi}]$, $c$, CPC, relevance $s$, 8-week clicks $K_8$ and orders $O_8$, bid $b$
+\ENSURE one action per term
+\IF{$K_8 < 15$ \OR $p_{hi} - p_{lo} > 0.15$}
+\STATE \textsc{collect more data}
+\ELSIF{$\mathrm{EV}_{hi} < 0$ \AND $s < 0.35$ \AND $K_8 \ge 25$ \AND not protected}
+\STATE \textsc{negate}
+\ELSIF{$\mathrm{EV}_{hi} < 0$}
+\STATE \textsc{lower} towards $b^\ast$
+\ELSIF{$\mathrm{EV}_{lo} > 0$ \AND $O_8 \ge 3$ \AND $s \ge 0.6$ \AND not exact}
+\STATE \textsc{harvest} as exact match
+\ELSIF{$\mathrm{EV}_{lo} > 0$ \AND $b^\ast > 1.05\, b$}
+\STATE \textsc{raise} towards $b^\ast$
+\ELSIF{$\mathrm{EV} < 0$ \AND $b^\ast < 0.95\, b$}
+\STATE \textsc{lower} towards $b^\ast$
+\ELSIF{$s < 0.35$}
+\STATE \textsc{review}
+\ELSE
+\STATE \textsc{keep}
+\ENDIF
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Redesigned engine (\vs)}
+The redesigned engine keeps every bid limit and changes only the evidence gate and the negation rule. A term is held back only if
+\begin{equation}
+p_{hi} - p_{lo} > 0.15 \;\;\text{or}\;\; \bigl(K_8 < 15 \;\text{and}\; \mathrm{EV}_{hi} \ge 0\bigr). \label{eq:gate}
+\end{equation}
+A sparse term can therefore receive one action early: a confident \textsc{lower} when even the optimistic estimate loses money. Bid cuts are reversible and save cost, so we allow no early raise in \vs. Negation needs $\mathrm{EV}_{hi} < 0$ and either $K_8 \ge 25$, or $K_8 \ge 15$ with relevance below 0.7217, the MiniLM threshold tuned on ESCI validation. A variant called v2 also allows a confident early \textsc{raise} when $\mathrm{EV}_{lo} > 0$.
+
+\subsection{Evaluation protocol}
+Forecasts are compared with three expanding-window folds and a final 4-week holdout, which was used once. For policies, each replication simulates 18 weeks of history, fits the forecaster on that history only, and then runs every policy for 4 weeks from the same snapshot with common random numbers. True profit uses $\theta$, not the observed orders. An \emph{unsafe} action negates a truly profitable term or raises a truly unprofitable one. Unsafe actions miss harmful bid cuts, so for the redesign we also count \emph{wrong} actions: unsafe actions plus \textsc{lower} on a truly profitable term plus \textsc{harvest} of a truly unprofitable one. Paired differences use the Wilcoxon signed-rank test~\cite{wilcoxon1945} with Holm correction~\cite{holm1979,demsar2006} and percentile-bootstrap 95\% intervals~\cite{efron1993}.
+
+The first comparison of the original engine used 20 replications. Every redesigned variant was then developed on ten separate development replications. Among variants within the confidence interval of the best development profit, the one with the fewest wrong actions was frozen as \vs. The three hypotheses in Table~\ref{tab:hyp} were written down at the same time. A single confirmation run then used 20 untouched replications. Three sensitivity scenarios, each with five further untouched replications, weaken the relevance-conversion link, double the drift of conversion rates, or cut history to 9 weeks.
+
+\begin{table}[t]
+\centering
+\caption{Hypotheses for the confirmation run, fixed with their tests before it. $\Delta$ is the paired difference in true profit per four-week run, with its bootstrap 95\% CI; $W$ is wrong actions per run; $p_H$ is the Holm-adjusted Wilcoxon $p$. A verdict of confirmed needs a CI that excludes zero and $p_H < 0.05$.}
+\label{tab:hyp}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.33\columnwidth}>{\raggedright\arraybackslash}p{0.27\columnwidth}>{\raggedright\arraybackslash}p{0.34\columnwidth}@{}}
+\toprule
+Hypothesis & Test & Verdict \\
+\midrule
+H1: \vs{} earns more than the original engine & $\Delta$, $p_H$ & Confirmed: \$659 [601, 719], $p_H < 0.001$ \\
+H2: \vs{} makes fewer wrong actions than the asymmetric gate, with no violations & $W$, violations & Confirmed: 224 against 796, 0 violations \\
+H3: relevance adds profit (RQ2) & $\Delta$ against \vs{} without relevance, $p_H$ & Not confirmed: \$19 [$-39$, 80], $p_H = 0.596$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Results}\label{sec:results}
+
+\subsection{Forecasting (RQ1)}
+Shrinkage, not model complexity, drives the gain (Table~\ref{tab:fc}). The rolling mean is the worst model by far, with a log loss of 0.6197 against 0.3506 for the global mean, because it predicts rates of 0 or 1 for terms with one or two clicks. Empirical Bayes cuts log loss to 0.3248. The logistic model adds a small but significant gain and is selected (Table~\ref{tab:sel}). LightGBM is not significantly better than it: $\Delta = 0.0009$, CI [-0.0014, 0.0031].
+
+\begin{table}[t]
+\centering
+\caption{Holdout forecasting metrics (2,171 rows, 6,316 clicks); lower is better. Bold marks the best model in each row. MAE is against the simulator's true rate $\theta$.}
+\label{tab:fc}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Metric & M0 & M1 & M2 & M3 & M4 \\
+\midrule
+Log loss & 0.3506 & 0.6197 & 0.3248 & \textbf{0.3193} & 0.3202 \\
+Log loss, 1-4 clicks & 0.3257 & 0.8253 & 0.3123 & \textbf{0.3046} & 0.3076 \\
+Brier score & 0.0994 & 0.1013 & 0.0932 & 0.0927 & \textbf{0.0926} \\
+ECE & \textbf{0.0040} & 0.0489 & 0.0161 & 0.0078 & 0.0089 \\
+MAE vs $\theta$ & 0.0678 & 0.0655 & 0.0367 & \textbf{0.0306} & 0.0307 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Forecaster selection steps. $\Delta$ is the reduction in per-click log loss (positive favours the candidate) with its 95\% paired-bootstrap interval; ``1-4'' is the same reduction on terms with 1-4 clicks.}
+\label{tab:sel}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llccc@{}}
+\toprule
+Step & $\Delta$ & 95\% CI & 1-4 & Accepted \\
+\midrule
+M0 to M1 & $-0.2668$ & [$-0.3194$, $-0.2256$] & $-0.5292$ & no \\
+M0 to M2 & $0.0291$ & [$0.0200$, $0.0387$] & $0.0116$ & yes \\
+M2 to M3 & $0.0040$ & [$0.0015$, $0.0066$] & $0.0083$ & yes \\
+M3 to M4 & $0.0009$ & [$-0.0014$, $0.0031$] & $0.0010$ & no \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The engine's intervals cover the true rate 82.6\% of the time against a nominal 80\%, while the raw posterior covers only 70.2\% (Fig.~\ref{fig:cov}). Coverage stays between 81.9\% and 85.6\% for terms below 50 clicks but drops to 71.5\% for the 186 terms with 50 or more. Adding relevance as a forecasting feature changed holdout log loss by $-0.0002$, which is no measurable gain. SHAP values~\cite{lundberg2017} still rank relevance second among LightGBM's features, behind the term's cumulative conversion rate.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/coverage.pdf}
+\caption{Interval coverage on the forecasting holdout by clicks in the 8-week history. Engine and posterior intervals are scored against the true rate $\theta$; split conformal is scored against the observed rate. The dashed line is the nominal 80\%.}
+\label{fig:cov}
+\end{figure}
+
+\subsection{Relevance}
+MiniLM ranks pairs better than the lexical scorers and finds more irrelevant pairs, but its yes-or-no accuracy is no better (Table~\ref{tab:rel}). Its PR-AUC is 0.879 (CI [0.864, 0.892]) against 0.836 (CI [0.817, 0.854]) for TF-IDF. Macro-F1 is 0.609 (CI [0.589, 0.630]) against 0.583 (CI [0.564, 0.602]), so those intervals overlap. At their tuned thresholds the two scorers are each right on 1,220 test pairs where the other is wrong (McNemar $p = 1.0$). The hybrid adds almost nothing. Absolute scores are modest. Every ESCI product was retrieved for its query, so the irrelevant items are hard negatives. All scorers rate most complements as relevant (77\%-87\%), and they still rate 50\%-60\% of irrelevant pairs as relevant.
+
+\begin{table}[t]
+\centering
+\caption{Relevance on the ESCI test split (relevant = Exact or Substitute). Bold marks the best scorer in each row; ``irr.'' is the irrelevant class. Intervals for TF-IDF and MiniLM are in the text. The hybrid has no throughput of its own.}
+\label{tab:rel}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Metric & TF-IDF & BM25 & MiniLM & Hybrid \\
+\midrule
+Macro-F1 & 0.583 & 0.578 & 0.609 & \textbf{0.611} \\
+PR-AUC & 0.836 & 0.850 & 0.879 & \textbf{0.880} \\
+F1, irr. & 0.333 & 0.334 & 0.390 & \textbf{0.394} \\
+Recall, irr. & 0.328 & 0.344 & 0.419 & \textbf{0.430} \\
+Pairs per second & 7,931 & \textbf{21,953} & 368 & n/a \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A cross-encoder on a 300-query subsample reached a macro-F1 of 0.601 against 0.594 for MiniLM on the same queries, although it must encode every query-product pair jointly. On simulator terms that carry real ESCI labels, MiniLM reached a macro-F1 of 0.660 and a PR-AUC of 0.954. We also labelled 300 in-domain pairs with an automated pass that followed the team's guidelines without seeing the ESCI labels. On the 255 pairs that have human labels, it agreed with them on 93\% of relevant-or-not decisions. Cohen's $\kappa$, which is 0 for chance agreement, was 0.69 for the binary decision and 0.56 for four classes. These values count as substantial and moderate agreement~\cite{landis1977}.
+
+\subsection{Original engine}
+The original engine beat both rule baselines on profit and on safety (Table~\ref{tab:v1}). It earned \$1,177 per four-week run against \$434 for the ACOS rule and \$565 for the fixed click rule, with 5.0 unsafe actions against 424.1 and 289.7 (Holm $p < 0.001$ for both). Keeping all bids unchanged lost \$556. That no-op is the floor, and the oracle that knows $\theta$ sets the ceiling at \$2,281.
+
+\begin{table}[t]
+\centering
+\caption{Original engine and ablations, 20 replications of four weeks. $\Delta$ is the paired difference from the full engine with its bootstrap 95\% CI. Bold marks the best value per column, excluding the no-op floor and the oracle ceiling. ``Post hoc'' marks a variant chosen after a smoke run.}
+\label{tab:v1}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Policy & Profit & $\Delta$ [95\% CI] & Unsafe & Abstain \\
+\midrule
+Full engine & \$1,177 & n/a & 5.0 & 87\% \\
+Asym.\ gate, post hoc & \$1,942 & 765 [703, 827] & \textbf{4.4} & 39\% \\
+ACOS instead of margin & \$1,140 & $-37$ [$-103$, 29] & 5.7 & 88\% \\
+No relevance & \$1,392 & 215 [149, 280] & 5.7 & 90\% \\
+No uncertainty gates & \textbf{\$2,048} & 871 [801, 941] & 153.8 & 0\% \\
+ACOS-only rule & \$434 & $-743$ [$-824$, $-662$] & 424.1 & 0\% \\
+Fixed click rule & \$565 & $-612$ [$-696$, $-528$] & 289.7 & 0\% \\
+\midrule
+No-op (floor) & $-$\$556 & $-1{,}733$ & 0.0 & 0\% \\
+Oracle (ceiling) & \$2,281 & 1,104 & 0.0 & 0\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The ablations expose two weak spots. Removing the uncertainty gates earned \$871 more but raised unsafe actions from 5.0 to 153.8. Removing relevance raised profit by \$215 (CI [149, 280]), so relevance, as first used, cost money. Replacing margin with an ACOS proxy changed profit by $-\$37$, which is not significant (Holm $p = 0.312$). The ordering of policies held in all three sensitivity scenarios.
+
+\subsection{Diagnosis of the original engine (exploratory)}
+This analysis was done on development replications after the comparison above, and it decides nothing by itself. Almost all abstentions (99\%) came from the 15-click minimum; the median abstained term had 2 clicks. On 9,519 abstained terms the profit interval was already entirely negative, and 97\% of them were truly unprofitable. The base rate among all abstained terms was 66\%. On 3,206 the interval was entirely positive, and 84\% were truly profitable, against a base rate of 34\%.
+
+Relevance told a similar story. It separated profitable from unprofitable terms while data were sparse (AUC 0.67 below 15 clicks, where 0.5 is chance), but not once a term had history (AUC 0.48). The engine consulted relevance only for terms with at least 25 clicks, exactly where it carries no information. Its 0.35 cut-off also lay below the mean score of irrelevant terms (0.48), so it rarely fired. The 259 negations made without the relevance veto were correct 97.7\% of the time.
+
+\subsection{Confirmation of the redesigned engine}
+H1 and H2 were confirmed and H3 was not (Table~\ref{tab:v2}, Fig.~\ref{fig:v2}). \vs{} earned \$659 more than the original engine (CI [601, 719], 20 of 20 wins, Holm $p < 0.001$). Abstention fell from 87\% to 67\%, and the engine reached 81\% of the oracle's profit against 53\%. It made no constraint violations in any run.
+
+\begin{table*}[t]
+\centering
+\caption{Confirmation run, 20 untouched replications of four weeks. $\Delta$ is \vs{} minus the policy, with its bootstrap 95\% CI. Bold marks the best value per column, excluding the oracle ceiling; abstention is not ranked.}
+\label{tab:v2}
+\small
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Policy & True profit & $\Delta$ [95\% CI] & Unsafe actions & Wrong actions & Direction accuracy & Abstention \\
+\midrule
+Original engine & \$1,274 & 659 [601, 719] & 3.4 & \textbf{81} & 0.856 & 87\% \\
+Asymmetric gate, post hoc & \$2,052 & $-119$ [$-166$, $-69$] & \textbf{2.4} & 796 & 0.773 & 36\% \\
+v2 (early raises) & \$2,027 & $-94$ [$-165$, $-28$] & 34.3 & 251 & \textbf{0.871} & 62\% \\
+\vs{} (proposed) & \$1,933 & n/a & 4.9 & 224 & 0.870 & 67\% \\
+\vs{}, no relevance & \$1,914 & 19 [$-39$, 80] & 3.7 & 228 & 0.867 & 67\% \\
+No uncertainty gates & \textbf{\$2,224} & $-291$ [$-350$, $-230$] & 131.7 & 987 & 0.773 & 0\% \\
+ACOS-only rule & \$636 & 1,296 [1228, 1366] & 411.1 & 1,429 & 0.706 & 0\% \\
+Fixed click rule & \$634 & 1,299 [1233, 1373] & 281.1 & 330 & 0.754 & 0\% \\
+\midrule
+Oracle (ceiling) & \$2,389 & n/a & 0.0 & 473 & 0.891 & 0\% \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/confirm_profit_wrong.pdf}
+\caption{Confirmation run: mean true profit against mean wrong actions per four-week run, with bootstrap 95\% intervals of the profit over 20 replications. The two \vs{} variants overlap because their results are nearly equal. The oracle's wrong actions are bid cuts on profitable terms (Section~\ref{sec:disc}).}
+\label{fig:v2}
+\end{figure}
+
+For H2, \vs{} made 224 wrong actions against 796 for the asymmetric gate, and fewer in every one of the 20 replications. Its direction accuracy was 0.870 against 0.773. The asymmetric gate earned \$119 more, mostly by lowering bids on 792 truly profitable terms per run.
+
+H3 failed. \vs{} against the same engine without relevance gave \$19 (CI [-39, 80], Holm $p = 0.596$), so relevance no longer reduced profit but added nothing measurable. Allowing early raises (v2) earned \$94 more than \vs{}, which is not significant (Holm $p = 0.066$), at the cost of 34.3 unsafe actions against 4.9.
+
+\subsection{Sensitivity}
+\vs{} beat the original engine in every replication of every scenario (Table~\ref{tab:sens}, 5 of 5 wins each). With five replications the smallest attainable Wilcoxon $p$ is 0.0625, so these results are consistent rather than formally significant. The relevance effect stayed small and changed sign: \$70, $-\$51$ and \$28 for high noise, short history and a weak relevance link.
+
+\begin{table}[t]
+\centering
+\caption{True profit per four-week run in the sensitivity scenarios, five untouched replications each. ``Asym.'' is the post-hoc asymmetric gate and ``No rel.'' is \vs{} without relevance. Bold marks the best policy in each row.}
+\label{tab:sens}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Scenario & Original & \vs{} & Asym. & No rel. \\
+\midrule
+Weak relevance link & \$1,531 & \$2,141 & \textbf{\$2,254} & \$2,113 \\
+High noise & \$1,342 & \$1,986 & \textbf{\$2,045} & \$1,916 \\
+Short history & \$1,239 & \$1,806 & \textbf{\$1,955} & \$1,857 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion}\label{sec:disc}
+
+The central finding is that the evidence gate, not the forecaster, set the engine's profit. The redesign changed one rule and gained \$659 per run. The best forecaster improved on empirical Bayes by only 0.0040 in log loss. We now explain each result and say where an explanation is untested.
+
+\textit{Why shrinkage carries the forecast.} A term with one click and no order has an observed rate of 0, and a rolling mean predicts exactly that. Log loss punishes such certainty without limit, which is why M1 scores 0.8253 on terms with 1-4 clicks. Equation~\eqref{eq:eb} pulls the same term towards its product's rate in proportion to how few clicks it has, and the logistic model adds a little by weighting the windows. LightGBM's lack of gain is consistent with a signal that sits in a few smoothed rates, which a linear model already uses well. Tree ensembles tend to win on tabular data with irregular feature interactions~\cite{grinsztajn2022}, and our features may have too few of them. We did not test this directly.
+
+\textit{Why coverage falls for data-rich terms.} The engine re-centres the posterior's width on the logistic prediction. For a term with 50 or more clicks, that width is small, so any bias in the point estimate pushes $\theta$ outside the interval. The simulator lets conversion rates drift, and a model trained on 8-week windows lags that drift. This mechanism is plausible but unmeasured, and we list it as a limitation.
+
+\textit{Why the click gate cost profit.} The posterior interval already shrinks with the number of clicks. A term with 2 clicks can still have an entirely negative profit interval if its CPC is high and its margin thin. The 15-click minimum ignored that and held back terms whose verdict was right 97\% of the time against a 66\% base rate. Removing the minimum only for confident cuts kept the error low, because a wrong cut is limited to 30\% per week and can be reversed.
+
+\textit{Why the asymmetric gate looks profitable but is not safe.} Lowering bids almost always saves spend, so profit rises even when some cuts hit profitable terms. The original unsafe-action count did not see those cuts, which is why the post-hoc gate seemed both safer and richer. The wrong-action count sees them, but it has its own blind spot. It counts every cut on a profitable term as wrong, even a cut towards the profit-maximising bid. The oracle makes 472 such cuts per run. H2's margin (224 against 796) is large enough that this does not change its verdict, but the absolute counts should be read with this in mind.
+
+\textit{Why early raises are risky.} An early raise picks, among many sparse terms, those whose estimates happen to look best, and some look best by chance. That is the setting in which maximisation bias inflates expected value~\cite{fan2023maxbias}. v2's sevenfold rise in unsafe actions for a non-significant \$94 is consistent with this mechanism, although we did not measure the bias itself.
+
+\textit{Why relevance and margin added nothing.} Relevance informs profitability only where data are sparse, and there the forecaster already has it as a feature. Once a term has clicks, its own history makes relevance redundant. Relevance's high SHAP rank alongside a $-0.0002$ change in log loss fits this reading: the model uses the score, but the same information is available elsewhere. The evaluation also excludes zero-click terms, where relevance should matter most. Margin made no difference for a simpler reason. Simulated margins have a median of 33\% and an interquartile range of 25\%-39\% (derived from the product table), close to the 30\% ACOS target, so an ACOS proxy ranks terms almost as contribution does.
+
+\section{Limitations}\label{sec:lim}
+
+\textit{Simulated outcomes.} The bid response, the CPC model, attribution and the relevance-conversion link are assumptions, and no real seller data was used. The link between ESCI class and conversion is imposed by design, which should favour relevance. Relevance still added nothing, but the sign of its effect in a real account is unknown.
+
+\textit{Attributed, not incremental, profit.} The simulator treats attributed sales as incremental. Field experiments show that this overstates real returns~\cite{blake2015,lewis2015}, and observational corrections often fail~\cite{gordon2023}.
+
+\textit{Benchmarks and scale.} The plausibility ranges come from seller-tool benchmarks, which are secondary sources. One account of 60 products and 1,412 terms cannot represent every category or season.
+
+\textit{Untested explanations.} The coverage loss for data-rich terms, the lack of gain from LightGBM and the risk of early raises are explained by mechanisms we did not measure.
+
+\textit{Metrics and power.} The wrong-action count charges cuts towards the optimal bid as errors. The sensitivity scenarios have five replications each, which cannot reach $p < 0.05$. The diagnosis used five development replications and is exploratory. The hypotheses were fixed before the confirmation run but were not lodged with an external registry.
+
+\textit{Labels and coverage.} The in-domain sample was labelled by an automated pass, not by people. Policies act only on terms with at least one click, so cold-start terms are not evaluated.
+
+\section{Conclusion}
+
+A learned forecaster does predict keyword conversion better than historical averages, but in this simulator the rule that decides when to act matters more. Shrinkage did most of the forecasting work, and a click-weighted logistic model was the simplest one to pass a frozen selection rule. Using the profit interval itself as the evidence gate earned \$659 more per run than a click minimum, with no constraint violations and far fewer wrong actions than a looser post-hoc gate. Relevance and margin added no measurable profit here, for reasons that trace back to how the simulated account was built. We recommend that a seller-side engine gate on its profit interval, allow early action only for reversible bid cuts, and treat these numbers as scenario estimates until a controlled live test confirms them.
+
+\section{Future Work}
+
+Three steps follow directly. First, relevance should be evaluated on zero-click terms, the one setting where it has no substitute. Second, a seller's authorised reports could drive a campaign-split experiment that measures incremental profit, using in-experiment designs such as~\cite{waisman2025}. Third, the fixed rules could be replaced by a bandit that keeps the interval gate as a safety constraint, in the spirit of keyword-level Bayesian bidding~\cite{majima2024}. Human relevance labels on the in-domain sample would also strengthen the annotation check.
+
+\bibliographystyle{IEEEtran_doi}
+\bibliography{references}
+
+\end{document}

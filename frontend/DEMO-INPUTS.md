@@ -16,22 +16,22 @@ range sits below break-even, the term is losing money for sure.
 
 ## Suggested running order (about 10 minutes)
 
-1. **Tab 1 · The data.** Press play once: load → clean → features → transform → split → train → use.
-2. **Tab 2 · Try a search term.** Click cards 03, 01, 04, 06 in that order (see table A). Then open
-   *Or enter your own search term* and type cases B1 (picture hangers) and B4 (Keep).
-3. **Tab 3 · The whole account.** Read the three numbers. Type `patio chairs` in the search box (C).
-4. **Tab 4 · Does it make more money?** Click **Quick check**: one store simulated live (about
+1. **Data tab.** Press play once: load → clean → features → transform → split → train → use.
+2. **Search term tab.** Click examples 03, 01, 04, 06 in the list on the left, in that order (see table A; the list runs 01 to 07 from the top). Then open
+   *Your own search term* and type cases B1 (picture hangers) and B4 (Keep).
+3. **Account tab.** Read the three numbers. Type `patio chairs` in the search box (C).
+4. **Profit test tab.** Click **Quick check**: one store simulated live (about
    20–40 s hosted, 4 s locally). Walk through the dot plot, then click **Full test**. On the hosted
    console its 20 stores were precomputed with the same code when the site was built, so it
    returns in seconds; locally it runs live in about 1 minute. The page opens on the committed
    20-store result, so the numbers are visible before any run.
 
-## A. The seven example cards (tab 2)
+## A. The seven examples (Search term tab)
 
 All seven use the Mkeke iPhone 11 case (contribution $8.90 per sale). Clicks and sales are totals
 over eight weeks.
 
-| Card | Search term · match · bid | Clicks / sales | p (80% range) | Break-even | v1 | v2_safe | What it shows |
+| Example | Search term · match · bid | Clicks / sales | p (80% range) | Break-even | v1 | v2_safe | What it shows |
 |---|---|---|---|---|---|---|---|
 | 01 Few clicks, clearly losing | iphone 11 clear case · auto · $1.20 | 3 / 0 | 3.6% (0.8–8.5%) | 11.0% | Wait | **Lower $1.20 → $0.84** | The whole range is below break-even, so v2_safe acts even on 3 clicks. v1 waits for 15. |
 | 02 Few clicks, unclear | iphone 11 phone case · auto · $1.20 | 8 / 1 | 7.0% (1.8–13.9%) | 11.0% | Wait | **Wait** | The range straddles break-even, so both wait. v1 aggressive lowers here, possibly wrongly. |
@@ -41,7 +41,7 @@ over eight weeks.
 | 06 Proven winner | clear iphone 11 case shockproof · auto · $0.50 | 200 / 32 | 15.0% (12.0–18.1%) | 4.6% | Promote | **Promote** (exact at $0.60) | Clearly profitable on auto match, so it gets its own exact keyword. Both agree. |
 | 07 Profitable, bid too low | iphone 11 case clear · exact · $0.40 | 160 / 32 | 16.1% (12.3–19.9%) | 3.7% | Raise $0.40 → $0.48 | **Raise $0.40 → $0.48** | Already exact. The target bid is far above $0.40, so it raises, capped at +20% a week. |
 
-## B. Cases to type in (tab 2, *Or enter your own search term*)
+## B. Cases to type in (Search term tab, *Your own search term*)
 
 Pick the product from the list, type the term, set the bid and match type, and fill **the same
 clicks and sales into all eight weeks**.
@@ -61,7 +61,7 @@ clicks and sales into all eight weeks**.
 (relevant, 0.87), on Apple EarPods (0.61), and `garden hose nozzle` on the case (0.35). Each score
 shows the TF-IDF, BM25 and MiniLM views.
 
-## C. The whole account (tab 3)
+## C. The whole account (Account tab)
 
 - 1,523 search terms are decided in about 0.1 s. v1 leaves **88%** waiting, v2_safe **68%**.
 - The biggest change: **311** terms go from Wait to Lower the bid, and 60 from Lower to Stop.
@@ -69,7 +69,7 @@ shows the TF-IDF, BM25 and MiniLM views.
 - Search `patio chairs`: 407 clicks and 32 sales at $1.43. v1 lowers the bid; v2_safe stops it,
   because the patio set earns $3.57 per sale and even 32 sales don't cover the clicks.
 
-## D. Does it make more money? (tab 4)
+## D. Does it make more money? (Profit test tab)
 
 | Run | What to expect |
 |---|---|

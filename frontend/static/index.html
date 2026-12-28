@@ -705,28 +705,41 @@ $$('[data-sp]').forEach(b => b.onclick = () => { const k = b.dataset.sp; $$('[da
   $$('#pols input').forEach(i => i.checked = true); startSim(); });
 $('#srun').onclick = () => { $$('[data-sp]').forEach(x => x.classList.remove('on')); startSim(); };
 const lockRun = on => { $$('[data-sp], #srun').forEach(b => b.disabled = on); $('#scancel').disabled = !on; $('#scancel').hidden = !on; };
-$('#scancel').onclick = async () => { if (S.job) await api('/api/sim/cancel', { id: S.job }); };
-let poll = null;
+$('#scancel').onclick = () => { if (S.run) S.run.cancel = true; $('#sstat').textContent = 'Cancelling after the stores already running…'; };
+/* each simulated store is one short request; the browser runs a few at once and pools the rows */
+const PAR = 3;
 const startSim = async () => {
   const n = Math.max(1, Math.min(40, +$('#nrep').value || 1)), s0 = +$('#seed0').value || 3000;
-  const pols = $$('#pols input:checked').map(i => i.value);
+  const pols = $$('#pols input:checked').map(i => i.value), scenario = $('#scen').value;
   if (!pols.length) { $('#sstat').textContent = 'Select at least one policy.'; return; }
-  S.jobRows = []; S.jobPaired = null; S.jobMeta = { scenario: $('#scen').value, seeds: [s0, s0 + n - 1] }; drawSim();
+  const seeds = Array.from({ length: n }, (_, i) => s0 + i), run = S.run = { cancel: false, t0: Date.now(), done: 0 };
+  S.jobRows = []; S.jobPaired = null; S.jobMeta = { scenario, seeds: [s0, s0 + n - 1] }; drawSim();
   lockRun(true); $('#sbar').style.width = '0';
-  try { const { id } = await api('/api/sim', { seeds: Array.from({ length: n }, (_, i) => s0 + i), scenario: $('#scen').value, policies: pols });
-    S.job = id; clearInterval(poll); poll = setInterval(pollSim, 900); pollSim();
-  } catch (e) { $('#sstat').textContent = e.message; lockRun(false); }
-};
-const pollSim = async () => {
-  try { const j = await api('/api/sim?id=' + S.job);
-    const el = ((Date.now() / 1000) - j.t0);
-    $('#sbar').style.width = (100 * j.done / j.total) + '%';
-    $('#sstat').textContent = j.state === 'running' ? `Store ${Math.min(j.done + 1, j.total)} of ${j.total} · ${el.toFixed(0)} s · results appear as each store finishes` :
-      j.state === 'done' ? `Done: ${j.total} store${j.total > 1 ? 's' : ''} in ${j.seconds.toFixed(0)} s, live on this machine · ${j.rows.filter(r => r.constraint_violations).length ? 'bid limit violations found' : 'no bid limit broken'}` :
-      j.state === 'error' ? `Error: ${j.error}` : 'Cancelled.';
-    if (j.rows.length !== S.jobRows.length || j.state !== 'running') { S.jobRows = j.rows; S.jobPaired = j.paired || null; drawSim(); }
-    if (j.state !== 'running') { clearInterval(poll); lockRun(false); }
-  } catch (e) { clearInterval(poll); $('#sstat').textContent = e.message; lockRun(false); }
+  const where = S.meta.hosted ? 'live on the hosted server' : 'live on this machine';
+  const tick = () => { $('#sbar').style.width = (100 * run.done / n) + '%';
+    $('#sstat').textContent = `${run.done} of ${n} store${n > 1 ? 's' : ''} done · ${((Date.now() - run.t0) / 1000).toFixed(0)} s · results appear as each store finishes`; };
+  const clock = setInterval(tick, 1000); tick();
+  let next = 0, err = null;
+  const worker = async () => {
+    while (!run.cancel && !err && next < n) {
+      const seed = seeds[next++];
+      for (let tries = 0; ; tries++) {
+        try { const r = await api('/api/sim/seed', { seed, scenario, policies: pols });
+          if (S.run !== run) return; S.jobRows = S.jobRows.concat(r.rows); run.done++; tick(); drawSim(); break;
+        } catch (e) { if (/too many/.test(e.message) && tries < 20) { await new Promise(r => setTimeout(r, 1500)); continue; } err = e; return; }
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(PAR, n) }, worker));
+  clearInterval(clock);
+  if (S.run !== run) return;
+  if (!err && !run.cancel && S.jobRows.length) {
+    try { S.jobPaired = (await api('/api/sim/paired', { rows: S.jobRows })).paired; } catch (e) { err = e; }
+  }
+  $('#sbar').style.width = (100 * run.done / n) + '%';
+  $('#sstat').textContent = err ? `Error: ${err.message}` : run.cancel ? `Cancelled after ${run.done} of ${n} stores.` :
+    `Done: ${n} store${n > 1 ? 's' : ''} in ${((Date.now() - run.t0) / 1000).toFixed(0)} s, ${where} · ${S.jobRows.filter(r => r.constraint_violations).length ? 'bid limit violations found' : 'no bid limit broken'}`;
+  drawSim(); lockRun(false);
 };
 const means = rows => { const g = {}; rows.forEach(r => { (g[r.policy] = g[r.policy] || []).push(r); });
   return Object.fromEntries(Object.entries(g).map(([p, rs]) => [p, { n: rs.length, profit: avg(rs, 'true_profit'), wrong: avg(rs, 'wrong_actions'), abst: avg(rs, 'abstention_rate'), acc: avg(rs, 'direction_accuracy'), viol: rs.reduce((a, r) => a + (r.constraint_violations || 0), 0) }])); };

@@ -8,12 +8,12 @@
 <link rel="stylesheet" href="inter.css">
 <style>
 :root{color-scheme:dark;
-  --bg:#0D0F12;--surface:#14171B;--raised:#1B1F24;--line:#23282E;--line2:#30363D;--faint:#4A515A;--dim:#7A818B;--soft:#A9AFB7;--ink:#E8EAED;
-  --acc:#5BA4F0;--accInk:#061423;--gain:#4BC28A;--loss:#EE6B63}
+  --bg:#0a0a0a;--surface:#111111;--raised:#1a1a1a;--line:#262626;--line2:#383838;--faint:#404040;--dim:#737373;--soft:#a3a3a3;--ink:#ededed;
+  --acc:#fafafa;--accInk:#0a0a0a;--gain:#ededed;--loss:#a3a3a3}
 :root[data-mode=light]{color-scheme:light;
-  --bg:#F5F6F8;--surface:#FFFFFF;--raised:#F1F3F6;--line:#E3E6EA;--line2:#D2D7DD;--faint:#B5BCC5;--dim:#78808A;--soft:#4F5661;--ink:#15181C;
-  --acc:#1F6FCB;--accInk:#FFFFFF;--gain:#178A58;--loss:#CF4038}
-:root{--accBg:color-mix(in srgb,var(--acc) 12%,transparent);--gainBg:color-mix(in srgb,var(--gain) 13%,transparent);--lossBg:color-mix(in srgb,var(--loss) 13%,transparent);--r:12px}
+  --bg:#fafafa;--surface:#ffffff;--raised:#f2f2f2;--line:#e5e5e5;--line2:#d0d0d0;--faint:#c8c8c8;--dim:#8a8a8a;--soft:#525252;--ink:#141414;
+  --acc:#141414;--accInk:#fafafa;--gain:#141414;--loss:#525252}
+:root{--accBg:color-mix(in srgb,var(--acc) 6%,transparent);--gainBg:color-mix(in srgb,var(--gain) 7%,transparent);--lossBg:color-mix(in srgb,var(--loss) 7%,transparent);--r:12px}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:15px/1.55 Inter,Arial,sans-serif;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
@@ -42,7 +42,7 @@ nav.tabs button.on{background:var(--raised);color:var(--ink);box-shadow:inset 0 
 .status{display:flex;gap:14px;align-items:center;justify-content:flex-end;font-size:13px;color:var(--dim)}
 .status .txt{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
 .status .dot{width:7px;height:7px;border-radius:50%;background:var(--faint)}
-.status .dot.ok{background:var(--gain);box-shadow:0 0 0 3px var(--gainBg)}
+.status .dot.ok{background:var(--ink);box-shadow:0 0 0 3px var(--raised)}
 .iconbtn{height:34px;width:34px;border:1px solid var(--line2);border-radius:8px;background:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;color:var(--soft)}
 .iconbtn:hover{color:var(--ink);border-color:var(--faint)}
 
@@ -95,10 +95,11 @@ input[type=range]{accent-color:var(--acc)}
 /* badges */
 .bdg{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 8px;border-radius:6px;font-size:12px;font-weight:600;white-space:nowrap;background:var(--raised);color:var(--soft)}
 .bdg::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
-.bdg.cut{background:var(--lossBg);color:var(--loss)}
-.bdg.grow{background:var(--gainBg);color:var(--gain)}
+.bdg.cut{background:none;color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.bdg.grow{background:var(--ink);color:var(--bg)}
 .bdg.hold{color:var(--ink)}
-.bdg.wait{color:var(--dim);font-weight:500}
+.bdg.wait{background:none;color:var(--dim);font-weight:500;box-shadow:inset 0 0 0 1px var(--line2)}
+.bdg.wait::before{background:none;box-shadow:inset 0 0 0 1.5px currentColor}
 .lgd{display:flex;gap:16px;font-size:12.5px;color:var(--soft);flex-wrap:wrap}
 .lgd i{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:-1px;margin-right:6px}
 
@@ -113,7 +114,25 @@ input[type=range]{accent-color:var(--acc)}
 .exi.on{background:var(--raised)}
 .exi.on::before{content:"";position:absolute;left:4px;top:12px;bottom:12px;width:3px;border-radius:2px;background:var(--acc)}
 .exi:disabled{opacity:.45;cursor:default}
-.dpanel{min-height:540px}
+.dpanel{min-height:460px}
+.dcol{display:grid;gap:16px}
+.ctl{padding:20px 24px}
+.ctlh{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.ctlh .muted{font-size:12.5px}
+.cgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.3fr) auto auto;gap:0 16px;align-items:end}
+.cgrid .field{margin-top:12px}
+.ctl #econ{margin-top:10px}
+.step{display:inline-flex;align-items:center;height:38px;border:1px solid var(--line2);border-radius:8px;background:var(--bg);overflow:hidden}
+.step button{width:34px;height:100%;background:none;border:0;color:var(--soft);cursor:pointer;font-size:17px}
+.step button:hover{color:var(--ink);background:var(--raised)}
+.step button:disabled{opacity:.35;cursor:default;background:none}
+.step b{min-width:58px;text-align:center;font-weight:600;font-size:14px}
+.chip.on{border-color:var(--ink);color:var(--ink);background:var(--raised)}
+.hrow{display:flex;align-items:center;gap:14px;margin-top:14px;flex-wrap:wrap}
+.hadd{display:flex;align-items:center;gap:8px;margin-left:auto;flex-wrap:wrap}
+.btn.sm{height:30px;padding:0 10px;font-size:13px}
+#verdict{transition:opacity .15s}
+#verdict.busy{opacity:.45}
 .empty{color:var(--dim);font-size:14px;padding:8px 0;display:flex;align-items:center;gap:10px}
 .ctx{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
 .ctx .q{font-size:17px;font-weight:600;letter-spacing:-.01em}
@@ -221,7 +240,7 @@ details.dx>.body{padding:4px 24px 24px}
 .runbox .top{display:flex;gap:12px;align-items:center}
 .prog{height:4px;background:var(--line);border-radius:2px;position:relative;overflow:hidden}
 .prog i{position:absolute;left:0;top:0;bottom:0;background:var(--acc);border-radius:2px;transition:width .4s}
-.err{color:var(--ink);border:1px solid color-mix(in srgb,var(--loss) 40%,var(--line));background:var(--lossBg);border-radius:8px;padding:10px 14px;font-size:13.5px;margin-top:12px}
+.err{color:var(--ink);border:1px solid var(--line2);background:var(--raised);border-radius:8px;padding:10px 14px;font-size:13.5px;margin-top:12px}
 .lbl{fill:var(--dim);font-size:11.5px}
 .lblS{fill:var(--soft);font-size:12.5px}
 .lblI{fill:var(--ink);font-size:12.5px;font-weight:600}
@@ -241,9 +260,9 @@ footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
 .dfctl{display:flex;gap:8px}
 
 @media (max-width:1280px){.status .txt{display:none}header .wrap{grid-template-columns:auto 1fr auto}nav.tabs{justify-self:center}}
-@media (max-width:1100px){.md{grid-template-columns:1fr}.exl{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:4px}.exl .pt{grid-column:1/-1}.dpanel{min-height:0}
+@media (max-width:1100px){.cgrid{grid-template-columns:1fr 1fr}.md{grid-template-columns:1fr}.exl{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:4px}.exl .pt{grid-column:1/-1}.dpanel{min-height:0}
   .c3,.c4,.c5,.c6,.c7,.c8,.c9{grid-column:span 12}.dec,.kv{grid-template-columns:repeat(2,1fr)}.stage{grid-template-columns:1fr;gap:12px}.runs{grid-template-columns:1fr 1fr}.runbox{grid-column:1/-1;padding:0}.kpis{grid-template-columns:repeat(2,1fr)}}
-@media (max-width:820px){.wrap{padding:0 20px}.brand b,.brand .tag{display:none}header .wrap{gap:12px}nav.tabs{justify-self:stretch}.verdict,.runs,.kpis.k3{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.stats>div:nth-child(3){border-left:0}.stats>div:nth-child(n+3){border-top:1px solid var(--line)}.dfbar{grid-template-columns:1fr}.toolbar .inp{width:100%}.panel{padding:18px}.scroll{margin:0 -18px -18px;padding:0 18px}}
+@media (max-width:820px){.cgrid{grid-template-columns:1fr}.hadd{margin-left:0}.wrap{padding:0 20px}.brand b,.brand .tag{display:none}header .wrap{gap:12px}nav.tabs{justify-self:stretch}.verdict,.runs,.kpis.k3{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.stats>div:nth-child(3){border-left:0}.stats>div:nth-child(n+3){border-top:1px solid var(--line)}.dfbar{grid-template-columns:1fr}.toolbar .inp{width:100%}.panel{padding:18px}.scroll{margin:0 -18px -18px;padding:0 18px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 <script>try{const m=localStorage.getItem('ppc-mode');if(m==='light'||m==='dark')document.documentElement.dataset.mode=m}catch(e){}</script>
@@ -287,35 +306,27 @@ footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
 <!-- ======================= search term ======================= -->
 <section class="view" id="v-score">
   <div class="ph"><h1>Should this bid change?</h1>
-    <p>Pick a search term. The engine forecasts how often a click becomes a sale, measures how sure it is, and decides. The new rules are shown next to the old ones.</p></div>
+    <p>Start from an example, then change any input. The engine forecasts how often a click becomes a sale, measures how sure it is, and decides again straight away. The new rules are shown next to the old ones.</p></div>
 
   <div class="md">
     <div class="panel exl" id="presets"></div>
-    <div class="panel dpanel"><div id="verdict"><p class="empty">Pick an example on the left.</p></div></div>
+    <div class="dcol">
+      <div class="panel ctl" id="ctl">
+        <div class="ctlh"><p class="pt">Inputs</p><span class="muted tn" id="runt"></span></div>
+        <div class="cgrid">
+          <label class="field"><span class="lab">Product</span><select class="inp" id="prod"></select></label>
+          <label class="field"><span class="lab">Search term</span><select class="inp" id="term"></select></label>
+          <div class="field"><span class="lab">Current bid</span><div class="step" id="bidst"><button data-d="-1" aria-label="Lower the bid by 10 cents">−</button><b class="tn" id="bidv">$1.20</b><button data-d="1" aria-label="Raise the bid by 10 cents">+</button></div></div>
+          <div class="field"><span class="lab">Match type</span><div class="seg" id="mt"><button data-m="auto" class="on">Auto</button><button data-m="exact">Exact</button></div></div>
+        </div>
+        <p class="note" id="econ"></p>
+        <div class="field"><span class="lab">Last eight weeks</span><div class="chips hp" id="hp"></div></div>
+        <div class="hrow"><svg id="hspark" width="176" height="40" aria-hidden="true"></svg><span class="note tn" id="hsum"></span>
+          <div class="hadd"><span class="lab">Add a week</span><button class="btn ghost sm" data-add="0">5 clicks, no sale</button><button class="btn ghost sm" data-add="1">5 clicks, 1 sale</button></div></div>
+      </div>
+      <div class="panel dpanel"><div id="verdict"><p class="empty">Pick an example on the left.</p></div></div>
+    </div>
   </div>
-
-  <details class="dx" id="own"><summary><b>Your own search term</b><span>Product, bid and the last eight weeks</span><svg class="ico" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
-    <div class="body"><div class="g12">
-      <div class="c4">
-        <label class="field" style="margin-top:0"><span class="lab">Product</span><select class="inp" id="prod"></select></label>
-        <p class="note" id="econ" style="margin-top:8px"></p>
-        <label class="field"><span class="lab">Search term</span><input class="inp" id="term" autocomplete="off" spellcheck="false"></label>
-        <p class="note" style="margin-top:10px">Real shopper searches for this product, labelled E exact, S substitute, C complement, I irrelevant:</p>
-        <div class="chips" id="ex"></div>
-      </div>
-      <div class="c8">
-        <div class="row2" style="max-width:460px">
-          <div class="field" style="margin-top:0"><span class="lab">Match type</span><div class="seg" id="mt"><button data-m="auto" class="on">Auto</button><button data-m="exact">Exact</button></div></div>
-          <label class="field" style="margin-top:0"><span class="lab">Current bid ($)</span><input class="inp tn" id="bid" type="number" min="0.2" max="4" step="0.05"></label>
-        </div>
-        <div class="field"><span class="lab">Clicks and sales per week, oldest first</span>
-          <div class="hist" id="hist"></div></div>
-        <div style="display:flex;gap:12px;margin-top:20px;align-items:center">
-          <button class="btn" id="run">Decide</button><span class="muted tn" id="runt" style="font-size:13px"></span>
-        </div>
-      </div>
-    </div></div>
-  </details>
 
   <details class="dx" id="how"><summary><b>How it decided</b><span>Relevance, history, forecast, profit per click, rules</span><svg class="ico" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
     <div class="body">
@@ -445,7 +456,7 @@ const show = v => { $$('nav.tabs button').forEach(b => b.classList.toggle('on', 
 $$('nav.tabs button').forEach(b => b.onclick = () => show(b.dataset.v));
 
 /* ================= state ================= */
-const S = { meta: null, prods: {}, mt: 'auto', weeks: [], last: null, evo: [], account: null, committed: null, run: null, jobRows: [] };
+const S = { meta: null, prods: {}, mt: 'auto', bid: 1.2, weeks: [], last: null, evo: [], account: null, committed: null, run: null, jobRows: [] };
 
 /* ================= search term ================= */
 const PRESETS = [
@@ -458,50 +469,81 @@ const PRESETS = [
   { t: 'Profitable, bid too low', d: 'An exact keyword that could win more', term: 'iphone 11 case clear', bid: 0.4, mt: 'exact', w: Array(8).fill([20, 4]) },
 ];
 const PRESET_PRODUCT = 'B07W4FMQ5Y';
-const histEl = $('#hist');
-const buildHist = () => {
-  let h = '<span></span>' + Array.from({ length: 8 }, (_, i) => `<span class="h">${i === 7 ? 'last' : '−' + (7 - i)}</span>`).join('');
-  h += '<span class="rl">Clicks</span>' + S.weeks.map((w, i) => `<input class="inp" data-i="${i}" data-k="clicks" type="number" min="0" value="${w.clicks}" aria-label="Clicks, week ${i + 1}">`).join('');
-  h += '<span class="rl">Sales</span>' + S.weeks.map((w, i) => `<input class="inp" data-i="${i}" data-k="orders" type="number" min="0" value="${w.orders}" aria-label="Sales, week ${i + 1}">`).join('');
-  histEl.innerHTML = h;
-  $$('input', histEl).forEach(x => x.oninput = () => { const v = Math.max(0, parseInt(x.value || '0', 10) || 0); S.weeks[+x.dataset.i][x.dataset.k] = v; });
+/* history patterns: fixed inputs that cover the cases the engine treats differently */
+const HP = [
+  { t: '1 click, no sale', w: [0, 0, 0, 0, 0, 0, 0, [1, 0]] },
+  { t: '2 clicks, 1 sale', w: [0, 0, 0, 0, 0, 0, [1, 1], [1, 0]] },
+  { t: '8 clicks, 1 sale', w: [0, 0, 0, 0, 0, 0, 0, [8, 1]] },
+  { t: '32 clicks, no sale', w: Array(8).fill([4, 0]) },
+  { t: '200 clicks, 32 sales', w: Array(8).fill([25, 4]) },
+];
+const asWeeks = arr => arr.map(w => Array.isArray(w) ? { clicks: w[0], orders: w[1] } : (typeof w === 'object' ? { clicks: w.clicks, orders: w.orders } : { clicks: 0, orders: 0 }));
+const sameWeeks = (a, b) => a.length === b.length && a.every((w, i) => w.clicks === b[i].clicks && w.orders === b[i].orders);
+$('#hp').innerHTML = HP.map((h, i) => `<button class="chip" data-h="${i}">${h.t}</button>`).join('');
+const drawSpark = () => {
+  const s = $('#hspark'); s.innerHTML = ''; const mx = Math.max(1, ...S.weeks.map(w => w.clicks)), bw = 22;
+  S.weeks.forEach((w, i) => { const ch = 32 * w.clicks / mx, oh = 32 * w.orders / mx;
+    sv('rect', { x: i * bw, y: 36 - Math.max(1, ch), width: bw - 6, height: Math.max(1, ch), rx: 2, fill: 'var(--line2)' }, s);
+    if (w.orders) sv('rect', { x: i * bw, y: 36 - oh, width: bw - 6, height: Math.max(2, oh), rx: 2, fill: 'var(--ink)' }, s); });
+  sv('line', { x1: 0, x2: 8 * bw - 6, y1: 36.5, y2: 36.5, stroke: 'var(--line2)' }, s);
 };
-const setWeeks = arr => { S.weeks = arr.map(w => Array.isArray(w) ? { clicks: w[0], orders: w[1] } : (typeof w === 'object' ? { clicks: w.clicks, orders: w.orders } : { clicks: 0, orders: 0 })); buildHist(); };
+const syncHist = () => {
+  $$('#hp .chip').forEach(c => c.classList.toggle('on', sameWeeks(S.weeks, asWeeks(HP[+c.dataset.h].w))));
+  const c = S.weeks.reduce((a, w) => a + w.clicks, 0), o = S.weeks.reduce((a, w) => a + w.orders, 0);
+  $('#hsum').textContent = `${c} click${c === 1 ? '' : 's'}, ${o} sale${o === 1 ? '' : 's'}`; drawSpark();
+};
+const setWeeks = arr => { S.weeks = asWeeks(arr); syncHist(); };
 const setMT = m => { S.mt = m; $$('#mt button').forEach(b => b.classList.toggle('on', b.dataset.m === m)); };
-$$('#mt button').forEach(b => b.onclick = () => setMT(b.dataset.m));
-const renderEcon = () => { const p = S.prods[$('#prod').value]; if (!p) return; $('#econ').innerHTML = `Price ${usd(p.price)}, cost ${usd(p.cogs)}, fees ${usd(p.referral_fee + p.fba_fee)}. <b style="color:var(--ink)">Contribution ${usd(p.contribution)}</b> per sale, break-even ACOS ${pct(p.breakeven_acos, 0)}, ${p.n_terms} terms in the account.`; };
-const loadExamples = async () => { const pid = $('#prod').value; try { const ex = await api('/api/examples?product_id=' + encodeURIComponent(pid)); $('#ex').innerHTML = ex.map(e => `<button class="chip" title="${esc(e.search_term)}" data-t="${esc(e.search_term)}"><b>${e.esci}</b>${esc(e.search_term)}</button>`).join(''); $$('#ex .chip').forEach(c => c.onclick = () => { $('#term').value = c.dataset.t; }); } catch (e) { $('#ex').innerHTML = ''; } };
-$('#prod').onchange = () => { renderEcon(); loadExamples(); };
+const setBid = v => { S.bid = Math.round(Math.min(4, Math.max(0.2, v)) * 100) / 100; $('#bidv').textContent = usd(S.bid); const [dn, up] = $$('#bidst button'); dn.disabled = S.bid <= 0.2; up.disabled = S.bid >= 4; };
+const renderEcon = () => { const p = S.prods[$('#prod').value]; if (!p) return; $('#econ').innerHTML = `Price ${usd(p.price)}, cost ${usd(p.cogs)}, fees ${usd(p.referral_fee + p.fba_fee)}. <b style="color:var(--ink)">Contribution ${usd(p.contribution)}</b> per sale, break-even ACOS ${pct(p.breakeven_acos, 0)}.`; };
+const ESCI = { E: 'Exact match', S: 'Substitute', C: 'Complement', I: 'Irrelevant' };
+/* fill the search-term list with the product's real searches (ESCI-labelled); keep `want` selected, adding it if it is not one of them */
+const loadExamples = async want => {
+  const pid = $('#prod').value; let ex = [];
+  try { ex = await api('/api/examples?product_id=' + encodeURIComponent(pid)); } catch (e) { /* the list falls back to the wanted term */ }
+  const groups = {}; ex.forEach(e => (groups[e.esci] = groups[e.esci] || []).push(e.search_term));
+  if (want && !ex.some(e => e.search_term === want)) groups.X = [want];
+  $('#term').innerHTML = ['E', 'S', 'C', 'I', 'X'].filter(k => groups[k]).map(k => `<optgroup label="${k === 'X' ? 'Not labelled in the data' : ESCI[k]}">${groups[k].map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('')}</optgroup>`).join('');
+  if (want) $('#term').value = want;
+};
 const presetsEl = $('#presets');
 presetsEl.innerHTML = '<p class="pt">Examples</p>' + PRESETS.map((p, i) => `<button class="exi" data-i="${i}"><b>${p.t}</b><span>${p.d}</span></button>`).join('');
 const presetBtns = () => $$('.exi[data-i]', presetsEl);
 presetBtns().forEach(b => b.onclick = () => applyPreset(+b.dataset.i, true));
-const applyPreset = (i, run) => {
+const edited = () => { presetBtns().forEach(b => b.classList.remove('on')); S.evo = []; drawEvo(); scheduleScore(); };
+$('#prod').onchange = async () => { renderEcon(); await loadExamples(); edited(); };
+$('#term').onchange = edited;
+$$('#bidst button').forEach(b => b.onclick = () => { setBid(S.bid + 0.1 * +b.dataset.d); edited(); });
+$$('#mt button').forEach(b => b.onclick = () => { if (S.mt === b.dataset.m) return; setMT(b.dataset.m); edited(); });
+$$('#hp .chip').forEach(c => c.onclick = () => { setWeeks(HP[+c.dataset.h].w); edited(); });
+$$('[data-add]').forEach(b => b.onclick = () => { S.weeks = [...S.weeks.slice(1), { clicks: 5, orders: +b.dataset.add }]; syncHist(); edited(); });
+let scoreT = null;
+const scheduleScore = () => { clearTimeout(scoreT); $('#verdict').classList.add('busy'); $('#runt').textContent = 'Deciding…'; scoreT = setTimeout(() => runScore(false, true), 180); };
+const applyPreset = async (i, run) => {
   const p = PRESETS[i]; presetBtns().forEach(b => b.classList.toggle('on', +b.dataset.i === i));
-  if ($('#prod').value !== PRESET_PRODUCT) { $('#prod').value = PRESET_PRODUCT; renderEcon(); loadExamples(); }
-  $('#term').value = p.term; $('#bid').value = p.bid; setMT(p.mt); setWeeks(p.w); S.evo = []; drawEvo();
-  if (run) runScore();
+  $('#prod').value = PRESET_PRODUCT; renderEcon();
+  await loadExamples(p.term); setBid(p.bid); setMT(p.mt); setWeeks(p.w); S.evo = []; drawEvo();
+  if (run) runScore(false, !!S.last);
 };
 
 const clearStages = () => { for (let i = 0; i < 5; i++) { $('#s' + i).innerHTML = ''; $('#t' + i).textContent = ''; } $('#verdict').innerHTML = '<p class="empty"><span class="spin"></span>Deciding…</p>'; };
 let runSeq = 0;
-const runScore = async (fromEvo = false) => {
-  const seq = ++runSeq, btn = $('#run');
-  const body = { product_id: $('#prod').value, term: $('#term').value.trim() || 'search term', bid: +$('#bid').value || 1, weeks: S.weeks, match_type: S.mt };
-  btn.disabled = true; $('#addw').disabled = true; $('#runt').textContent = ''; if (!fromEvo) clearStages();
+const runScore = async (fromEvo = false, soft = false) => {
+  const seq = ++runSeq;
+  const body = { product_id: $('#prod').value, term: $('#term').value || 'search term', bid: S.bid, weeks: S.weeks, match_type: S.mt };
+  $('#addw').disabled = true; $('#runt').textContent = 'Deciding…';
+  if (fromEvo || soft) $('#verdict').classList.add('busy'); else clearStages();
   const t0 = performance.now();
   try {
     const r = await api('/api/score', body);
     if (seq !== runSeq) return;
     S.last = r; $('#runt').textContent = `Decided in ${Math.round(performance.now() - t0)} ms`;
-    renderStages(r, fromEvo);
+    $('#verdict').classList.remove('busy'); renderStages(r, fromEvo || soft);
     if (fromEvo) { S.evo.push(evoPoint(r)); drawEvo(); }
     loadScorers(body.product_id, body.term);
-  } catch (e) { $('#verdict').innerHTML = `<p class="err">${esc(e.message)}</p>`; }
-  finally { if (seq === runSeq) { btn.disabled = false; $('#addw').disabled = false; } }
+  } catch (e) { if (seq === runSeq) { $('#verdict').classList.remove('busy'); $('#runt').textContent = ''; $('#verdict').innerHTML = `<p class="err">${esc(e.message)}</p>`; } }
+  finally { if (seq === runSeq) $('#addw').disabled = false; }
 };
-$('#run').onclick = () => { S.evo = []; drawEvo(); runScore(); };
-$('#term').onkeydown = e => { if (e.key === 'Enter') $('#run').click(); };
 
 const ms = s => s < 1 ? `${Math.round(s * 1000)} ms` : `${s.toFixed(1)} s`;
 const renderStages = (r, quiet) => {
@@ -554,7 +596,7 @@ const st1 = (r, el) => {
     if (h.orders) { const b = sv('rect', { x: x + 6, y: 60 - oh, width: bw - 12, height: oh, rx: 3, fill: 'var(--acc)' }, s); GROW(b, 200 + i * 40, '50% 100%'); }
     tx(s, x + bw / 2, 78, `${h.clicks} / ${h.orders}`, 'lbl', 'middle'); });
   sv('line', { x1: 0, x2: ww, y1: 60, y2: 60, class: 'ax2' }, s);
-  tx(s, 0, 96, 'Weekly clicks (grey) and sales (blue), oldest first', 'lbl');
+  tx(s, 0, 96, 'Weekly clicks (grey) and sales (dark), oldest first', 'lbl');
 };
 
 /* stage 3 */
@@ -593,16 +635,20 @@ const st3 = (r, el) => {
 /* the profit-per-click range: the one picture every decision rests on */
 const sign = v => (v >= 0 ? '+' : '−') + '$' + Math.abs(v).toFixed(2);
 const evVerdict = d => d.ev_hi < 0 ? 'Loses money across the whole range' : d.ev_lo > 0 ? 'Makes money across the whole range' : 'The range spans break-even: too early to tell';
+let EVN = 0;
 const drawEV = (s, d) => {
   s.innerHTML = ''; const ww = W(s), m = Math.max(0.5, Math.abs(d.ev_lo), Math.abs(d.ev_hi)) * 1.2, x = v => ww / 2 + (ww / 2 - 10) * v / m;
-  sv('rect', { x: 0, y: 26, width: x(0), height: 28, rx: 6, fill: 'var(--lossBg)' }, s);
-  sv('rect', { x: x(0), y: 26, width: ww - x(0), height: 28, rx: 6, fill: 'var(--gainBg)' }, s);
+  const df = sv('defs', {}, s), pt = sv('pattern', { id: 'evh' + (++EVN), width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, df);
+  sv('line', { x1: 0, y1: 0, x2: 0, y2: 6, stroke: 'var(--line2)', 'stroke-width': 2 }, pt);
+  sv('rect', { x: 0, y: 26, width: x(0), height: 28, rx: 6, fill: `url(#evh${EVN})` }, s);
+  sv('rect', { x: x(0), y: 26, width: ww - x(0), height: 28, rx: 6, fill: 'var(--raised)' }, s);
   sv('line', { x1: x(0), x2: x(0), y1: 18, y2: 62, stroke: 'var(--ink)', 'stroke-width': 1, opacity: .5 }, s);
-  const col = d.ev_hi < 0 ? 'var(--loss)' : d.ev_lo > 0 ? 'var(--gain)' : 'var(--soft)';
+  const col = d.ev_hi < 0 || d.ev_lo > 0 ? 'var(--ink)' : 'var(--faint)';
   const bar = sv('rect', { x: x(d.ev_lo), y: 34, width: Math.max(4, x(d.ev_hi) - x(d.ev_lo)), height: 12, rx: 6, fill: col }, s);
   if (!RM && !QUIET) bar.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, easing: EZ });
   sv('circle', { cx: x(d.ev), cy: 40, r: 7, fill: 'var(--surface)', stroke: 'var(--ink)', 'stroke-width': 2 }, s);
-  tx(s, x(d.ev_lo), 12, sign(d.ev_lo), 'lblS', 'middle'); tx(s, x(d.ev_hi), 12, sign(d.ev_hi), 'lblS', 'middle');
+  const near = x(d.ev_hi) - x(d.ev_lo) < 64, mid = (x(d.ev_lo) + x(d.ev_hi)) / 2;  // a narrow range: split the labels apart
+  tx(s, near ? mid - 4 : x(d.ev_lo), 12, sign(d.ev_lo), 'lblS', near ? 'end' : 'middle'); tx(s, near ? mid + 4 : x(d.ev_hi), 12, sign(d.ev_hi), 'lblS', near ? 'start' : 'middle');
   tx(s, 8, 80, 'Loses money', 'lbl'); tx(s, x(0), 80, 'Break-even', 'lblS', 'middle'); tx(s, ww - 8, 80, 'Makes money', 'lbl', 'end');
 };
 const bidLine = d => d.action === 'NEGATE' ? 'Added as a negative keyword' : d.action === 'HARVEST' ? `New exact keyword, bid ${usd(d.new_bid)}` :
@@ -673,7 +719,7 @@ const st4 = (r, el) => {
 const tcv = () => { $('#tcv').textContent = pct(+$('#tc').value, 1); };
 $('#tc').oninput = tcv; tcv();
 const binom = (n, p) => { let k = 0; for (let i = 0; i < n; i++) if (Math.random() < p) k++; return k; };
-$('#addw').onclick = () => { if ($('#addw').disabled) return; const n = Math.max(1, Math.min(60, +$('#cpw').value || 4)); S.weeks = [...S.weeks.slice(1), { clicks: n, orders: binom(n, +$('#tc').value) }]; buildHist(); presetBtns().forEach(b => b.classList.remove('on')); runScore(true); };
+$('#addw').onclick = () => { if ($('#addw').disabled) return; const n = Math.max(1, Math.min(60, +$('#cpw').value || 4)); S.weeks = [...S.weeks.slice(1), { clicks: n, orders: binom(n, +$('#tc').value) }]; syncHist(); presetBtns().forEach(b => b.classList.remove('on')); runScore(true); };
 $('#reset').onclick = () => { setWeeks(Array(8).fill([0, 0])); S.evo = []; drawEvo(); };
 const evoPoint = r => { const D = Object.fromEntries(r.decisions.map(d => [d.policy, d.action])); return { c: r.features.clicks_8, lo: r.forecast.p_lo, hi: r.forecast.p_hi, p: r.forecast.p_hat, be: r.economics.breakeven_cvr, v1: D.full, v2: D.v2_safe }; };
 const drawEvo = () => {
@@ -681,7 +727,7 @@ const drawEvo = () => {
   if (!n) { tx(s, 0, 20, 'No weeks added yet. Each week becomes a column: the bar is the likely conversion range,', 'lblS'); tx(s, 0, 40, 'the dashed line is break-even, and the letters are the old and new decisions.', 'lblS'); return; }
   const mx = Math.max(0.12, ...S.evo.map(e => Math.max(e.hi, e.be))) * 1.1, y = v => 120 - 110 * v / mx, cw = Math.min(56, (ww - 64) / Math.max(n, 6));
   sv('line', { x1: 0, x2: ww, y1: 120, y2: 120, class: 'ax2' }, s);
-  tx(s, 0, 182, 'W wait, L lower, S stop ads, R raise, P promote, K keep. Blue: the new rules act.', 'lbl');
+  tx(s, 0, 182, 'W wait, L lower, S stop ads, R raise, P promote, K keep. Dark: the new rules act.', 'lbl');
   const ab = a => ({ COLLECT_MORE_DATA: 'W', LOWER: 'L', NEGATE: 'S', RAISE: 'R', HARVEST: 'P', KEEP: 'K', REVIEW: '?' }[a]);
   S.evo.forEach((e, i) => { const x = i * cw + cw / 2;
     sv('line', { x1: x, x2: x, y1: y(e.lo), y2: y(e.hi), stroke: e.v2 === 'COLLECT_MORE_DATA' ? 'var(--faint)' : 'var(--acc)', 'stroke-width': 6, 'stroke-linecap': 'round' }, s);
@@ -693,7 +739,7 @@ const drawEvo = () => {
 
 /* ================= account ================= */
 const ORDER_A = ['COLLECT_MORE_DATA', 'KEEP', 'LOWER', 'NEGATE', 'RAISE', 'HARVEST', 'REVIEW'];
-const SHADE = { COLLECT_MORE_DATA: 'var(--line2)', KEEP: 'var(--faint)', LOWER: 'color-mix(in srgb,var(--loss) 55%,var(--surface))', NEGATE: 'var(--loss)', RAISE: 'var(--gain)', HARVEST: 'color-mix(in srgb,var(--gain) 60%,var(--surface))', REVIEW: 'var(--soft)' };
+const SHADE = { COLLECT_MORE_DATA: 'var(--line)', KEEP: 'var(--line2)', REVIEW: 'var(--faint)', LOWER: 'color-mix(in srgb,var(--ink) 45%,var(--surface))', NEGATE: 'color-mix(in srgb,var(--ink) 65%,var(--surface))', RAISE: 'color-mix(in srgb,var(--ink) 82%,var(--surface))', HARVEST: 'var(--ink)' };
 const loadAccount = async () => {
   if (S.account) return;
   $('#akpi').innerHTML = '<p class="empty"><span class="spin"></span>Deciding every term in the account…</p>';
@@ -738,8 +784,8 @@ const renderATable = () => {
 };
 ['#aq', '#aall'].forEach(s => $(s).addEventListener('input', renderATable));
 const openUnit = async r => {
-  try { const u = await api('/api/unit?key=' + encodeURIComponent(r.unit_key)); show('score'); $('#own').open = true; requestAnimationFrame(() => $('#own').scrollIntoView({ block: 'start', behavior: RM ? 'auto' : 'smooth' }));
-    $('#prod').value = u.product_id; renderEcon(); loadExamples(); $('#term').value = u.search_term; $('#bid').value = u.bid.toFixed(2); setMT(r.match_type === 'exact' ? 'exact' : 'auto'); setWeeks(u.weeks); presetBtns().forEach(b => b.classList.remove('on')); S.evo = []; drawEvo(); runScore();
+  try { const u = await api('/api/unit?key=' + encodeURIComponent(r.unit_key)); show('score'); requestAnimationFrame(() => $('#ctl').scrollIntoView({ block: 'start', behavior: RM ? 'auto' : 'smooth' }));
+    $('#prod').value = u.product_id; renderEcon(); await loadExamples(u.search_term); setBid(u.bid); setMT(r.match_type === 'exact' ? 'exact' : 'auto'); setWeeks(u.weeks); presetBtns().forEach(b => b.classList.remove('on')); S.evo = []; drawEvo(); runScore();
   } catch (e) { alertBox(e.message); }
 };
 const alertBox = m => { const p = document.createElement('p'); p.className = 'err'; p.textContent = m; $('#v-account').prepend(p); setTimeout(() => p.remove(), 6000); };

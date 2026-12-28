@@ -21,6 +21,39 @@ uv run python frontend/server.py  # → http://127.0.0.1:8600
 
 The server uses only the Python standard library, so it adds no dependencies. It binds to `127.0.0.1`. An optional first argument sets the port: `uv run python frontend/server.py 8700`. The first scoring request takes a few seconds while MiniLM loads; later ones take about 0.1 s.
 
+Ready-made inputs for a demo, each with its verified result, are in [`DEMO-INPUTS.md`](DEMO-INPUTS.md).
+
+## Host it on Vercel
+
+The same console, with the same models and the same API, runs as one Vercel Python Function:
+
+```bash
+uv run python frontend/build_vercel.py     # → dist/ppc-console/ (gitignored)
+cd dist/ppc-console && npx vercel deploy --prod
+```
+
+The build keeps the function under Vercel's 500 MB Python limit (about 160 MB of files plus about 300 MB of packages):
+
+- **No torch.** MiniLM (`all-MiniLM-L6-v2`) runs as a numpy forward pass (`minilm.py`). Its cosines match sentence-transformers to within 5e-7.
+- **No pyarrow.** The data ships as pickles, and `pd.read_parquet` reads them.
+- **No LightGBM.** Only model M4 needs it, and M4 is not the selected model. A stub fails loudly if anything asks for it.
+- **TF-IDF and BM25** are counted once at build time (`lexical.py`). The library refits them on all 29,200 texts per call (about 5 s); this gives the same scores (within 1e-13) in under 1 ms.
+- **Pinned packages.** `requirements.txt` pins the versions the models were pickled with.
+
+Other differences from the local server:
+
+- **Simulations run one store per request**, through `POST /api/sim/seed` and then `POST /api/sim/paired`. The browser runs three at a time, so the 20-store test fits within serverless time limits. The local server uses the same routes.
+- **POST requests must be same-origin JSON.** `vercel_app.py` rejects other origins and content types.
+- **Cold starts.** The first request after a quiet period takes 10–20 s while the models load.
+
+| File | Role |
+|---|---|
+| `api.py` | The JSON API, shared by `server.py` (local) and `vercel_app.py` (hosted) |
+| `vercel_app.py` | WSGI `app` for Vercel; copied to `app.py` in the bundle |
+| `build_vercel.py` | Assembles `dist/ppc-console/` |
+| `minilm.py` | MiniLM in numpy; `uv run python frontend/minilm.py models/minilm_numpy` exports and checks it |
+| `lexical.py` | TF-IDF and BM25 with the corpus counted once |
+
 ## How to use it
 
 Each tab asks one question, puts the answer first, and keeps the technical detail in folded sections (`+`) that open only when you want them.
@@ -64,7 +97,7 @@ Folded sections:
 
 ### 4 · Does it make more money?
 - Opens on the committed 20-store test from the slides, so the result is visible straight away.
-- **Quick check** runs one simulated store live (about 8 s). **Full test** reruns all 20 (about 2.5 min).
+- **Quick check** runs one simulated store live (about 8 s). **Full test** reruns all 20, three stores at a time (about 2.5 to 3 min).
 - Four headline numbers (profit per store, gain over v1, wrong decisions compared with v1 aggressive, share of the perfect-knowledge profit), then profit per store for the main rule sets.
 - Folded: scenario and seed settings, the high-noise stress test, profit vs wrong decisions, the paired tests (bootstrap CI, Wilcoxon, Holm), and every average next to the committed table.
 

@@ -9,6 +9,7 @@ data/ and models/ exist.
 
 from __future__ import annotations
 
+import json
 import pickle
 import shutil
 import sys
@@ -33,7 +34,9 @@ typer==0.29.3
 PyYAML==6.0.4
 tokenizers==0.23.3
 """
-VERCEL_JSON = '{\n  "functions": { "app.py": { "maxDuration": 300 } }\n}\n'
+# Fluid compute (the default): one vCPU and up to 300 s per request. Without it, Hobby instances
+# get less CPU and a 60 s cap, and one simulated store took 33-48 s there: too close to the cap.
+VERCEL_JSON = '{\n  "fluid": true,\n  "functions": { "app.py": { "maxDuration": 300 } }\n}\n'
 FRAMES = ["data/synthetic/products.parquet", "data/synthetic/terms.parquet",
           "data/synthetic/units.parquet", "data/synthetic/search_term_report.parquet",
           "data/processed/relevance.parquet"]  # fmt: skip
@@ -56,9 +59,13 @@ def _python_strings(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def main() -> None:
+    link = OUT / ".vercel"  # keep the project link from `vercel deploy` across rebuilds
+    kept = link.exists() and shutil.copytree(link, OUT.parent / ".vercel-link", dirs_exist_ok=True)
     if OUT.exists():
         shutil.rmtree(OUT)
     (OUT / "frontend").mkdir(parents=True)
+    if kept:
+        shutil.move(OUT.parent / ".vercel-link", link)
     ignore = shutil.ignore_patterns("__pycache__", "*.pyc")
     shutil.copytree(ROOT / "src" / "ppc_optimizer", OUT / "src" / "ppc_optimizer", ignore=ignore)
     shutil.copytree(ROOT / "configs", OUT / "configs", ignore=ignore)
@@ -83,6 +90,18 @@ def main() -> None:
 
     with open(OUT / "models" / "lexical.pkl", "wb") as fh:
         pickle.dump(Core()._lexical(), fh)
+    print("precomputing the preset simulated stores (about 2 minutes)…", flush=True)
+    # precompute the preset tests with this exact code: the full test (stores 3000-3019) and the
+    # high-noise stress test (6000-6004). Simulations are deterministic per seed: a live run on the
+    # host gives the same rows to within cents (floating-point differences between machines). The
+    # hosted vCPU needs about 18 s a store, too slow for a 20-store demo, so these are served from
+    # the cache. Quick check and any other seed or scenario still run live.
+    from core import SIM_POLICIES
+
+    core = Core()
+    jobs = [("base", s) for s in range(3000, 3020)] + [("high_noise", s) for s in range(6000, 6005)]
+    cache = {f"{sc}|{s}": core.run_seed(s, sc, SIM_POLICIES) for sc, s in jobs}
+    (OUT / "reports" / "tables" / "sim_cache.json").write_text(json.dumps(cache))
     shutil.copy2(HERE / "vercel_app.py", OUT / "app.py")
     (OUT / "requirements.txt").write_text(REQUIREMENTS)
     (OUT / ".python-version").write_text("3.12\n")

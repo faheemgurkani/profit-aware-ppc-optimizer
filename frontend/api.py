@@ -26,7 +26,7 @@ def route(core: Core, method: str, path: str, q: dict, b: dict, hosted: bool) ->
                 return 200, {"products": core.products(), "policies": SIM_POLICIES,
                              "n_weeks": core.n_weeks, "load_seconds": core.load_seconds,
                              "model": core.forecaster.model_name, "scenarios": SCENARIOS,
-                             "hosted": hosted}  # fmt: skip
+                             "hosted": hosted, "cached_stores": len(core.sim_cache)}  # fmt: skip
             if path == "/api/examples":
                 return 200, core.examples(q["product_id"])
             if path == "/api/account":
@@ -50,10 +50,11 @@ def route(core: Core, method: str, path: str, q: dict, b: dict, hosted: bool) ->
                 seed = int(b.get("seed", 3000))
                 if not 0 <= seed <= 99_999:
                     raise ValueError("seed out of range")
-                return 200, {
-                    "seed": seed,
-                    "rows": core.run_seed(seed, scen, _policies(b.get("policies"))),
-                }
+                pols = _policies(b.get("policies"))
+                rows = None if b.get("live") else core.cached_seed(seed, scen, pols)
+                if rows is not None:
+                    return 200, {"seed": seed, "rows": rows, "cached": True}
+                return 200, {"seed": seed, "rows": core.run_seed(seed, scen, pols), "cached": False}
             if path == "/api/sim/paired":
                 rows = list(b.get("rows", []))[: 40 * len(SIM_POLICIES)]
                 return 200, {"paired": Core.paired(rows)}

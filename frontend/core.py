@@ -46,6 +46,7 @@ ENGINE_NAMES = {
 MAX_PARALLEL_SIMS = 4
 MINILM_NUMPY = MODELS / "minilm_numpy"
 LEXICAL_PKL = MODELS / "lexical.pkl"
+SIM_CACHE = TABLES / "sim_cache.json"
 
 
 class BusyError(RuntimeError):
@@ -83,6 +84,8 @@ class Core:
         with open(MODELS / "relevance_calibrators.pkl", "rb") as fh:
             self.rart = pickle.load(fh)
         self.summ = json.loads((TABLES / "forecast_summary.json").read_text())
+        # stores precomputed with this same code by build_vercel.py (hosted build only); empty locally
+        self.sim_cache = json.loads(SIM_CACHE.read_text()) if SIM_CACHE.exists() else {}
         self._st = None
         self._st_lock = threading.Lock()
         self._lex = None
@@ -380,6 +383,12 @@ class Core:
                 "as_of_week": self.n_weeks - 1}  # fmt: skip
 
     # ------------------------------------------------------------------ closed-loop simulation, one store
+    def cached_seed(self, seed: int, scenario: str, policies: list[str]) -> list[dict] | None:
+        """The store as precomputed at build time, if it is in the cache. Policies are replayed
+        independently (same seed, same market draws), so a subset is the matching rows."""
+        rows = self.sim_cache.get(f"{scenario}|{seed}")
+        return None if rows is None else [r for r in rows if r["policy"] in policies]
+
     def run_seed(self, seed: int, scenario: str, policies: list[str]) -> list[dict]:
         """Replay every policy on one simulated store (seed) and score it against the hidden truth.
 

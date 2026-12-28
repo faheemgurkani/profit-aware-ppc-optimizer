@@ -17,8 +17,8 @@ range sits below break-even, the term is losing money for sure.
 ## Suggested running order (about 10 minutes)
 
 1. **Data tab.** Press play once: load → clean → features → transform → split → train → use.
-2. **Search term tab.** Click examples 03, 01, 04, 06 in the list on the left, in that order (see table A; the list runs 01 to 07 from the top). Then use the
-   **Inputs** panel above the decision for cases B1 (picture hangers) and B4 (Keep).
+2. **Search term tab.** Click examples 03, 01, 04, 06 in the row of chips at the top, in that order (see table A; the chips run 01 to 07 from the left). Then use the
+   inputs in the left column for cases B1 (picture hangers) and B4 (Keep).
 3. **Account tab.** Read the three numbers. Type `patio chairs` in the search box (C).
 4. **Profit test tab.** Click **Quick check**: one store simulated live (about
    20–40 s hosted, 4 s locally). Walk through the dot plot, then click **Full test**. On the hosted
@@ -33,15 +33,15 @@ over eight weeks.
 
 | Example | Search term · match · bid | Clicks / sales | p (80% range) | Break-even | v1 | v2_safe | What it shows |
 |---|---|---|---|---|---|---|---|
-| 01 Few clicks, clearly losing | iphone 11 clear case · auto · $1.20 | 3 / 0 | 3.6% (0.8–8.5%) | 11.0% | Wait | **Lower $1.20 → $0.84** | The whole range is below break-even, so v2_safe acts even on 3 clicks. v1 waits for 15. |
-| 02 Few clicks, unclear | iphone 11 phone case · auto · $1.20 | 8 / 1 | 7.0% (1.8–13.9%) | 11.0% | Wait | **Wait** | The range straddles break-even, so both wait. v1 aggressive lowers here, possibly wrongly. |
+| 01 Few clicks, losing | iphone 11 clear case · auto · $1.20 | 3 / 0 | 3.6% (0.8–8.5%) | 11.0% | Wait | **Lower $1.20 → $0.84** | The whole range is below break-even, so v2_safe acts even on 3 clicks. v1 waits for 15. |
+| 02 Unclear | iphone 11 phone case · auto · $1.20 | 8 / 1 | 7.0% (1.8–13.9%) | 11.0% | Wait | **Wait** | The range straddles break-even, so both wait. v1 aggressive lowers here, possibly wrongly. |
 | 03 Two lucky clicks | iphone 11 case · auto · $0.60 | 2 / 1 | 14.4% (5.7–25.9%) | 5.5% | Wait | **Wait** | 1 sale in 2 clicks looks like 50%. The forecast shrinks it to 14%, and the range is too wide to raise on. Without the uncertainty check the engine raises. |
 | 04 Unrelated search | garden hose nozzle · auto · $1.20 | 16 / 0 | 1.6% (0.1–4.3%) | 11.0% | Lower $1.20 → $0.84 | **Stop** | Relevance 0.35, below the 0.72 bar, so v2_safe stops it at 15 clicks instead of 25. |
 | 05 Losing for weeks | iphone 11 pro max case · auto · $1.20 | 32 / 0 | 1.5% (0.6–3.2%) | 11.0% | Lower $1.20 → $0.84 | **Stop** | Relevant (0.82) but clearly losing with 25+ clicks, so the term is negated. |
 | 06 Proven winner | clear iphone 11 case shockproof · auto · $0.50 | 200 / 32 | 15.0% (12.0–18.1%) | 4.6% | Promote | **Promote** (exact at $0.60) | Clearly profitable on auto match, so it gets its own exact keyword. Both agree. |
-| 07 Profitable, bid too low | iphone 11 case clear · exact · $0.40 | 160 / 32 | 16.1% (12.3–19.9%) | 3.7% | Raise $0.40 → $0.48 | **Raise $0.40 → $0.48** | Already exact. The target bid is far above $0.40, so it raises, capped at +20% a week. |
+| 07 Bid too low | iphone 11 case clear · exact · $0.40 | 160 / 32 | 16.1% (12.3–19.9%) | 3.7% | Raise $0.40 → $0.48 | **Raise $0.40 → $0.48** | Already exact. The target bid is far above $0.40, so it raises, capped at +20% a week. |
 
-## B. Cases to build with the inputs (Search term tab, *Inputs* panel)
+## B. Cases to build with the inputs (Search term tab, left column)
 
 Every input is a fixed choice, so each case below takes a few clicks: pick the **product**, pick
 the **search term** from its list (real ESCI searches, grouped by label), step the **bid** with

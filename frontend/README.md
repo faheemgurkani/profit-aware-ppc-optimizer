@@ -59,7 +59,7 @@ Other differences from the local server:
 
 ## How to use it
 
-Each tab asks one question, puts the answer first, and keeps the technical detail in folded panels that open only when you want them. The console is black and white. Shape and weight carry the meaning instead of colour: the new rules (v2_safe) sit in the outlined, raised tile; decisions that grow spend (Raise, Promote) are solid badges, decisions that cut it (Lower, Stop) are outlined, and Wait is a light dashed badge. In the profit-per-click chart the losing side is hatched and the bar turns solid when the whole range sits on one side of break-even.
+Each tab asks one question and puts the answer first, in large type; labels are a few words, and the technical detail sits in folded panels that open only when you want them. The console is black and white. Shape and weight carry the meaning instead of colour: decisions that grow spend (Raise, Promote) are solid badges, decisions that cut it (Lower, Stop) are outlined, and Wait is a light dashed badge. In the profit-per-click chart the losing side is hatched and the bar turns solid when the whole range sits on one side of break-even.
 
 ### Data: "From raw data to a bid decision"
 An animated walk-through in seven steps. It plays on its own (about 9 s a step); **Pause**, the back button and **Next step** (or the arrow keys) move by hand.
@@ -75,23 +75,24 @@ An animated walk-through in seven steps. It plays on its own (about 9 s a step);
 The same animation is slide 4 of the presentation. The code is in `static/dataflow.js`; the deck carries an inlined copy that must be kept identical.
 
 ### Search term: "Should this bid change?"
-1. **Pick an example** from the list on the left. Seven examples reproduce the behaviours claimed in the presentation (table below).
-2. **Change any input** in the *Inputs* panel. Every input is a fixed choice, so nothing has to be typed: the product (60), the search term (that product's real ESCI searches, grouped by label), the bid (− and + in $0.10 steps, $0.20 to $4.00), the match type, and the last eight weeks (five patterns from 1 click to 200 clicks and 32 sales, plus **Add a week** with 5 clicks and no sale or one sale). The decision is recomputed after each change, in about 0.1 to 0.2 s locally.
-3. **Read the decision** below: what the new rules (v2_safe) do next to the old rules (v1), a three-sentence explanation in plain words, the likely profit per click against break-even, and four key numbers. Cases to build with the inputs are in [DEMO-INPUTS.md](DEMO-INPUTS.md), section B.
+The inputs sit in a column on the left, in the order you would set them; the answer is on the right.
+
+1. **Pick an example** from the row of chips at the top. Seven examples reproduce the behaviours claimed in the presentation (table below).
+2. **Change any input** in the left column. Every input is a fixed choice, so nothing has to be typed: the product (60), the search term (that product's real ESCI searches, grouped by label), the bid (− and + in $0.10 steps, $0.20 to $4.00), the match type, and the last eight weeks (five patterns from 1 click to 200 clicks and 32 sales, plus **Add a week** with 5 clicks and no sale or one sale). The decision is recomputed after each change, in about 0.1 to 0.2 s locally. After two or more added weeks, a small chart under the answer shows how the likely sale rate narrowed and when each rule set started to act.
+3. **Read the answer** on the right: the new rules' decision and bid, one short reason, the old rules' call on one line, the likely profit per click against break-even, and three numbers (sale rate, break-even rate, relevance). Cases to build with the inputs are in [DEMO-INPUTS.md](DEMO-INPUTS.md), section B.
 
 Folded sections:
-- **How it decided:** the five steps with their timings. Relevance (MiniLM, compared with TF-IDF and BM25), history and features, the M0–M3 forecasts with the 80% range, the profit-per-click formula, and all four rule sets with their reasons.
-- **Add weeks of data:** set a true conversion rate, add weeks of traffic one at a time, and watch when each rule set becomes willing to act.
+- **How it decided:** the five steps with their timings. Relevance (MiniLM, compared with TF-IDF and BM25), history and features, the M0–M3 forecasts with the 80% range, the profit-per-click formula, and all four rule sets with a short list of why they differ.
 
 | # | Example | What it shows |
 |---|---|---|
-| 01 | Few clicks, clearly losing | v1 waits (under 15 clicks); v2_safe lowers the bid because even the optimistic estimate loses money |
-| 02 | Few clicks, unclear | v1 aggressive lowers on the middle estimate; v2_safe waits because the range crosses break-even (H2) |
+| 01 | Few clicks, losing | v1 waits (under 15 clicks); v2_safe lowers the bid because even the optimistic estimate loses money |
+| 02 | Unclear | v1 aggressive lowers on the middle estimate; v2_safe waits because the range crosses break-even (H2) |
 | 03 | Two lucky clicks | Without uncertainty checks the system raises the bid; v2_safe never spends more on thin data |
 | 04 | Unrelated search | Low relevance lets v2_safe stop showing ads at 15 clicks; v1 needs 25 |
 | 05 | Losing for weeks | v2_safe stops showing ads after a sustained loss |
 | 06 | Proven winner | Promote to its own exact keyword |
-| 07 | Profitable, bid too low | Raise the bid |
+| 07 | Bid too low | Raise the bid |
 
 ### Account: "Next week, across the account"
 - Every active term of the simulated account (1,523 terms), decided for next week.

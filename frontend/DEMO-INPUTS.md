@@ -1,5 +1,7 @@
 # Demo inputs
 
+**Live console:** https://ppc-console-zeta.vercel.app (or run it locally: `uv run python frontend/server.py`).
+
 Ready-made inputs for the console, each with the result it gives. Every result below came from
 running these inputs through the live models (the same answers locally and on the hosted
 console). "v1" is the old rule set, "v2_safe" the new one.
@@ -18,8 +20,11 @@ range sits below break-even, the term is losing money for sure.
 2. **Tab 2 · Try a search term.** Click cards 03, 01, 04, 06 in that order (see table A). Then open
    *Or enter your own search term* and type cases B1 (picture hangers) and B4 (Keep).
 3. **Tab 3 · The whole account.** Read the three numbers. Type `patio chairs` in the search box (C).
-4. **Tab 4 · Does it make more money?** Click **Quick check** (about 8 s) and walk through the dot
-   plot. Run the **Full test** too if there is time (about 2.5 to 3 minutes).
+4. **Tab 4 · Does it make more money?** Click **Quick check**: one store simulated live (about
+   20–40 s hosted, 4 s locally). Walk through the dot plot, then click **Full test**. On the hosted
+   console its 20 stores were precomputed with the same code when the site was built, so it
+   returns in seconds; locally it runs live in about 1 minute. The page opens on the committed
+   20-store result, so the numbers are visible before any run.
 
 ## A. The seven example cards (tab 2)
 
@@ -68,9 +73,9 @@ shows the TF-IDF, BM25 and MiniLM views.
 
 | Run | What to expect |
 |---|---|
-| **Quick check** (store 3000, about 8 s) | Perfect knowledge $2,463 · no uncertainty checks $2,230 · v1 aggressive $2,124 · **v2_safe $2,030** · v1 $1,396 · ACOS-only $666 · do nothing −$116. Headline: +$634 vs v1, 3.5× fewer wrong decisions than v1 aggressive (243 vs 856), 82% of perfect knowledge |
-| **Full test** (stores 3000–3019, about 2.5 min locally, 3 stores at a time) | **v2_safe $1,958 average · +$681 vs v1 · ahead in 20 of 20 stores · 3.7× fewer wrong decisions than v1 aggressive (219 vs 815) · 82% of perfect knowledge** · no bid limit broken |
-| **Stress test: high noise** (stores 6000–6004) | v2_safe $2,005 with 237 wrong decisions · v1 $1,368 / 94 · v1 aggressive $2,073 / 765 · v2_safe beats v1 by $637 in 5 of 5 |
+| **Quick check** (store 3000, live: about 20–40 s hosted, 4 s locally) | Perfect knowledge $2,463 · no uncertainty checks $2,230 · v1 aggressive $2,124 · **v2_safe $2,030** · v1 $1,396 · ACOS-only $666 · do nothing −$116. Headline: +$634 vs v1, 3.5× fewer wrong decisions than v1 aggressive (243 vs 856), 82% of perfect knowledge |
+| **Full test** (stores 3000–3019: precomputed on the hosted console, live locally in about 1 minute) | **v2_safe $1,958 average · +$681 vs v1 · ahead in 20 of 20 stores · 3.7× fewer wrong decisions than v1 aggressive (219 vs 815) · 82% of perfect knowledge** · no bid limit broken |
+| **Stress test: high noise** (stores 6000–6004, precomputed on the hosted console) | v2_safe $2,005 with 237 wrong decisions · v1 $1,368 / 94 · v1 aggressive $2,073 / 765 · v2_safe beats v1 by $637 in 5 of 5 |
 
 **Why the full test differs slightly from the slides.** The slides show $1,933 / +$659 / 81% from
 the committed run (`reports/tables/engine_v2_confirm_*`). A live run on this machine gives
@@ -82,8 +87,12 @@ The conclusions don't change: same ranking, still ahead in 20 of 20 stores.
 
 ## If something goes wrong in the demo
 
-- **The first request on the hosted console takes 10–20 s.** The server is starting and loading the
-  models. Open the link a minute before you present.
+- **The first visit after a quiet period can take 10–20 s.** The server is starting and loading the
+  models; the status reads "Starting the server…" and retries by itself. Open the link a minute
+  before you present, and run one Quick check to warm it up.
+- **Someone asks whether the Full test is live.** On the hosted console it was precomputed with this
+  same code, and the status line says so. Quick check is always live. To run all 20 stores live,
+  use the local console.
 - **A full test shows "too many simulated stores".** The browser retries by itself. Another
   person running a test on the same server at the same time slows both runs.
 - **No network.** Run it locally: `uv run python frontend/server.py`, then open

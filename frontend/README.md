@@ -25,7 +25,7 @@ Ready-made inputs for a demo, each with its verified result, are in [`DEMO-INPUT
 
 ## Host it on Vercel
 
-The same console, with the same models and the same API, runs as one Vercel Python Function:
+The same console, with the same models and the same API, runs as one Vercel Python Function. It is live at **https://ppc-console-zeta.vercel.app**. To redeploy:
 
 ```bash
 uv run python frontend/build_vercel.py     # → dist/ppc-console/ (gitignored)
@@ -45,6 +45,9 @@ Other differences from the local server:
 - **Simulations run one store per request**, through `POST /api/sim/seed` and then `POST /api/sim/paired`. The browser runs three at a time, so the 20-store test fits within serverless time limits. The local server uses the same routes.
 - **POST requests must be same-origin JSON.** `vercel_app.py` rejects other origins and content types.
 - **Cold starts.** The first request after a quiet period takes 10–20 s while the models load.
+- **Slower stores, so the preset tests are precomputed.** Each request gets one slower vCPU (Hobby plan, Fluid compute), and parallel requests often share an instance: one simulated store takes about 18–40 s instead of 4 s. The build therefore precomputes, with the same code, the stores behind the two preset tests (full test 3000–3019, high-noise stress test 6000–6004) into `reports/tables/sim_cache.json`. The hosted Full test returns in seconds, and the page says the stores were precomputed. **Quick check always runs live**, and any other seed or scenario runs live too. A live run on the host matches the cache to within cents (floating-point differences between machines). Locally there is no cache: everything runs live.
+- **Faster unit keys.** `data.schema.unit_key` (also used in `decision.engine`) builds keys column-wise instead of with a row-wise `apply`: the same strings, and a store simulates in 4.3 s instead of 7.4 s.
+- **Rebuilds keep the project link.** `build_vercel.py` keeps `dist/ppc-console/.vercel`, so `vercel deploy --prod` updates the same project.
 
 | File | Role |
 |---|---|
@@ -97,7 +100,7 @@ Folded sections:
 
 ### 4 · Does it make more money?
 - Opens on the committed 20-store test from the slides, so the result is visible straight away.
-- **Quick check** runs one simulated store live (about 8 s). **Full test** reruns all 20, three stores at a time (about 2.5 to 3 min).
+- **Quick check** runs one simulated store live (about 5 s locally, 20–40 s hosted). **Full test** reruns all 20 live, three at a time (about 1 minute locally; precomputed on the hosted console).
 - Four headline numbers (profit per store, gain over v1, wrong decisions compared with v1 aggressive, share of the perfect-knowledge profit), then profit per store for the main rule sets.
 - Folded: scenario and seed settings, the high-noise stress test, profit vs wrong decisions, the paired tests (bootstrap CI, Wilcoxon, Holm), and every average next to the committed table.
 

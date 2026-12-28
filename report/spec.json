@@ -830,8 +830,8 @@
     {
      "type": "list",
      "items": [
-      "**A redundant evidence gate.** 99% of abstentions came from the 15-click minimum (median abstained term: 2 clicks in 8 weeks). On 9,536 abstained terms the EV interval was already entirely negative, and 97% of them were truly unprofitable; on 3,076 it was entirely positive, and 85% were truly profitable. The interval already accounts for sample size; the click count discarded decisions it had made safely.",
-      "**Relevance used where it carries no information.** Relevance separates truly profitable from unprofitable terms while data are sparse (AUC 0.67 below 15 clicks) but not once a term has history (AUC 0.48). The original engine consulted it only as a negation veto for terms with at least 25 clicks, and its 0.35 cut-off lay below the mean score of irrelevant (I) terms (0.48). The 262 negations made without the veto were correct 97.7% of the time."
+      "**A redundant evidence gate.** 99% of abstentions came from the 15-click minimum (median abstained term: 2 clicks in 8 weeks). On 9,519 abstained terms the EV interval was already entirely negative, and 97% of them were truly unprofitable; on 3,206 it was entirely positive, and 84% were truly profitable. The interval already accounts for sample size; the click count discarded decisions it had made safely.",
+      "**Relevance used where it carries no information.** Relevance separates truly profitable from unprofitable terms while data are sparse (AUC 0.67 below 15 clicks) but not once a term has history (AUC 0.48). The original engine consulted it only as a negation veto for terms with at least 25 clicks, and its 0.35 cut-off lay below the mean score of irrelevant (I) terms (0.48). The 259 negations made without the veto were correct 97.7% of the time."
      ]
     },
     {

@@ -91,7 +91,7 @@ A full `make all` takes about 15 minutes on a laptop from a clean state. Most of
 | `configs/` | All parameters (simulator, forecasting, relevance, decision) |
 | `src/ppc_optimizer/` | Package: `data`, `simulation`, `features`, `forecasting`, `relevance`, `decision`, `evaluation`, `cli` |
 | `app/` | Streamlit dashboard |
-| `frontend/` | [Demo console](frontend/README.md): scores a typed search term through the trained pipeline, the whole account and live simulator runs |
+| `frontend/` | [Demo console](frontend/README.md): scores a search term, chosen with fixed inputs, through the trained pipeline, the whole account and live simulator runs |
 | `presentation/` | Six-slide animated deck (`index.html`, works offline) and a plain-language [explainer](presentation/EXPLAINER.md) |
 | `notebooks/` | Thin, numbered experiment notebooks |
 | `data/`, `models/`, `reports/` | Generated artefacts (gitignored, except labels and tables) |

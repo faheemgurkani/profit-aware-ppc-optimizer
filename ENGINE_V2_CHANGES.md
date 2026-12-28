@@ -20,11 +20,11 @@ We diagnosed both on **development seeds 2000–2004**, joining every decision t
 | Finding | Value |
 |---|---|
 | Abstentions caused by the hard "< 15 clicks" gate | **99 %** (median abstained term: 2 clicks) |
-| Abstained terms whose EV interval was already confidently negative, and how often that was correct | 9,536 terms, **97 %** truly unprofitable |
-| Abstained terms whose EV interval was already confidently positive, and how often that was correct | 3,076 terms, **85 %** truly profitable |
+| Abstained terms whose EV interval was already confidently negative, and how often that was correct | 9,519 terms, **97 %** truly unprofitable |
+| Abstained terms whose EV interval was already confidently positive, and how often that was correct | 3,206 terms, **84 %** truly profitable |
 | Relevance → truly profitable, AUC on sparse terms (< 15 clicks) | **0.67** (informative) |
 | Relevance → truly profitable, AUC on data-rich terms (≥ 15 clicks) | **0.49** (no information) |
-| Negations made without the relevance veto, and how often they were correct | 262, **97.7 %** correct |
+| Negations made without the relevance veto, and how often they were correct | 259, **97.7 %** correct |
 
 **Conclusions:**
 - The engine stacked two safety layers. The EV interval (EV_lo / EV_hi) already accounts for sample size, yet a crude click count was applied on top of it.

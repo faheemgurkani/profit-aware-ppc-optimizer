@@ -59,10 +59,10 @@ Other differences from the local server:
 
 ## How to use it
 
-Each tab asks one question, puts the answer first, and keeps the technical detail in folded sections (`+`) that open only when you want them.
+Each tab asks one question, puts the answer first, and keeps the technical detail in folded panels that open only when you want them. Colour carries meaning only: blue marks the new rules (v2_safe), red marks decisions that cut spend (Lower, Stop), green marks decisions that grow it (Raise, Promote), and grey means wait.
 
-### 1 · The data: "How does the data become a decision?"
-An animated walk-through in seven steps. It plays on its own (about 9 s a step); **Pause**, **←** and **Next step →** (or the arrow keys) move by hand.
+### Data: "From raw data to a bid decision"
+An animated walk-through in seven steps. It plays on its own (about 9 s a step); **Pause**, the back button and **Next step** (or the arrow keys) move by hand.
 
 1. **Load:** the real ESCI text (601,354 search–product pairs) and the simulated Search Term report (27,069 rows × 16 columns, 182 days, 1,058 terms, 60 products). The true conversion rates stay locked for evaluation.
 2. **Clean:** Amazon headers mapped to one schema, ratio columns dropped, row checks (types, counts ≥ 0, clicks ≤ impressions, duplicates summed).
@@ -74,14 +74,14 @@ An animated walk-through in seven steps. It plays on its own (about 9 s a step);
 
 The same animation is slide 4 of the presentation. The code is in `static/dataflow.js`; the deck carries an inlined copy that must be kept identical.
 
-### 2 · Try a search term: "Should we change the bid on this search term?"
-1. **Pick an example.** Seven cards reproduce the behaviours claimed in the presentation (table below).
-2. **Read the decision.** What the new rules (v2_safe) do next to the old rules (v1), with a three-sentence explanation in plain words, four key numbers, and the likely profit per click against break-even.
+### Search term: "Should this bid change?"
+1. **Pick an example** from the list on the left. Seven examples reproduce the behaviours claimed in the presentation (table below).
+2. **Read the decision** on the right: what the new rules (v2_safe) do next to the old rules (v1), a three-sentence explanation in plain words, the likely profit per click against break-even (red when it loses money across the whole range, green when it makes money, grey when it is too early to tell), and four key numbers.
 
 Folded sections:
-- **Or enter your own search term:** product, term, match type, bid, and the last eight weeks of clicks and sales. Example searches from the ESCI dataset are one click away.
-- **How the system decided:** the five steps with their timings. Relevance (MiniLM, compared with TF-IDF and BM25), history and features, the M0–M3 forecasts with the 80% range, the profit-per-click formula, and all four rule sets with their reasons.
-- **Experiment: add new weeks of data:** set a true conversion rate, add weeks of traffic one at a time, and watch when each rule set becomes willing to act.
+- **Your own search term:** product, term, match type, bid, and the last eight weeks of clicks and sales. Example searches from the ESCI dataset are one click away.
+- **How it decided:** the five steps with their timings. Relevance (MiniLM, compared with TF-IDF and BM25), history and features, the M0–M3 forecasts with the 80% range, the profit-per-click formula, and all four rule sets with their reasons.
+- **Add weeks of data:** set a true conversion rate, add weeks of traffic one at a time, and watch when each rule set becomes willing to act.
 
 | # | Example | What it shows |
 |---|---|---|
@@ -93,12 +93,12 @@ Folded sections:
 | 06 | Proven winner | Promote to its own exact keyword |
 | 07 | Profitable, bid too low | Raise the bid |
 
-### 3 · The whole account: "What changes across the whole account next week?"
+### Account: "Next week, across the account"
 - Every active term of the simulated account (1,523 terms), decided for next week.
 - Shows the share of terms each rule set leaves waiting (88% for v1, 68% for v2_safe), what each rule set does, and the biggest changes.
-- The table lists the terms whose decision changes. Click one to open it in tab 2. The full old-vs-new comparison table is folded below.
+- The table lists the terms whose decision changes. Click one to open it in the Search term tab. The full old-vs-new comparison is folded below.
 
-### 4 · Does it make more money?
+### Profit test: "Does it make more money?"
 - Opens on the committed 20-store test from the slides, so the result is visible straight away.
 - **Quick check** runs one simulated store live (about 5 s locally, 20–40 s hosted). **Full test** reruns all 20 live, three at a time (about 1 minute locally; precomputed on the hosted console).
 - Four headline numbers (profit per store, gain over v1, wrong decisions compared with v1 aggressive, share of the perfect-knowledge profit), then profit per store for the main rule sets.
@@ -106,5 +106,5 @@ Folded sections:
 
 ## Notes
 - All policy results are simulated scenario estimates, not real-world gains.
-- `data/`, `models/` and parts of `reports/` are generated locally and are not in git. A re-run on another machine reproduces the conclusions, but exact dollar amounts can differ by a few percent from the committed tables. Tab 4 shows both.
+- `data/`, `models/` and parts of `reports/` are generated locally and are not in git. A re-run on another machine reproduces the conclusions, but exact dollar amounts can differ by a few percent from the committed tables. The Profit test tab shows both.
 - User-entered terms are added to the simulated account as a new auto (or exact) unit of the chosen product, so the product's empirical-Bayes prior and the global rates are the real ones.

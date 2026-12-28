@@ -200,7 +200,7 @@ A Streamlit web app. It shows each recommendation with its **reason code**, its 
 
 ## 4.5 Slide 4: how the data is loaded, prepared, split and used
 
-An animated slide in seven steps (the same animation is tab 1 of the console, `frontend/static/dataflow.js`). Each step is one key press.
+An animated slide in seven steps (the same animation is the Data tab of the console, `frontend/static/dataflow.js`). Each step is one key press.
 
 1. **Load.** ESCI (real, Apache-2.0): 601,354 search–product pairs over 29,844 searches, labels E/S/C/I. Simulator (synthetic): `search_term_report.parquet`, 27,069 rows × 16 columns, 182 days, 1,058 terms, 60 products. `ground_truth.parquet` holds the true conversion rates and only the evaluation reads it.
 2. **Clean and validate.** Amazon headers mapped case-insensitively to canonical names; `$` and `%` strings parsed; terms lower-cased; IDs hashed. CTR, CPC, ACOS, ROAS and CVR are dropped and later recomputed from sums, because an average of daily ratios is not the weekly ratio. Checks: types (pandera), counts ≥ 0, clicks ≤ impressions (flagged, not deleted), duplicates summed.

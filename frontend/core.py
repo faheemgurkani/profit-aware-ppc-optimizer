@@ -12,7 +12,6 @@ import json
 import pickle
 import threading
 import time
-import uuid
 
 import numpy as np
 import pandas as pd
@@ -29,8 +28,6 @@ from ppc_optimizer.features.build import build_model_table
 from ppc_optimizer.forecasting.baselines import BetaBinomialEB
 from ppc_optimizer.forecasting.forecaster import Forecaster
 from ppc_optimizer.paths import MODELS, PROCESSED, SYNTHETIC, TABLES
-from ppc_optimizer.relevance.embeddings import _device
-from ppc_optimizer.relevance.tfidf import bm25_scores, tfidf_scores
 from ppc_optimizer.simulation.policies_replay import replay
 
 ENGINES = ["full", "full_asym", "no_uncertainty", "v2_safe"]
@@ -46,6 +43,15 @@ ENGINE_NAMES = {
     "no_op": "No-op",
     "oracle": "Oracle (ceiling)",
 }
+MAX_PARALLEL_SIMS = 4
+MINILM_NUMPY = MODELS / "minilm_numpy"
+LEXICAL_PKL = MODELS / "lexical.pkl"
+
+
+class BusyError(RuntimeError):
+    """Raised when the simulated-store limit is reached (HTTP 429)."""
+
+
 SIM_POLICIES = ["oracle", "no_uncertainty", "full_asym", "v2", "v2_safe", "v2_safe_norel",
                 "full", "fixed_rule", "acos_only", "no_op"]  # fmt: skip
 
@@ -79,8 +85,10 @@ class Core:
         self.summ = json.loads((TABLES / "forecast_summary.json").read_text())
         self._st = None
         self._st_lock = threading.Lock()
-        self.jobs: dict[str, dict] = {}
-        self._jobs_lock = threading.Lock()
+        self._lex = None
+        self._lex_lock = threading.Lock()
+        # simulated stores run one request each; cap how many run at once on this process
+        self._sims = threading.BoundedSemaphore(MAX_PARALLEL_SIMS)
         # the account's "now": features as of the last complete week, scored for the next one
         self.account_table = build_model_table(
             self.daily, self.catalog, self.rel, self.fcfg, include_future=True, only_future=True
@@ -112,14 +120,40 @@ class Core:
                 for x in pick.itertuples()]  # fmt: skip
 
     # ------------------------------------------------------------------ relevance
+    def _lexical(self):
+        """TF-IDF/BM25 corpus statistics, counted once (frontend/lexical.py; same scores as the
+        library, which refits on all ~29k texts per call). The hosted build ships them precounted."""
+        with self._lex_lock:
+            if self._lex is None:
+                if LEXICAL_PKL.exists():  # written by build_vercel.py from this repo's own corpus
+                    with open(LEXICAL_PKL, "rb") as fh:
+                        self._lex = pickle.load(fh)
+                else:
+                    from lexical import Lexical
+
+                    corpus = self.rart["corpus"] + self.catalog["text"].drop_duplicates().tolist()
+                    self._lex = Lexical(
+                        corpus, self.rcfg["models"]["tfidf"], self.rcfg["models"]["bm25"]
+                    )
+        return self._lex
+
     def _sentence_model(self):
+        """MiniLM: the numpy export when present (no torch; same cosines to ~1e-6), else
+        sentence-transformers. Export with `uv run python frontend/minilm.py models/minilm_numpy`."""
         with self._st_lock:
             if self._st is None:
-                from sentence_transformers import SentenceTransformer
+                if (MINILM_NUMPY / "weights.npz").exists():
+                    from minilm import NumpyMiniLM
 
-                self._st = SentenceTransformer(
-                    self.rcfg["models"]["bi_encoder"]["model"], device=_device()
-                )
+                    self._st = NumpyMiniLM(MINILM_NUMPY)
+                else:
+                    from sentence_transformers import SentenceTransformer
+
+                    from ppc_optimizer.relevance.embeddings import _device
+
+                    self._st = SentenceTransformer(
+                        self.rcfg["models"]["bi_encoder"]["model"], device=_device()
+                    )
         return self._st
 
     def relevance(self, product_id: str, term: str, all_scorers: bool = True) -> dict:
@@ -131,16 +165,8 @@ class Core:
         cos = float(emb[0] @ emb[1])
         raw = {"R3_minilm": cos}
         if all_scorers:
-            corpus = self.rart["corpus"] + self.catalog["text"].drop_duplicates().tolist()
-            raw = {
-                "R1_tfidf": float(
-                    tfidf_scores([term], [text], self.rcfg["models"]["tfidf"], corpus)[0]
-                ),
-                "R2_bm25": float(
-                    bm25_scores([term], [text], self.rcfg["models"]["bm25"], corpus)[0]
-                ),
-                **raw,
-            }
+            lex = self._lexical()
+            raw = {"R1_tfidf": lex.tfidf(term, text), "R2_bm25": lex.bm25(term, text), **raw}
         cal, thr = self.rart["calibrators"], self.rart["thresholds"]
         scorers = []
         for n, v in raw.items():
@@ -353,30 +379,21 @@ class Core:
                 "seconds": time.perf_counter() - t0,
                 "as_of_week": self.n_weeks - 1}  # fmt: skip
 
-    # ------------------------------------------------------------------ closed-loop simulation jobs
-    def start_sim(self, seeds: list[int], scenario: str, policies: list[str]) -> str | None:
-        """Start a background run; one at a time, and only the last few finished jobs are kept."""
-        with self._jobs_lock:
-            if any(j["state"] == "running" for j in self.jobs.values()):
-                return None
-            for old in [k for k, j in self.jobs.items() if j["state"] != "running"][:-4]:
-                del self.jobs[old]
-            return self._launch(seeds, scenario, policies)
+    # ------------------------------------------------------------------ closed-loop simulation, one store
+    def run_seed(self, seed: int, scenario: str, policies: list[str]) -> list[dict]:
+        """Replay every policy on one simulated store (seed) and score it against the hidden truth.
 
-    def _launch(self, seeds: list[int], scenario: str, policies: list[str]) -> str:
-        jid = uuid.uuid4().hex[:10]
-        job = {"id": jid, "state": "running", "done": 0, "total": len(seeds), "rows": [], "error": None,
-               "scenario": scenario, "seeds": seeds, "policies": policies, "t0": time.time()}  # fmt: skip
-        self.jobs[jid] = job
-        threading.Thread(target=self._run_sim, args=(job,), daemon=True).start()
-        return jid
-
-    def _run_sim(self, job: dict) -> None:
+        One store per request keeps each call short (seconds), so the browser runs a 20-store test
+        as 20 calls and no background job state is needed, locally or on serverless hosting.
+        """
+        if not self._sims.acquire(blocking=False):
+            raise BusyError("too many simulated stores running at once; try again shortly")
         try:
+            rows: list[dict] = []
             scfg, terms = self.scfg, self.terms
             start = self.dcfg["evaluation"]["start_week"]
-            if job["scenario"] != "base":
-                ov = SENSITIVITY[job["scenario"]]
+            if scenario != "base":
+                ov = SENSITIVITY[scenario]
                 scfg = copy.deepcopy(scfg)
                 if "latent_cvr" in ov:
                     scfg["latent_cvr"].update(ov["latent_cvr"])
@@ -386,51 +403,43 @@ class Core:
                 start = ov.get("start_week", start)
             contrib = self.catalog.set_index("product_id")["contribution"]
             disc = float(np.mean(list(scfg["traffic"]["cpc_discount"].values())))
-            for seed in job["seeds"]:
-                if job.get("cancel"):
-                    job["state"] = "cancelled"
-                    return
-                res = replay(self.catalog, terms, self.rel, scfg, self.fcfg, self.dcfg,
-                             self.summ["selected_model"], self.summ["lgb_rounds"], job["policies"], seed,
-                             start, self.dcfg["evaluation"]["horizon_weeks"])  # fmt: skip
-                for name, (sim, recs) in res.items():
-                    m = score_policy(sim, recs, start, self.catalog, self.dcfg)
-                    row = {"policy": name, "seed": seed, "true_profit": m["true_profit"],
-                           "abstention_rate": m.get("abstention_rate"), "unsafe_actions": m.get("unsafe_actions"),
-                           "direction_accuracy": m.get("direction_accuracy"),
-                           "constraint_violations": m.get("constraint_violations", 0), "n_actions": m.get("n_actions")}  # fmt: skip
-                    if len(recs) and "p_hat" in recs:
-                        gt = sim.ground_truth()[["unit_id", "week_start", "theta"]]
-                        x = recs.merge(
-                            gt.rename(columns={"week_start": "date"}),
-                            on=["unit_id", "date"],
-                            how="left",
-                        )
-                        tev = x["theta"] * x["product_id"].map(contrib) - x["current_bid"] * disc
-                        a = x["action"]
-                        row["harmful_lower"] = int(((a == "LOWER") & (tev > 0)).sum())
-                        row["bad_harvest"] = int(((a == "HARVEST") & (tev < 0)).sum())
-                        row["wrong_actions"] = int(
-                            row["unsafe_actions"] + row["harmful_lower"] + row["bad_harvest"]
-                        )
-                        cnt = a.value_counts()
-                        row["actions"] = {k: int(cnt.get(k, 0)) for k in
-                                          ["RAISE", "LOWER", "NEGATE", "HARVEST", "KEEP", "COLLECT_MORE_DATA", "REVIEW"]}  # fmt: skip
-                    else:
-                        row["wrong_actions"] = row.get("unsafe_actions")
-                    job["rows"].append(
-                        {
-                            k: (_f(v) if isinstance(v, (float, np.floating)) else v)
-                            for k, v in row.items()
-                        }
+            res = replay(self.catalog, terms, self.rel, scfg, self.fcfg, self.dcfg,
+                         self.summ["selected_model"], self.summ["lgb_rounds"], policies, seed,
+                         start, self.dcfg["evaluation"]["horizon_weeks"])  # fmt: skip
+            for name, (sim, recs) in res.items():
+                m = score_policy(sim, recs, start, self.catalog, self.dcfg)
+                row = {"policy": name, "seed": seed, "true_profit": m["true_profit"],
+                       "abstention_rate": m.get("abstention_rate"), "unsafe_actions": m.get("unsafe_actions"),
+                       "direction_accuracy": m.get("direction_accuracy"),
+                       "constraint_violations": m.get("constraint_violations", 0), "n_actions": m.get("n_actions")}  # fmt: skip
+                if len(recs) and "p_hat" in recs:
+                    gt = sim.ground_truth()[["unit_id", "week_start", "theta"]]
+                    x = recs.merge(
+                        gt.rename(columns={"week_start": "date"}),
+                        on=["unit_id", "date"],
+                        how="left",
                     )
-                job["done"] += 1
-            job["paired"] = self.paired(job["rows"])
-            job["state"] = "done"
-        except Exception as e:  # surfaced to the UI, never swallowed
-            job["state"], job["error"] = "error", f"{type(e).__name__}: {e}"
+                    tev = x["theta"] * x["product_id"].map(contrib) - x["current_bid"] * disc
+                    a = x["action"]
+                    row["harmful_lower"] = int(((a == "LOWER") & (tev > 0)).sum())
+                    row["bad_harvest"] = int(((a == "HARVEST") & (tev < 0)).sum())
+                    row["wrong_actions"] = int(
+                        row["unsafe_actions"] + row["harmful_lower"] + row["bad_harvest"]
+                    )
+                    cnt = a.value_counts()
+                    row["actions"] = {k: int(cnt.get(k, 0)) for k in
+                                      ["RAISE", "LOWER", "NEGATE", "HARVEST", "KEEP", "COLLECT_MORE_DATA", "REVIEW"]}  # fmt: skip
+                else:
+                    row["wrong_actions"] = row.get("unsafe_actions")
+                rows.append(
+                    {
+                        k: (_f(v) if isinstance(v, (float, np.floating)) else v)
+                        for k, v in row.items()
+                    }
+                )
+            return rows
         finally:
-            job["seconds"] = time.time() - job["t0"]
+            self._sims.release()
 
     @staticmethod
     def paired(rows: list[dict], best: str = "v2_safe") -> list[dict]:

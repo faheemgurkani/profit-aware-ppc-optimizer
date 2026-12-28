@@ -17,8 +17,8 @@ range sits below break-even, the term is losing money for sure.
 ## Suggested running order (about 10 minutes)
 
 1. **Data tab.** Press play once: load → clean → features → transform → split → train → use.
-2. **Search term tab.** Click examples 03, 01, 04, 06 in the list on the left, in that order (see table A; the list runs 01 to 07 from the top). Then open
-   *Your own search term* and type cases B1 (picture hangers) and B4 (Keep).
+2. **Search term tab.** Click examples 03, 01, 04, 06 in the list on the left, in that order (see table A; the list runs 01 to 07 from the top). Then use the
+   **Inputs** panel above the decision for cases B1 (picture hangers) and B4 (Keep).
 3. **Account tab.** Read the three numbers. Type `patio chairs` in the search box (C).
 4. **Profit test tab.** Click **Quick check**: one store simulated live (about
    20–40 s hosted, 4 s locally). Walk through the dot plot, then click **Full test**. On the hosted
@@ -41,25 +41,31 @@ over eight weeks.
 | 06 Proven winner | clear iphone 11 case shockproof · auto · $0.50 | 200 / 32 | 15.0% (12.0–18.1%) | 4.6% | Promote | **Promote** (exact at $0.60) | Clearly profitable on auto match, so it gets its own exact keyword. Both agree. |
 | 07 Profitable, bid too low | iphone 11 case clear · exact · $0.40 | 160 / 32 | 16.1% (12.3–19.9%) | 3.7% | Raise $0.40 → $0.48 | **Raise $0.40 → $0.48** | Already exact. The target bid is far above $0.40, so it raises, capped at +20% a week. |
 
-## B. Cases to type in (Search term tab, *Your own search term*)
+## B. Cases to build with the inputs (Search term tab, *Inputs* panel)
 
-Pick the product from the list, type the term, set the bid and match type, and fill **the same
-clicks and sales into all eight weeks**.
+Every input is a fixed choice, so each case below takes a few clicks: pick the **product**, pick
+the **search term** from its list (real ESCI searches, grouped by label), step the **bid** with
+− and + ($0.10 a click, $0.20 to $4.00), choose **Auto** or **Exact**, and pick one of the five
+**last eight weeks** patterns. **Add a week** pushes a new week of 5 clicks onto the history and
+drops the oldest. The decision updates after every change; there is no button to press.
 
-| # | Product | Search term · match · bid | Every week | p (80% range) | Break-even | v1 | v2_safe | What it shows |
+| # | Product | Search term · match · bid | Last eight weeks | p (80% range) | Break-even | v1 | v2_safe | What it shows |
 |---|---|---|---|---|---|---|---|---|
-| B1 | Picture Hangers (contribution $0.71) | no damage picture hangers · auto · $0.60 | 10 clicks, 1 sale | 9.2% (5.4–13.3%) | 69.0% | Lower $0.60 → $0.42 | **Stop** | Converts well but earns 71¢ a sale, so no bid can pay for it. Margin matters, not just conversion. |
-| B2 | Picture Hangers | same, bid **$0.20** (the minimum) | 10 clicks, 1 sale | 7.6% (3.8–11.7%) | 22.5% | Keep | **Stop** | Even at the lowest bid it loses. v1 can't go lower and keeps paying; v2_safe stops. |
-| B3 | Arboleaf Digital Scale (contribution $32.52) | smart scale for body weight · exact · $0.80 | 10 clicks, 2 sales | 18.9% (13.9–24.2%) | 2.0% | Raise $0.80 → $0.96 | **Raise $0.80 → $0.96** | A high-margin winner. Switch the match to **auto** and both say **Promote** instead. |
-| B4 | Mkeke iPhone 11 case | iphone 11 case clear · exact · $0.40 | 12 clicks, 1 sale | 6.6% (3.7–9.7%) | 3.7% | Keep | **Keep** | Profitable and the bid is already near target (within 5%), so nothing changes. |
-| B5 | Mkeke iPhone 11 case | phone case · auto · $0.40 | 12 clicks, 1 sale | 6.5% (3.6–9.7%) | 3.7% | Keep | **Review** | Profitable, but relevance (0.720) is just under the 0.722 bar. A broad term may not mean this product, so a person checks. Without uncertainty checks it would be promoted. |
-| B6 | Mini Projector (CiBest) | wifi router · auto · $0.90 | 2 clicks, 0 sales | 4.2% (0.3–8.3%) | 10.3% | Lower $0.90 → $0.63 | **Stop** | Unrelated (relevance 0.50), stopped at 16 clicks. |
-| B7 | Apple EarPods | iphone 11 case · auto · $0.90 | 2 clicks, 0 sales | 2.1% (0.0–5.7%) | 7.2% | Lower $0.90 → $0.63 | **Stop** | The same words that are relevant for the case (0.87) are not for EarPods (0.61). Relevance is per product. |
-| B8 | Jenga Classic Game | jenga game · auto · $1.00 | weeks 1–6: 0, week 7: 2 clicks, week 8: 3 clicks, no sales | 3.0% (1.4–6.5%) | 11.2% | Wait | **Lower $1.00 → $0.70** | Only 5 clicks, but even the top of the range is far below break-even. v1 waits until the term has 15 clicks. To watch that happen, open *Experiment: add new weeks of data* and press *Add a week* a few times. |
+| B1 | Picture Hangers (contribution $0.71) | picture hangers without nails heavy duty · auto · $0.60 | 200 clicks, 32 sales | 16.3% (13.3–19.4%) | 69.0% | Lower $0.60 → $0.42 | **Stop** | Converts well but earns 71¢ a sale, so no bid can pay for it. Margin matters, not just conversion. |
+| B2 | Picture Hangers | same, bid **$0.20** (the minimum) | 200 clicks, 32 sales | 13.0% (10.0–16.1%) | 22.5% | Keep | **Stop** | Even at the lowest bid it loses. v1 can't go lower and keeps paying; v2_safe stops. |
+| B3 | Arboleaf Digital Scale (contribution $32.52) | bmi scales digital weight and body fat · exact · $0.90 | 200 clicks, 32 sales | 18.3% (15.2–21.6%) | 2.3% | Raise $0.90 → $1.08 | **Raise $0.90 → $1.08** | A high-margin winner, raised by the +20% weekly cap. Switch the match to **Auto** and both say **Promote** (exact keyword at $1.08). |
+| B4 | Mkeke iPhone 11 case | iphone 11 case · exact · $1.20 | 200 clicks, 32 sales | 16.6% (13.6–19.7%) | 11.0% | Keep | **Keep** | Profitable, and the rules find the bid already within the target range, so nothing changes. |
+| B5 | Mkeke iPhone 11 case | shelves for wall (labelled irrelevant) · auto · $1.20 | 200 clicks, 32 sales | 12.5% (9.5–15.7%) | 11.0% | Keep | **Review** | The sales look fine, but relevance 0.43 is far below the 0.72 bar. v2_safe does not stop a term that sells; it flags it for a person. |
+| B6 | Mkeke iPhone 11 case | bathroom scale (labelled irrelevant) · auto · $1.20 | 32 clicks, no sale | 1.1% (0.1–2.7%) | 11.0% | Lower $1.20 → $0.84 | **Stop** | Unrelated (relevance 0.40) and clearly losing, so v2_safe stops it instead of only lowering the bid. |
+| B7 | Jenga Classic Game | big jenga · auto · $1.20 | 1 click, no sale, then **Add a week: 5 clicks, no sale** twice (11 clicks) | 1.9% (0.9–4.0%) | 13.4% | Wait | **Lower $1.20 → $0.84** | Only 11 clicks, but even the top of the range is far below break-even. Add one more week (16 clicks) and v1 lowers too: it waits for 15 clicks, whatever the numbers say. |
 
-**Relevance only (no history needed):** in the case B1 panel, try `iphone 11 case` on the case
-(relevant, 0.87), on Apple EarPods (0.61), and `garden hose nozzle` on the case (0.35). Each score
+**Relevance only (no history needed):** open *How it decided* and look at step 1 while you switch
+terms. The same words score differently per product: `iphone 11 case` is 0.87 on the Mkeke
+iPhone 11 case and 0.35 on Pure Protein Bars, where the dataset labels it irrelevant. Each score
 shows the TF-IDF, BM25 and MiniLM views.
+
+**Note on "1 click, no sale".** A term needs at least one click to be scored, so the console has
+no all-zero history; the smallest pattern is a single click.
 
 ## C. The whole account (Account tab)
 

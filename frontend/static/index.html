@@ -103,59 +103,46 @@ input[type=range]{accent-color:var(--acc)}
 .lgd{display:flex;gap:16px;font-size:12.5px;color:var(--soft);flex-wrap:wrap}
 .lgd i{display:inline-block;width:10px;height:10px;border-radius:3px;vertical-align:-1px;margin-right:6px}
 
-/* tab 2: master-detail */
-.md{display:grid;grid-template-columns:300px 1fr;gap:24px;align-items:start}
-.exl{padding:8px}
-.exl .pt{padding:12px 12px 8px}
-.exi{display:block;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:10px 12px 10px 14px;cursor:pointer;position:relative;color:var(--soft)}
-.exi b{display:block;font-weight:600;font-size:14px;color:var(--ink);line-height:1.35}
-.exi span{display:block;font-size:12.5px;color:var(--dim);margin-top:1px;line-height:1.4}
-.exi:hover{background:var(--raised)}
-.exi.on{background:var(--raised)}
-.exi.on::before{content:"";position:absolute;left:4px;top:12px;bottom:12px;width:3px;border-radius:2px;background:var(--acc)}
-.exi:disabled{opacity:.45;cursor:default}
-.dpanel{min-height:460px}
-.dcol{display:grid;gap:16px}
-.ctl{padding:20px 24px}
-.ctlh{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
-.ctlh .muted{font-size:12.5px}
-.cgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.3fr) auto auto;gap:0 16px;align-items:end}
-.cgrid .field{margin-top:12px}
-.ctl #econ{margin-top:10px}
+/* tab 2: inputs | answer */
+.try{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:-8px 0 20px}
+.try .chips{margin-top:0}
+.md{display:grid;grid-template-columns:340px 1fr;gap:20px;align-items:start}
+.ctl{position:sticky;top:80px;padding:4px 22px 22px}
+.ctl .field{margin-top:18px}
+.econ{font-size:12.5px;color:var(--dim);margin-top:6px}
+.pair{display:flex;gap:16px;flex-wrap:wrap}
 .step{display:inline-flex;align-items:center;height:38px;border:1px solid var(--line2);border-radius:8px;background:var(--bg);overflow:hidden}
-.step button{width:34px;height:100%;background:none;border:0;color:var(--soft);cursor:pointer;font-size:17px}
+.step button{width:36px;height:100%;background:none;border:0;color:var(--soft);cursor:pointer;font-size:17px}
 .step button:hover{color:var(--ink);background:var(--raised)}
 .step button:disabled{opacity:.35;cursor:default;background:none}
-.step b{min-width:58px;text-align:center;font-weight:600;font-size:14px}
+.step b{min-width:60px;text-align:center;font-weight:600;font-size:14.5px}
+.seg button{height:30px}
+.hview{display:flex;align-items:flex-end;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+.hview b{font-size:14px;font-weight:600;white-space:nowrap}
 .chip.on{border-color:var(--ink);color:var(--ink);background:var(--raised)}
-.hrow{display:flex;align-items:center;gap:14px;margin-top:14px;flex-wrap:wrap}
-.hadd{display:flex;align-items:center;gap:8px;margin-left:auto;flex-wrap:wrap}
+.adds{display:flex;gap:8px;flex-wrap:wrap}
 .btn.sm{height:30px;padding:0 10px;font-size:13px}
+.ans{position:relative;padding:26px 28px 28px;min-height:520px}
+.runt{position:absolute;top:26px;right:28px;font-size:12px;color:var(--dim)}
 #verdict{transition:opacity .15s}
-#verdict.busy{opacity:.45}
+#verdict.busy{opacity:.4}
 .empty{color:var(--dim);font-size:14px;padding:8px 0;display:flex;align-items:center;gap:10px}
-.ctx{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
-.ctx .q{font-size:17px;font-weight:600;letter-spacing:-.01em}
-.ctx .pill{font-size:12px;color:var(--soft);border:1px solid var(--line2);border-radius:6px;padding:1px 7px}
-.ctx .pr{font-size:13px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:420px}
-.verdict{display:grid;grid-template-columns:1.3fr 1fr;gap:12px;margin-top:20px}
-.vt{border:1px solid var(--line);border-radius:10px;padding:18px 20px;background:var(--bg)}
-.vt.new{border-color:color-mix(in srgb,var(--acc) 45%,var(--line));background:var(--accBg)}
-.vt .who{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--soft)}
-.vt .who code{font:500 11.5px Inter,Arial,sans-serif;color:var(--acc);background:var(--accBg);border-radius:5px;padding:1px 6px}
-.vt.old .who code{color:var(--dim);background:var(--raised)}
-.vt .what{font-size:26px;font-weight:600;letter-spacing:-.022em;line-height:1.2;margin-top:8px}
-.vt.old .what{font-size:20px;color:var(--soft);margin-top:10px}
-.vt .bid{font-size:14px;color:var(--soft);margin-top:6px;font-variant-numeric:tabular-nums}
-.plain{font-size:15.5px;line-height:1.65;max-width:760px;margin-top:24px}
-.plain p+p{margin-top:6px}
-.plain .sub{color:var(--soft)}
-.plain b{font-weight:600}
-.evh{display:flex;justify-content:space-between;align-items:baseline;margin-top:28px}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);margin-top:20px;border:1px solid var(--line);border-radius:10px}
+.who{font-size:13px;color:var(--soft)}
+.who i{font-style:normal;color:var(--dim);margin-left:6px}
+.what{font-size:36px;font-weight:600;letter-spacing:-.028em;line-height:1.12;margin-top:6px}
+.bidc{font-size:20px;font-weight:500;color:var(--ink);margin-top:6px;font-variant-numeric:tabular-nums}
+.why1{font-size:15.5px;color:var(--soft);margin-top:14px}
+.oldr{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-top:22px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:14px}
+.oldr .lab{min-width:76px}
+.oldr b{font-weight:600;color:var(--soft)}
+.oldr .tn{color:var(--dim)}
+.oldr .r{color:var(--dim);margin-left:auto;font-size:13px}
+.evh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:28px}
+.lgd2{font-size:12.5px;color:var(--dim)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:22px;border:1px solid var(--line);border-radius:10px}
 .stats>div{padding:14px 16px}
 .stats>div+div{border-left:1px solid var(--line)}
-.stats b{display:block;font-size:18px;font-weight:600;letter-spacing:-.015em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.stats b{display:block;font-size:20px;font-weight:600;letter-spacing:-.015em;white-space:nowrap;font-variant-numeric:tabular-nums}
 .stats span{display:block;font-size:12.5px;color:var(--dim);margin-top:2px;line-height:1.4}
 .kv{display:grid;grid-template-columns:repeat(4,1fr);gap:20px 24px}
 .kv b{display:block;font-size:17px;white-space:nowrap;font-weight:600;letter-spacing:-.015em;font-variant-numeric:tabular-nums}
@@ -191,9 +178,6 @@ details.dx>.body{padding:4px 24px 24px}
 .dec .ac{font-size:16px;line-height:1.3;font-weight:600;letter-spacing:-.01em;margin-top:6px}
 .dec .ac.wait{color:var(--dim)}
 .dec .bd{font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums;margin-top:2px}
-.dec .rc{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px}
-.dec .rc i{font-style:normal;font-size:11px;border-radius:5px;background:var(--raised);padding:1px 6px;color:var(--soft)}
-.dec .ex{font-size:12.5px;color:var(--dim);margin-top:10px;line-height:1.5}
 .why{margin-top:20px}
 .why ul{margin:8px 0 0;padding-left:18px}
 .why li{margin:4px 0;color:var(--soft);font-size:14px}
@@ -260,9 +244,9 @@ footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
 .dfctl{display:flex;gap:8px}
 
 @media (max-width:1280px){.status .txt{display:none}header .wrap{grid-template-columns:auto 1fr auto}nav.tabs{justify-self:center}}
-@media (max-width:1100px){.cgrid{grid-template-columns:1fr 1fr}.md{grid-template-columns:1fr}.exl{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:4px}.exl .pt{grid-column:1/-1}.dpanel{min-height:0}
+@media (max-width:1100px){.md{grid-template-columns:1fr}.ctl{position:static}.ans{min-height:0}
   .c3,.c4,.c5,.c6,.c7,.c8,.c9{grid-column:span 12}.dec,.kv{grid-template-columns:repeat(2,1fr)}.stage{grid-template-columns:1fr;gap:12px}.runs{grid-template-columns:1fr 1fr}.runbox{grid-column:1/-1;padding:0}.kpis{grid-template-columns:repeat(2,1fr)}}
-@media (max-width:820px){.cgrid{grid-template-columns:1fr}.hadd{margin-left:0}.wrap{padding:0 20px}.brand b,.brand .tag{display:none}header .wrap{gap:12px}nav.tabs{justify-self:stretch}.verdict,.runs,.kpis.k3{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.stats>div:nth-child(3){border-left:0}.stats>div:nth-child(n+3){border-top:1px solid var(--line)}.dfbar{grid-template-columns:1fr}.toolbar .inp{width:100%}.panel{padding:18px}.scroll{margin:0 -18px -18px;padding:0 18px}}
+@media (max-width:820px){.what{font-size:28px}.stats{grid-template-columns:1fr}.stats>div+div{border-left:0;border-top:1px solid var(--line)}.wrap{padding:0 20px}.brand b,.brand .tag{display:none}header .wrap{gap:12px}nav.tabs{justify-self:stretch}.runs,.kpis.k3{grid-template-columns:1fr}.dfbar{grid-template-columns:1fr}.toolbar .inp{width:100%}.panel{padding:18px}.scroll{margin:0 -18px -18px;padding:0 18px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 <script>try{const m=localStorage.getItem('ppc-mode');if(m==='light'||m==='dark')document.documentElement.dataset.mode=m}catch(e){}</script>
@@ -287,8 +271,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
 
 <!-- ======================= data ======================= -->
 <section class="view on" id="v-data">
-  <div class="ph"><h1>From raw data to a bid decision</h1>
-    <p>Seven steps, with the real counts from this project: load, clean, build features, transform, split, train, and use.</p></div>
+  <div class="ph"><h1>From raw data to a bid decision</h1></div>
   <div class="panel">
     <div class="dfbar">
       <div><p class="dfn tn" id="dfn">Step 1 of 7</p><p class="dft" id="dft"></p><p class="dfd" id="dfd"></p></div>
@@ -300,100 +283,87 @@ footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
     </div>
     <svg id="dflow" width="100%" style="display:block;margin-top:28px;overflow:visible;aspect-ratio:1600/560"></svg>
   </div>
-  <p class="note" style="margin-top:16px">Ad performance is simulated; search and product text is real (Amazon ESCI, Apache-2.0). Use the arrow keys to move between steps.</p>
+  <p class="note" style="margin-top:16px">Ad data is simulated; search and product text is real (Amazon ESCI). Arrow keys step through.</p>
 </section>
 
 <!-- ======================= search term ======================= -->
 <section class="view" id="v-score">
-  <div class="ph"><h1>Should this bid change?</h1>
-    <p>Start from an example, then change any input. The engine forecasts how often a click becomes a sale, measures how sure it is, and decides again straight away. The new rules are shown next to the old ones.</p></div>
-
+  <div class="ph"><h1>Should this bid change?</h1></div>
+  <div class="try"><span class="lab">Examples</span><div class="chips" id="presets"></div></div>
   <div class="md">
-    <div class="panel exl" id="presets"></div>
-    <div class="dcol">
-      <div class="panel ctl" id="ctl">
-        <div class="ctlh"><p class="pt">Inputs</p><span class="muted tn" id="runt"></span></div>
-        <div class="cgrid">
-          <label class="field"><span class="lab">Product</span><select class="inp" id="prod"></select></label>
-          <label class="field"><span class="lab">Search term</span><select class="inp" id="term"></select></label>
-          <div class="field"><span class="lab">Current bid</span><div class="step" id="bidst"><button data-d="-1" aria-label="Lower the bid by 10 cents">−</button><b class="tn" id="bidv">$1.20</b><button data-d="1" aria-label="Raise the bid by 10 cents">+</button></div></div>
-          <div class="field"><span class="lab">Match type</span><div class="seg" id="mt"><button data-m="auto" class="on">Auto</button><button data-m="exact">Exact</button></div></div>
-        </div>
-        <p class="note" id="econ"></p>
-        <div class="field"><span class="lab">Last eight weeks</span><div class="chips hp" id="hp"></div></div>
-        <div class="hrow"><svg id="hspark" width="176" height="40" aria-hidden="true"></svg><span class="note tn" id="hsum"></span>
-          <div class="hadd"><span class="lab">Add a week</span><button class="btn ghost sm" data-add="0">5 clicks, no sale</button><button class="btn ghost sm" data-add="1">5 clicks, 1 sale</button></div></div>
+    <div class="panel ctl" id="ctl">
+      <label class="field"><span class="lab">Product</span><select class="inp" id="prod"></select></label>
+      <p class="econ tn" id="econ"></p>
+      <label class="field"><span class="lab">Search term</span><select class="inp" id="term"></select></label>
+      <div class="pair">
+        <div class="field"><span class="lab">Bid</span><div class="step" id="bidst"><button data-d="-1" aria-label="Lower the bid by 10 cents">−</button><b class="tn" id="bidv">$1.20</b><button data-d="1" aria-label="Raise the bid by 10 cents">+</button></div></div>
+        <div class="field"><span class="lab">Match</span><div class="seg" id="mt"><button data-m="auto" class="on">Auto</button><button data-m="exact">Exact</button></div></div>
       </div>
-      <div class="panel dpanel"><div id="verdict"><p class="empty">Pick an example on the left.</p></div></div>
+      <div class="field"><span class="lab">Last 8 weeks</span>
+        <div class="hview"><svg id="hspark" width="150" height="40" aria-hidden="true"></svg><b class="tn" id="hsum"></b></div>
+        <div class="chips" id="hp"></div></div>
+      <div class="field"><span class="lab">Add a week</span>
+        <div class="adds"><button class="btn ghost sm" data-add="0">5 clicks, no sale</button><button class="btn ghost sm" data-add="1">5 clicks, 1 sale</button></div></div>
+    </div>
+    <div class="panel ans"><span class="runt tn" id="runt"></span>
+      <div id="verdict"><p class="empty">Pick an example.</p></div>
+      <div id="evow" hidden><div class="evh"><p class="pt">As weeks were added</p><p class="lgd2">Bar: likely sale rate. Dashed: break-even.</p></div><svg id="evo" width="100%" height="186" style="display:block;margin-top:14px;overflow:visible"></svg></div>
     </div>
   </div>
 
-  <details class="dx" id="how"><summary><b>How it decided</b><span>Relevance, history, forecast, profit per click, rules</span><svg class="ico" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
+  <details class="dx" id="how"><summary><b>How it decided</b><svg class="ico" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
     <div class="body">
-      <div class="stage"><div class="sh"><div class="hd"><span class="n">1</span><h3>Relevance</h3><span class="tm" id="t0"></span></div><p>Is the search about this product? A small language model (MiniLM) compares their meaning.</p></div>
+      <div class="stage"><div class="sh"><div class="hd"><span class="n">1</span><h3>Relevance</h3><span class="tm" id="t0"></span></div><p>Is the search about this product?</p></div>
         <div class="sb" id="s0"></div></div>
-      <div class="stage"><div class="sh"><div class="hd"><span class="n">2</span><h3>History</h3><span class="tm" id="t1"></span></div><p>The last eight weeks, plus what is typical for this product. Only past weeks are used.</p></div>
+      <div class="stage"><div class="sh"><div class="hd"><span class="n">2</span><h3>History</h3><span class="tm" id="t1"></span></div><p>Past weeks only.</p></div>
         <div class="sb" id="s1"></div></div>
-      <div class="stage"><div class="sh"><div class="hd"><span class="n">3</span><h3>Forecast</h3><span class="tm" id="t2"></span></div><p>How often a click turns into a sale next week. The engine uses M3 and its 80% range.</p></div>
+      <div class="stage"><div class="sh"><div class="hd"><span class="n">3</span><h3>Forecast</h3><span class="tm" id="t2"></span></div><p>Sale rate next week, M3 with its 80% range.</p></div>
         <div class="sb" id="s2"></div></div>
-      <div class="stage"><div class="sh"><div class="hd"><span class="n">4</span><h3>Profit per click</h3><span class="tm" id="t3"></span></div><p>Expected profit of one click at the low, middle and high end of that range.</p></div>
+      <div class="stage"><div class="sh"><div class="hd"><span class="n">4</span><h3>Profit per click</h3><span class="tm" id="t3"></span></div><p>At the low, middle and high estimate.</p></div>
         <div class="sb" id="s3"></div></div>
-      <div class="stage"><div class="sh"><div class="hd"><span class="n">5</span><h3>Rules</h3><span class="tm" id="t4"></span></div><p>Four rule sets read the same numbers. Bids stay within $0.20 to $4.00 and move at most +20% or −30% a week.</p></div>
+      <div class="stage"><div class="sh"><div class="hd"><span class="n">5</span><h3>Rules</h3><span class="tm" id="t4"></span></div><p>Four rule sets, same numbers.</p></div>
         <div class="sb" id="s4"></div></div>
     </div>
-  </details>
-
-  <details class="dx" id="lab"><summary><b>Add weeks of data</b><span>See when each rule set becomes willing to act</span><svg class="ico" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
-    <div class="body"><div class="g12">
-      <div class="c4">
-        <p class="note">Set the true conversion rate (hidden from the engine), then add weeks one at a time. Sales are drawn at random from that rate and the term is decided again.</p>
-        <label class="field"><span class="lab">True conversion rate <b id="tcv" class="tn" style="color:var(--ink)"></b>, break-even is about 11% at a $1.20 bid</span><input id="tc" type="range" min="0" max="0.3" step="0.005" value="0.03" style="width:100%"></label>
-        <label class="field"><span class="lab">Clicks per week</span><input class="inp tn" id="cpw" type="number" min="1" max="60" value="4" style="max-width:140px"></label>
-        <div style="display:flex;gap:8px;margin-top:20px"><button class="btn" id="addw">Add a week</button><button class="btn ghost" id="reset">Start from zero</button></div>
-      </div>
-      <div class="c8"><svg id="evo" width="100%" height="200" style="display:block;overflow:visible"></svg></div>
-    </div></div>
   </details>
 </section>
 
 <!-- ======================= account ======================= -->
 <section class="view" id="v-account">
-  <div class="ph"><h1>Next week, across the account</h1>
-    <p>Every active search term in the simulated store, decided by the old and the new rules from the same forecasts.</p></div>
+  <div class="ph"><h1>Next week, across the account</h1></div>
   <div class="kpis" id="akpi"></div>
   <div class="g12" style="margin-top:16px">
-    <div class="c7 panel"><p class="pt">What each rule set does</p><p class="ps">Share of all terms by decision. Hover a segment for its count.</p>
+    <div class="c7 panel"><p class="pt">Decisions by rule set</p>
       <svg id="amix" width="100%" height="128" style="display:block;margin-top:20px;overflow:visible"></svg><div class="lgd" id="amixl" style="margin-top:8px"></div></div>
-    <div class="c5 panel"><p class="pt">The biggest changes</p><p class="ps">Terms whose decision changes from the old rules to the new ones.</p><div id="achg"></div></div>
+    <div class="c5 panel"><p class="pt">Biggest changes, old to new</p><div id="achg"></div></div>
   </div>
   <div class="panel" style="margin-top:16px">
-    <div class="toolbar"><div><p class="pt">Search terms</p><p class="ps">Open a term to see how it was decided.</p></div>
+    <div class="toolbar"><div><p class="pt">Terms that change</p></div>
       <span class="muted tn" id="acount" style="font-size:13px;margin-left:auto"></span></div>
     <div class="toolbar" style="margin-top:16px"><input class="inp" id="aq" placeholder="Search terms or products" aria-label="Search terms or products">
-      <label class="check"><input type="checkbox" id="aall"> Include terms that do not change</label></div>
+      <label class="check"><input type="checkbox" id="aall"> Show unchanged terms</label></div>
     <div class="scroll" style="margin-top:12px"><table class="tbl" id="atbl"></table></div>
   </div>
-  <details class="dx" id="amatd"><summary><b>Full comparison</b><span>Every pair of old and new decisions</span><svg class="ico" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
+  <details class="dx" id="amatd"><summary><b>Full comparison</b><svg class="ico" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
     <div class="body" id="amat"></div></details>
 </section>
 
 <!-- ======================= profit test ======================= -->
 <section class="view" id="v-sim">
   <div class="ph"><h1>Does it make more money?</h1>
-    <p>A simulated store knows each term’s true conversion rate, which a real account never reveals. Every rule set runs the same four weeks, and we count real profit and wrong decisions.</p></div>
+    <p>Simulated stores, where the true conversion rates are known.</p></div>
   <div class="runs">
-    <button class="card" data-sp="quick"><b>Quick check</b><span>One simulated store, run live</span><span class="t">About 5 seconds</span></button>
-    <button class="card" data-sp="confirm"><b>Full test</b><span>20 simulated stores, the test in the slides</span><span class="t">About 1 minute</span></button>
+    <button class="card" data-sp="quick"><b>Quick check</b><span>1 store, live</span><span class="t">About 5 s</span></button>
+    <button class="card" data-sp="confirm"><b>Full test</b><span>20 stores, as in the slides</span><span class="t">About 1 min</span></button>
     <div class="runbox"><div class="top"><button class="btn ghost" id="scancel" disabled hidden>Cancel</button><p class="note tn" id="sstat">Not started.</p></div>
       <div class="prog"><i id="sbar" style="width:0"></i></div></div>
   </div>
   <div class="kpis" id="sverdict" style="margin-top:16px"></div>
   <div class="panel" style="margin-top:16px">
     <p class="pt" id="sttl">Profit per store over four weeks</p>
-    <p class="ps">Each dot is one store and the tick is the average. Perfect knowledge is the ceiling. The two rule sets just above the new rules earn a little more but make about four times as many wrong decisions.</p>
+    <p class="ps">Dot: one store. Tick: average.</p>
     <svg id="sstrip" width="100%" height="420" style="display:block;margin-top:20px;overflow:visible"></svg>
   </div>
-  <details class="dx" id="sadv"><summary><b>Statistics and settings</b><span>Wrong decisions, paired tests, all averages, other scenarios</span><svg class="ico" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
+  <details class="dx" id="sadv"><summary><b>Statistics and settings</b><svg class="ico" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></summary>
     <div class="body"><div class="g12">
       <div class="c3">
         <label class="field" style="margin-top:0"><span class="lab">Scenario</span><select class="inp" id="scen">
@@ -407,15 +377,15 @@ footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
       <div class="c9">
         <div class="g12">
           <div class="c6"><p class="pt">Profit against wrong decisions</p><p class="ps">Up and to the left is better.</p><svg id="sscat" width="100%" height="330" style="display:block;margin-top:16px;overflow:visible"></svg></div>
-          <div class="c6"><p class="pt">Paired test: v2_safe minus each rule set</p><p class="ps">Bootstrap 95% CI, Wilcoxon signed-rank, Holm correction. Needs two or more stores.</p><div id="spair" style="margin-top:12px"></div></div>
+          <div class="c6"><p class="pt">Paired test: v2_safe minus each rule set</p><p class="ps">95% CI, Wilcoxon, Holm. Needs 2+ stores.</p><div id="spair" style="margin-top:12px"></div></div>
         </div>
-        <div style="margin-top:32px"><p class="pt">All averages, this run against the committed test</p><p class="ps">Committed: reports/tables/engine_v2_confirm_base_means.csv, seeds 3000–3019. Dollars can differ slightly on another machine because generated data files are rebuilt locally.</p><div id="smeans" style="margin-top:12px;overflow-x:auto"></div></div>
+        <div style="margin-top:32px"><p class="pt">All averages</p><p class="ps">Grey columns: the committed 20-store test.</p><div id="smeans" style="margin-top:12px;overflow-x:auto"></div></div>
       </div>
     </div></div>
   </details>
 </section>
 </main>
-<footer><div class="wrap"><span>Results come from a simulated store: scenario estimates, not real-world gains.</span><span id="fmeta" class="tn"></span></div></footer>
+<footer><div class="wrap"><span>Simulated store: estimates, not real-world gains.</span><span id="fmeta" class="tn"></span></div></footer>
 
 <script src="dataflow.js"></script>
 <script>
@@ -460,13 +430,13 @@ const S = { meta: null, prods: {}, mt: 'auto', bid: 1.2, weeks: [], last: null, 
 
 /* ================= search term ================= */
 const PRESETS = [
-  { t: 'Few clicks, clearly losing', d: '3 clicks, no sales, expensive bid', term: 'iphone 11 clear case', bid: 1.2, mt: 'auto', w: [0, 0, 0, 0, 0, 0, 0, [3, 0]] },
-  { t: 'Few clicks, unclear', d: '8 clicks and 1 sale', term: 'iphone 11 phone case', bid: 1.2, mt: 'auto', w: [0, 0, 0, 0, 0, 0, 0, [8, 1]] },
+  { t: 'Few clicks, losing', d: '3 clicks, no sales, expensive bid', term: 'iphone 11 clear case', bid: 1.2, mt: 'auto', w: [0, 0, 0, 0, 0, 0, 0, [3, 0]] },
+  { t: 'Unclear', d: '8 clicks and 1 sale', term: 'iphone 11 phone case', bid: 1.2, mt: 'auto', w: [0, 0, 0, 0, 0, 0, 0, [8, 1]] },
   { t: 'Two lucky clicks', d: '1 sale from 2 clicks looks great', term: 'iphone 11 case', bid: 0.6, mt: 'auto', w: [0, 0, 0, 0, 0, 0, [1, 1], [1, 0]] },
   { t: 'Unrelated search', d: '“garden hose nozzle” on a phone case', term: 'garden hose nozzle', bid: 1.2, mt: 'auto', w: Array(8).fill([2, 0]) },
   { t: 'Losing for weeks', d: '32 clicks and not a single sale', term: 'iphone 11 pro max case', bid: 1.2, mt: 'auto', w: Array(8).fill([4, 0]) },
   { t: 'Proven winner', d: 'Steady sales at a cheap bid', term: 'clear iphone 11 case shockproof', bid: 0.5, mt: 'auto', w: Array(8).fill([25, 4]) },
-  { t: 'Profitable, bid too low', d: 'An exact keyword that could win more', term: 'iphone 11 case clear', bid: 0.4, mt: 'exact', w: Array(8).fill([20, 4]) },
+  { t: 'Bid too low', d: 'An exact keyword that could win more', term: 'iphone 11 case clear', bid: 0.4, mt: 'exact', w: Array(8).fill([20, 4]) },
 ];
 const PRESET_PRODUCT = 'B07W4FMQ5Y';
 /* history patterns: fixed inputs that cover the cases the engine treats differently */
@@ -481,7 +451,7 @@ const asWeeks = arr => arr.map(w => Array.isArray(w) ? { clicks: w[0], orders: w
 const sameWeeks = (a, b) => a.length === b.length && a.every((w, i) => w.clicks === b[i].clicks && w.orders === b[i].orders);
 $('#hp').innerHTML = HP.map((h, i) => `<button class="chip" data-h="${i}">${h.t}</button>`).join('');
 const drawSpark = () => {
-  const s = $('#hspark'); s.innerHTML = ''; const mx = Math.max(1, ...S.weeks.map(w => w.clicks)), bw = 22;
+  const s = $('#hspark'); s.innerHTML = ''; const mx = Math.max(1, ...S.weeks.map(w => w.clicks)), bw = 19;
   S.weeks.forEach((w, i) => { const ch = 32 * w.clicks / mx, oh = 32 * w.orders / mx;
     sv('rect', { x: i * bw, y: 36 - Math.max(1, ch), width: bw - 6, height: Math.max(1, ch), rx: 2, fill: 'var(--line2)' }, s);
     if (w.orders) sv('rect', { x: i * bw, y: 36 - oh, width: bw - 6, height: Math.max(2, oh), rx: 2, fill: 'var(--ink)' }, s); });
@@ -495,7 +465,7 @@ const syncHist = () => {
 const setWeeks = arr => { S.weeks = asWeeks(arr); syncHist(); };
 const setMT = m => { S.mt = m; $$('#mt button').forEach(b => b.classList.toggle('on', b.dataset.m === m)); };
 const setBid = v => { S.bid = Math.round(Math.min(4, Math.max(0.2, v)) * 100) / 100; $('#bidv').textContent = usd(S.bid); const [dn, up] = $$('#bidst button'); dn.disabled = S.bid <= 0.2; up.disabled = S.bid >= 4; };
-const renderEcon = () => { const p = S.prods[$('#prod').value]; if (!p) return; $('#econ').innerHTML = `Price ${usd(p.price)}, cost ${usd(p.cogs)}, fees ${usd(p.referral_fee + p.fba_fee)}. <b style="color:var(--ink)">Contribution ${usd(p.contribution)}</b> per sale, break-even ACOS ${pct(p.breakeven_acos, 0)}.`; };
+const renderEcon = () => { const p = S.prods[$('#prod').value]; if (!p) return; $('#econ').textContent = `Earns ${usd(p.contribution)} a sale, price ${usd(p.price)}`; };
 const ESCI = { E: 'Exact match', S: 'Substitute', C: 'Complement', I: 'Irrelevant' };
 /* fill the search-term list with the product's real searches (ESCI-labelled); keep `want` selected, adding it if it is not one of them */
 const loadExamples = async want => {
@@ -507,20 +477,24 @@ const loadExamples = async want => {
   if (want) $('#term').value = want;
 };
 const presetsEl = $('#presets');
-presetsEl.innerHTML = '<p class="pt">Examples</p>' + PRESETS.map((p, i) => `<button class="exi" data-i="${i}"><b>${p.t}</b><span>${p.d}</span></button>`).join('');
-const presetBtns = () => $$('.exi[data-i]', presetsEl);
+presetsEl.innerHTML = PRESETS.map((p, i) => `<button class="chip" data-i="${i}" title="${esc(p.d)}">${p.t}</button>`).join('');
+const presetBtns = () => $$('.chip[data-i]', presetsEl);
 presetBtns().forEach(b => b.onclick = () => applyPreset(+b.dataset.i, true));
 const edited = () => { presetBtns().forEach(b => b.classList.remove('on')); S.evo = []; drawEvo(); scheduleScore(); };
-$('#prod').onchange = async () => { renderEcon(); await loadExamples(); edited(); };
+$('#prod').onchange = async () => { pending(); renderEcon(); await loadExamples(); edited(); };
 $('#term').onchange = edited;
 $$('#bidst button').forEach(b => b.onclick = () => { setBid(S.bid + 0.1 * +b.dataset.d); edited(); });
 $$('#mt button').forEach(b => b.onclick = () => { if (S.mt === b.dataset.m) return; setMT(b.dataset.m); edited(); });
 $$('#hp .chip').forEach(c => c.onclick = () => { setWeeks(HP[+c.dataset.h].w); edited(); });
-$$('[data-add]').forEach(b => b.onclick = () => { S.weeks = [...S.weeks.slice(1), { clicks: 5, orders: +b.dataset.add }]; syncHist(); edited(); });
+/* adding weeks keeps a trail of decisions, drawn under the answer */
+$$('[data-add]').forEach(b => b.onclick = () => { if ($('#verdict').classList.contains('busy')) return; if (!S.evo.length && S.last) S.evo.push(evoPoint(S.last));
+  S.weeks = [...S.weeks.slice(1), { clicks: 5, orders: +b.dataset.add }]; syncHist(); presetBtns().forEach(x => x.classList.remove('on'));
+  clearTimeout(scoreT); $('#verdict').classList.add('busy'); runScore(true); });
 let scoreT = null;
-const scheduleScore = () => { clearTimeout(scoreT); $('#verdict').classList.add('busy'); $('#runt').textContent = 'Deciding…'; scoreT = setTimeout(() => runScore(false, true), 180); };
+const pending = () => { $('#verdict').classList.add('busy'); $('#runt').textContent = 'Deciding…'; };
+const scheduleScore = () => { clearTimeout(scoreT); pending(); scoreT = setTimeout(() => runScore(false, true), 180); };
 const applyPreset = async (i, run) => {
-  const p = PRESETS[i]; presetBtns().forEach(b => b.classList.toggle('on', +b.dataset.i === i));
+  const p = PRESETS[i]; presetBtns().forEach(b => b.classList.toggle('on', +b.dataset.i === i)); if (S.last) pending(); clearTimeout(scoreT);
   $('#prod').value = PRESET_PRODUCT; renderEcon();
   await loadExamples(p.term); setBid(p.bid); setMT(p.mt); setWeeks(p.w); S.evo = []; drawEvo();
   if (run) runScore(false, !!S.last);
@@ -531,7 +505,7 @@ let runSeq = 0;
 const runScore = async (fromEvo = false, soft = false) => {
   const seq = ++runSeq;
   const body = { product_id: $('#prod').value, term: $('#term').value || 'search term', bid: S.bid, weeks: S.weeks, match_type: S.mt };
-  $('#addw').disabled = true; $('#runt').textContent = 'Deciding…';
+  $('#runt').textContent = 'Deciding…';
   if (fromEvo || soft) $('#verdict').classList.add('busy'); else clearStages();
   const t0 = performance.now();
   try {
@@ -542,7 +516,6 @@ const runScore = async (fromEvo = false, soft = false) => {
     if (fromEvo) { S.evo.push(evoPoint(r)); drawEvo(); }
     loadScorers(body.product_id, body.term);
   } catch (e) { if (seq === runSeq) { $('#verdict').classList.remove('busy'); $('#runt').textContent = ''; $('#verdict').innerHTML = `<p class="err">${esc(e.message)}</p>`; } }
-  finally { if (seq === runSeq) $('#addw').disabled = false; }
 };
 
 const ms = s => s < 1 ? `${Math.round(s * 1000)} ms` : `${s.toFixed(1)} s`;
@@ -556,10 +529,8 @@ const renderStages = (r, quiet) => {
 /* stage 1 */
 const st0 = (r, el) => {
   const R = r.relevance;
-  el.innerHTML = `<div style="display:grid;grid-template-columns:1fr auto;gap:24px;align-items:end"><div><p class="lab">Search term</p><p style="font-size:17px;font-weight:600;margin-top:2px">“${esc(r.term)}”</p></div>
-    <div style="text-align:right"><p class="lab">Calibrated relevance</p><p class="tn" style="font-size:24px;font-weight:600;letter-spacing:-.02em">${R.score.toFixed(3)}</p></div></div>
-    <svg width="100%" height="62" style="display:block;margin-top:12px;overflow:visible" id="relbar"></svg>
-    <p class="note" style="margin-top:8px">Cosine similarity ${R.cosine.toFixed(3)} between the term and the product text, turned into a probability of “relevant” by a calibrator fitted on ESCI validation data. ${R.relevant ? '<b style="color:var(--ink)">Relevant</b>: above the threshold.' : '<b style="color:var(--ink)">Not relevant</b>: below the threshold, so the new rules may stop ads for it after 15 clicks if it also loses money.'}</p>
+  el.innerHTML = `<p class="tn" style="font-size:24px;font-weight:600;letter-spacing:-.02em">${R.score.toFixed(3)} <span style="font-size:14px;font-weight:500;color:var(--soft);letter-spacing:0">${R.relevant ? 'relevant' : 'not relevant'}</span></p>
+    <svg width="100%" height="62" style="display:block;margin-top:8px;overflow:visible" id="relbar"></svg>
     <div id="scorers" class="note" style="margin-top:16px;display:flex;align-items:center;gap:10px"><span class="spin"></span>Comparing with TF-IDF and BM25…</div>`;
   const s = $('#relbar', el), ww = W(s), x = v => v * ww;
   sv('rect', { x: 0, y: 22, width: ww, height: 8, rx: 4, fill: 'var(--line)' }, s);
@@ -573,7 +544,7 @@ const loadScorers = async (pid, term) => {
     const el = $('#scorers'); if (!el) return; el.style.display = 'block';
     const nm = { R1_tfidf: 'TF-IDF', R2_bm25: 'BM25', R3_minilm: 'MiniLM (used)' };
     el.innerHTML = `<table class="tbl" style="max-width:560px"><thead><tr><th>Scorer</th><th>Raw score</th><th>Calibrated</th><th>Threshold</th><th>Verdict</th></tr></thead><tbody>${R.scorers.map(s => `<tr class="${s.id === 'R3_minilm' ? 'k' : ''}"><td>${nm[s.id]}</td><td>${s.raw.toFixed(3)}</td><td>${s.prob.toFixed(3)}</td><td>${s.threshold.toFixed(4)}</td><td>${s.relevant ? 'relevant' : 'not relevant'}</td></tr>`).join('')}</tbody></table>
-      <p class="note" style="margin-top:8px">ESCI test macro-F1: TF-IDF 0.583, BM25 0.578, MiniLM 0.609. Word overlap misses searches that mean the same thing in different words.</p>`;
+      <p class="note" style="margin-top:8px">Test macro-F1: TF-IDF 0.583, BM25 0.578, MiniLM 0.609.</p>`;
   } catch (e) { const el = $('#scorers'); if (el) el.textContent = 'Scorer comparison unavailable: ' + e.message; }
 };
 
@@ -581,14 +552,10 @@ const loadScorers = async (pid, term) => {
 const st1 = (r, el) => {
   const F = r.features, H = r.history;
   el.innerHTML = `<div class="kv">
-    <div><b>${F.clicks_8 ?? 0} / ${F.orders_8 ?? 0}</b><span>clicks / sales, last 8 weeks</span></div>
-    <div><b>${F.clicks_8 ? pct(F.orders_8 / F.clicks_8) : '–'}</b><span>conversion so far</span></div>
-    <div><b>${pct(F.prod_cvr_8)}</b><span>conversion of the whole product</span></div>
-    <div><b>${F.cpc_8 != null ? usd(F.cpc_8) : '–'}</b><span>average cost per click</span></div>
-    <div><b>${F.eb_alpha?.toFixed(1)} / ${F.eb_beta?.toFixed(1)}</b><span>product prior, Beta(α, β)</span></div>
-    <div><b>${pct(F.eb_mean)}</b><span>rate after blending with the prior</span></div>
-    <div><b>${F.term_age_weeks ?? '–'}</b><span>weeks since first click</span></div>
-    <div><b>${F.relevance_score?.toFixed(3)}</b><span>relevance, from step 1</span></div></div>
+    <div><b>${F.clicks_8 ?? 0} / ${F.orders_8 ?? 0}</b><span>clicks / sales</span></div>
+    <div><b>${F.clicks_8 ? pct(F.orders_8 / F.clicks_8) : '–'}</b><span>sale rate so far</span></div>
+    <div><b>${pct(F.prod_cvr_8)}</b><span>product average</span></div>
+    <div><b>${pct(F.eb_mean)}</b><span>blended with the product</span></div></div>
     <svg width="100%" height="96" id="hbar" style="display:block;margin-top:24px;overflow:visible"></svg>`;
   const s = $('#hbar', el), ww = W(s), n = H.length, bw = ww / 8, mx = Math.max(1, ...H.map(h => h.clicks));
   H.forEach((h, i) => { const x = (8 - n + i) * bw, ch = 56 * h.clicks / mx, oh = 56 * h.orders / mx;
@@ -596,7 +563,6 @@ const st1 = (r, el) => {
     if (h.orders) { const b = sv('rect', { x: x + 6, y: 60 - oh, width: bw - 12, height: oh, rx: 3, fill: 'var(--acc)' }, s); GROW(b, 200 + i * 40, '50% 100%'); }
     tx(s, x + bw / 2, 78, `${h.clicks} / ${h.orders}`, 'lbl', 'middle'); });
   sv('line', { x1: 0, x2: ww, y1: 60, y2: 60, class: 'ax2' }, s);
-  tx(s, 0, 96, 'Weekly clicks (grey) and sales (dark), oldest first', 'lbl');
 };
 
 /* stage 3 */
@@ -604,7 +570,7 @@ const st2 = (r, el) => {
   const Fc = r.forecast, E = r.economics, F = r.features;
   const raw = F.clicks_8 ? F.orders_8 / F.clicks_8 : null;
   el.innerHTML = `<svg width="100%" height="230" id="fcs" style="display:block;overflow:visible"></svg>
-    <p class="note" style="margin-top:10px">${raw != null ? `Raw rate ${pct(raw)} from ${F.clicks_8} clicks. ` : ''}Shrinkage pulls thin evidence toward the product prior, and the logistic model combines it with the other features. The 80% interval comes from the Beta posterior (${Fc.post_a.toFixed(1)}, ${Fc.post_b.toFixed(1)}), re-centred on the model’s estimate. On the holdout, the true rate fell inside it 82.6% of the time.</p>`;
+    <p class="note" style="margin-top:10px">The true rate fell inside the 80% range 82.6% of the time on held-out weeks.</p>`;
   const s = $('#fcs', el), ww = W(s), L = 200, R = ww - 190;
   const vals = [...Object.values(Fc.models), Fc.p_hi, E.breakeven_cvr, raw].filter(v => v != null);
   const mx = Math.min(1, Math.ceil(Math.max(0.15, ...vals) * 1.1 / 0.04) * 0.04), x = v => L + (R - L) * Math.min(v, mx) / mx;
@@ -627,14 +593,13 @@ const st2 = (r, el) => {
 const st3 = (r, el) => {
   const E = r.economics, Fc = r.forecast, d = r.decisions.find(x => x.policy === 'v2_safe');
   el.innerHTML = `<p class="formula">Profit per click = p̂ × contribution − CPC = <b>${pct(Fc.p_hat)}</b> × ${usd(E.contribution)} − ${usd(E.cpc)} = <b>${sign(d.ev)}</b></p>
-    <p class="note" style="margin-top:6px">Low end ${pct(Fc.p_lo)} gives ${sign(d.ev_lo)}, high end ${pct(Fc.p_hi)} gives ${sign(d.ev_hi)}. Break-even conversion = CPC ÷ contribution = ${pct(E.breakeven_cvr)}. Target bid = p̂ × contribution × (1 − ${E.target_profit_share}) = ${usd(d.target_bid)}.</p>
+    <p class="note" style="margin-top:6px">Target bid = p̂ × contribution × (1 − ${E.target_profit_share}) = ${usd(d.target_bid)}.</p>
     <svg width="100%" height="92" id="evs" style="display:block;margin-top:16px;overflow:visible"></svg>`;
   drawEV($('#evs', el), d);
 };
 
 /* the profit-per-click range: the one picture every decision rests on */
 const sign = v => (v >= 0 ? '+' : '−') + '$' + Math.abs(v).toFixed(2);
-const evVerdict = d => d.ev_hi < 0 ? 'Loses money across the whole range' : d.ev_lo > 0 ? 'Makes money across the whole range' : 'The range spans break-even: too early to tell';
 let EVN = 0;
 const drawEV = (s, d) => {
   s.innerHTML = ''; const ww = W(s), m = Math.max(0.5, Math.abs(d.ev_lo), Math.abs(d.ev_hi)) * 1.2, x = v => ww / 2 + (ww / 2 - 10) * v / m;
@@ -653,81 +618,74 @@ const drawEV = (s, d) => {
 };
 const bidLine = d => d.action === 'NEGATE' ? 'Added as a negative keyword' : d.action === 'HARVEST' ? `New exact keyword, bid ${usd(d.new_bid)}` :
   (d.new_bid != null && d.new_bid !== d.current_bid) ? `Bid ${usd(d.current_bid)} → ${usd(d.new_bid)}` : `Bid stays at ${usd(d.current_bid)}`;
-const plainWhy = r => {
-  const D = Object.fromEntries(r.decisions.map(d => [d.policy, d])), v1 = D.full, v2 = D.v2_safe, F = r.features, Fc = r.forecast, E = r.economics, R = r.rules;
-  const c = F.clicks_8 || 0, o = F.orders_8 || 0, a = v2.action, low = x => PLAIN[x].charAt(0).toLowerCase() + PLAIN[x].slice(1);
-  const first = `In the last eight weeks this term got <b>${c} click${c === 1 ? '' : 's'}</b> and <b>${o} sale${o === 1 ? '' : 's'}</b>. The engine expects about <b>${pct(Fc.p_hat)}</b> of clicks to become a sale (likely ${pct(Fc.p_lo)} to ${pct(Fc.p_hi)}). At this bid it needs <b>${pct(E.breakeven_cvr)}</b> to break even.`;
-  let s = v2.ev_hi < 0 ? 'Even the optimistic estimate loses money on every click, so acting now is safe.' : v2.ev_lo > 0 ? 'Even the pessimistic estimate makes money on every click.' : 'The likely range includes both making and losing money, so it is too early to tell whether this term pays off.';
-  if (a === 'NEGATE') s += v2.reasons.includes('LOW_RELEVANCE') ? ` The search is also unrelated to the product (relevance ${F.relevance_score.toFixed(2)} of 1), so the new rules stop showing ads for it.` : ' It has lost money for long enough that the new rules stop showing ads for it.';
-  else if (a === 'LOWER') s += ' The new rules lower the bid.';
-  else if (a === 'COLLECT_MORE_DATA') s += v2.ev_lo > 0 && c < R.min_clicks ? ` But with only ${c} click${c === 1 ? '' : 's'} the new rules do not spend more yet: early on they only act to cut losses.` : ' The new rules wait for more data instead of guessing.';
-  else if (a === 'RAISE') s += ' The new rules raise the bid to win more sales while keeping a profit margin.';
-  else if (a === 'HARVEST') s += ' It sells steadily, so the new rules give it its own exact keyword and bid.';
-  else if (a === 'KEEP') s = 'The bid is already close to where the estimate says it should be, so the new rules leave it as it is.';
-  let t = v1.action === a ? (a === 'COLLECT_MORE_DATA' ? 'The old rules also wait.' : 'The old rules make the same call.') :
-    v1.action === 'COLLECT_MORE_DATA' && c < R.min_clicks ? `The old rules wait simply because the term has fewer than ${R.min_clicks} clicks, whatever the numbers say.` :
-    v1.action === 'COLLECT_MORE_DATA' ? 'The old rules wait because the estimate is still too uncertain for them.' : `The old rules would ${low(v1.action)} instead.`;
-  const nu = D.no_uncertainty.action, fa = D.full_asym.action;
-  if (a === 'COLLECT_MORE_DATA' && ['RAISE', 'HARVEST'].includes(nu)) t += ` A system that ignores uncertainty would already ${low(nu)} on ${c} click${c === 1 ? '' : 's'}: the kind of costly guess the new rules avoid.`;
-  else if (a === 'COLLECT_MORE_DATA' && fa === 'LOWER') t += ' A rule set that trusts the middle estimate alone would already lower the bid; in our tests that kind of guess cut bids on terms that were in fact profitable.';
-  return [first, s, t];
+const bidShort = d => d.action === 'NEGATE' ? 'Negative keyword' : d.action === 'HARVEST' ? `Exact keyword at ${usd(d.new_bid)}` :
+  (d.new_bid != null && d.new_bid !== d.current_bid) ? `${usd(d.current_bid)} → ${usd(d.new_bid)}` : `Stays at ${usd(d.current_bid)}`;
+/* one short reason for the new rules' call, and one for the old rules' */
+const reason = r => {
+  const v2 = r.decisions.find(d => d.policy === 'v2_safe'), c = r.features.clicks_8 || 0, R = r.rules, a = v2.action;
+  if (a === 'NEGATE') return v2.reasons.includes('LOW_RELEVANCE') ? 'Unrelated to the product, and losing money.' : 'Has lost money for weeks.';
+  if (a === 'LOWER') return 'Loses money even in the best case.';
+  if (a === 'RAISE') return 'Profitable, with room to bid higher.';
+  if (a === 'HARVEST') return 'Sells steadily on a broad match.';
+  if (a === 'KEEP') return 'The bid is already about right.';
+  if (a === 'REVIEW') return 'It sells, but may not be about this product.';
+  if (v2.ev_lo > 0 && c < R.min_clicks) return `Looks profitable, but under ${R.min_clicks} clicks it never spends more.`;
+  return 'Too early to tell: it could win or lose.';
+};
+const oldReason = r => {
+  const D = Object.fromEntries(r.decisions.map(d => [d.policy, d])), c = r.features.clicks_8 || 0, R = r.rules;
+  if (D.full.action === D.v2_safe.action) return 'Same call';
+  if (D.full.action === 'COLLECT_MORE_DATA') return c < R.min_clicks ? `Waits for ${R.min_clicks} clicks` : 'Too uncertain for it';
+  return '';
 };
 const renderVerdict = (r, quiet) => {
   const D = Object.fromEntries(r.decisions.map(d => [d.policy, d])), v1 = D.full, v2 = D.v2_safe, F = r.features, Fc = r.forecast, E = r.economics;
-  const P = plainWhy(r), prod = S.prods[r.product_id], title = prod?.title || '';
   const el = $('#verdict');
-  el.innerHTML = `<div class="ctx"><span class="q">“${esc(r.term)}”</span><span class="pill">${r.match_type === 'exact' ? 'Exact' : 'Auto'} match</span><span class="pr" title="${esc(title)}">${esc(title)}</span></div>
-    <div class="verdict">
-      <div class="vt new"><p class="who">New rules <code>v2_safe</code></p><p class="what">${PLAIN[v2.action]}</p><p class="bid">${bidLine(v2)}</p></div>
-      <div class="vt old"><p class="who">Old rules <code>v1</code></p><p class="what">${PLAIN[v1.action]}</p><p class="bid">${bidLine(v1)}</p></div></div>
-    <div class="plain"><p>${P[0]}</p><p>${P[1]}</p><p class="sub">${P[2]}</p></div>
-    <div class="evh"><p class="pt">Profit per click</p><p class="note">${evVerdict(v2)}</p></div>
+  el.innerHTML = `<p class="who">New rules<i>v2_safe</i></p>
+    <p class="what">${PLAIN[v2.action]}</p>
+    <p class="bidc">${bidShort(v2)}</p>
+    <p class="why1">${reason(r)}</p>
+    <div class="oldr"><span class="lab">Old rules</span><b>${PLAIN[v1.action]}</b><span class="tn">${bidShort(v1)}</span><span class="r">${oldReason(r)}</span></div>
+    <div class="evh"><p class="pt">Profit per click</p></div>
     <svg width="100%" height="92" id="vev" style="display:block;margin-top:12px;overflow:visible" role="img" aria-label="Likely profit per click from ${sign(v2.ev_lo)} to ${sign(v2.ev_hi)}"></svg>
     <div class="stats">
-      <div><b>${F.clicks_8 ?? 0} / ${F.orders_8 ?? 0}</b><span>clicks / sales, last 8 weeks</span></div>
-      <div><b>${pct(Fc.p_hat)}</b><span>expected sales per click, likely ${pct(Fc.p_lo)} to ${pct(Fc.p_hi)}</span></div>
-      <div><b>${pct(E.breakeven_cvr)}</b><span>needed to break even at ${usd(E.cpc)} a click</span></div>
-      <div><b>${sign(v2.ev_lo)} to ${sign(v2.ev_hi)}</b><span>profit per click, likely range</span></div></div>`;
+      <div><b>${pct(Fc.p_hat)}</b><span>sale rate, likely ${pct(Fc.p_lo)} to ${pct(Fc.p_hi)}</span></div>
+      <div><b>${pct(E.breakeven_cvr)}</b><span>needed to break even</span></div>
+      <div><b>${(F.relevance_score ?? 0).toFixed(2)}</b><span>relevance, bar ${r.rules.v2_relevance_threshold.toFixed(2)}</span></div></div>`;
   drawEV($('#vev'), v2);
-  if (!quiet) $$('.verdict, .plain, .evh, #vev, .stats', el).forEach((c, i) => IN(c, i * 70));
+  if (!quiet) $$('.what, .bidc, .why1, .oldr, .evh, #vev, .stats', el).forEach((c, i) => IN(c, i * 50));
 };
 
 /* stage 5 */
 const why = r => {
   const D = Object.fromEntries(r.decisions.map(d => [d.policy, d])), F = r.features, R = r.rules, Fc = r.forecast;
   const c = F.clicks_8 || 0, v1 = D.full, v2 = D.v2_safe, out = [], width = Fc.p_hi - Fc.p_lo;
-  if (width > R.max_width) out.push(`The interval is ${pct(width)} wide, above the ${pct(R.max_width, 0)} limit, so every gated engine waits.`);
-  if (v1.action === 'COLLECT_MORE_DATA' && c < R.min_clicks) out.push(`<b>Old rules (v1)</b> wait because the term has ${c} clicks in 8 weeks, fewer than ${R.min_clicks}, whatever its interval says.`);
-  if (v2.action === 'COLLECT_MORE_DATA' && c < R.min_clicks && v2.ev_lo > 0) out.push(`<b>New rules (v2_safe)</b> wait: the gain looks confident, but they never raise on fewer than ${R.min_clicks} clicks. Early on they only lower bids, and only when confident.`);
-  else if (v2.action === 'COLLECT_MORE_DATA' && v2.ev_lo <= 0 && v2.ev_hi >= 0) out.push(`<b>New rules (v2_safe)</b> wait because the profit range [${usd(v2.ev_lo)}, ${usd(v2.ev_hi)}] still spans zero.`);
-  if ((v2.action === 'LOWER' || v2.action === 'NEGATE') && v2.ev_hi < 0) out.push(`<b>New rules (v2_safe)</b> act because even the optimistic profit (${usd(v2.ev_hi)}) is below zero${c < R.min_clicks ? `, even with only ${c} clicks` : ''}.`);
-  if (v2.action === 'NEGATE') out.push(v2.reasons.includes('LOW_RELEVANCE') ? `They stop the ads rather than lower the bid: relevance ${F.relevance_score.toFixed(3)} is below ${R.v2_relevance_threshold} and the term has at least ${R.min_clicks} clicks.` : `They stop the ads: a sustained confident loss over at least ${R.min_clicks_negate} clicks.`);
-  if (D.full_asym.action === 'LOWER' && v2.action === 'COLLECT_MORE_DATA') out.push(`<b>v1 aggressive</b> lowers on the point estimate alone. In the confirmation run this produced about 790 bid cuts on truly profitable terms per run.`);
-  if (D.no_uncertainty.action !== v2.action && D.no_uncertainty.action !== 'KEEP') out.push(`<b>No uncertainty checks</b> treats the estimate ${pct(Fc.p_hat)} as certain and chooses ${ACT[D.no_uncertainty.action]}.`);
-  if (!out.length) out.push('All four rule sets agree: the evidence is strong enough that the checks do not change the outcome.');
+  if (width > R.max_width) out.push(`The range is ${pct(width)} wide, over the ${pct(R.max_width, 0)} limit, so the gated rule sets wait.`);
+  if (v1.action === 'COLLECT_MORE_DATA' && c < R.min_clicks) out.push(`<b>Old rules</b> wait: ${c} clicks, under ${R.min_clicks}.`);
+  if (v2.action === 'COLLECT_MORE_DATA' && c < R.min_clicks && v2.ev_lo > 0) out.push(`<b>New rules</b> wait: they never raise under ${R.min_clicks} clicks.`);
+  else if (v2.action === 'COLLECT_MORE_DATA' && v2.ev_lo <= 0 && v2.ev_hi >= 0) out.push(`<b>New rules</b> wait: the profit range spans zero.`);
+  if ((v2.action === 'LOWER' || v2.action === 'NEGATE') && v2.ev_hi < 0) out.push(`<b>New rules</b> act: even the best case (${usd(v2.ev_hi)}) loses money.`);
+  if (v2.action === 'NEGATE') out.push(v2.reasons.includes('LOW_RELEVANCE') ? `Stopped, not lowered: relevance is under ${R.v2_relevance_threshold}.` : `Stopped: a sustained loss over ${R.min_clicks_negate}+ clicks.`);
+  if (D.full_asym.action === 'LOWER' && v2.action === 'COLLECT_MORE_DATA') out.push(`<b>v1 aggressive</b> lowers on the middle estimate alone, which cut about 790 profitable bids per test run.`);
+  if (D.no_uncertainty.action !== v2.action && D.no_uncertainty.action !== 'KEEP') out.push(`<b>No uncertainty checks</b> takes ${pct(Fc.p_hat)} as certain: ${ACT[D.no_uncertainty.action]}.`);
+  if (!out.length) out.push('All four rule sets agree.');
   return out;
 };
 const st4 = (r, el) => {
   el.innerHTML = `<div class="dec">${r.decisions.map(d => `<div class="${d.policy === 'v2_safe' ? 'k' : ''}"><p class="nm">${esc(PNAME[d.policy] || d.name)}</p>
     <p class="ac ${d.action === 'COLLECT_MORE_DATA' ? 'wait' : ''}">${PLAIN[d.action]}</p>
     <p class="bd">${bidLine(d)}</p>
-    <div class="rc">${d.reasons.map(c => `<i title="${c}">${c.toLowerCase().replace(/_/g, ' ')}</i>`).join('')}</div><p class="ex">${esc(d.explanation)}</p></div>`).join('')}</div>
-    <div class="why"><p class="pt">Why the rule sets differ</p><ul>${why(r).map(s => `<li>${s}</li>`).join('')}</ul></div>`;
+    </div>`).join('')}</div>
+    <div class="why"><p class="pt">Why they differ</p><ul>${why(r).map(s => `<li>${s}</li>`).join('')}</ul></div>`;
 };
 
-/* evidence over time */
-const tcv = () => { $('#tcv').textContent = pct(+$('#tc').value, 1); };
-$('#tc').oninput = tcv; tcv();
-const binom = (n, p) => { let k = 0; for (let i = 0; i < n; i++) if (Math.random() < p) k++; return k; };
-$('#addw').onclick = () => { if ($('#addw').disabled) return; const n = Math.max(1, Math.min(60, +$('#cpw').value || 4)); S.weeks = [...S.weeks.slice(1), { clicks: n, orders: binom(n, +$('#tc').value) }]; syncHist(); presetBtns().forEach(b => b.classList.remove('on')); runScore(true); };
-$('#reset').onclick = () => { setWeeks(Array(8).fill([0, 0])); S.evo = []; drawEvo(); };
+/* trail of added weeks */
 const evoPoint = r => { const D = Object.fromEntries(r.decisions.map(d => [d.policy, d.action])); return { c: r.features.clicks_8, lo: r.forecast.p_lo, hi: r.forecast.p_hi, p: r.forecast.p_hat, be: r.economics.breakeven_cvr, v1: D.full, v2: D.v2_safe }; };
 const drawEvo = () => {
-  const s = $('#evo'); s.innerHTML = ''; const ww = W(s), n = S.evo.length;
-  if (!n) { tx(s, 0, 20, 'No weeks added yet. Each week becomes a column: the bar is the likely conversion range,', 'lblS'); tx(s, 0, 40, 'the dashed line is break-even, and the letters are the old and new decisions.', 'lblS'); return; }
+  const s = $('#evo'); s.innerHTML = ''; const n = S.evo.length; $('#evow').hidden = n < 2; if (n < 2) return; const ww = W(s);
   const mx = Math.max(0.12, ...S.evo.map(e => Math.max(e.hi, e.be))) * 1.1, y = v => 120 - 110 * v / mx, cw = Math.min(56, (ww - 64) / Math.max(n, 6));
   sv('line', { x1: 0, x2: ww, y1: 120, y2: 120, class: 'ax2' }, s);
-  tx(s, 0, 182, 'W wait, L lower, S stop ads, R raise, P promote, K keep. Dark: the new rules act.', 'lbl');
+  tx(s, 0, 182, 'W wait, L lower, S stop, R raise, P promote, K keep', 'lbl');
   const ab = a => ({ COLLECT_MORE_DATA: 'W', LOWER: 'L', NEGATE: 'S', RAISE: 'R', HARVEST: 'P', KEEP: 'K', REVIEW: '?' }[a]);
   S.evo.forEach((e, i) => { const x = i * cw + cw / 2;
     sv('line', { x1: x, x2: x, y1: y(e.lo), y2: y(e.hi), stroke: e.v2 === 'COLLECT_MORE_DATA' ? 'var(--faint)' : 'var(--acc)', 'stroke-width': 6, 'stroke-linecap': 'round' }, s);
@@ -742,15 +700,15 @@ const ORDER_A = ['COLLECT_MORE_DATA', 'KEEP', 'LOWER', 'NEGATE', 'RAISE', 'HARVE
 const SHADE = { COLLECT_MORE_DATA: 'var(--line)', KEEP: 'var(--line2)', REVIEW: 'var(--faint)', LOWER: 'color-mix(in srgb,var(--ink) 45%,var(--surface))', NEGATE: 'color-mix(in srgb,var(--ink) 65%,var(--surface))', RAISE: 'color-mix(in srgb,var(--ink) 82%,var(--surface))', HARVEST: 'var(--ink)' };
 const loadAccount = async () => {
   if (S.account) return;
-  $('#akpi').innerHTML = '<p class="empty"><span class="spin"></span>Deciding every term in the account…</p>';
+  $('#akpi').innerHTML = '<p class="empty"><span class="spin"></span>Deciding every term…</p>';
   try { S.account = await api('/api/account'); renderAccount(); } catch (e) { $('#akpi').innerHTML = `<p class="err">${esc(e.message)}</p>`; }
 };
 const renderAccount = () => {
   const A = S.account, n = A.n, w = p => (A.counts[p].COLLECT_MORE_DATA || 0) / n;
   $('#akpi').classList.add('k3');
-  $('#akpi').innerHTML = `<div><b class="tn">${n.toLocaleString()}</b><span>search terms decided in ${ms(A.seconds)}</span></div>
-    <div><b class="tn">${pct(w('full'), 0)}</b><span>left waiting by the old rules</span></div>
-    <div class="k"><b class="tn">${pct(w('v2_safe'), 0)}</b><span>left waiting by the new rules</span></div>`;
+  $('#akpi').innerHTML = `<div><b class="tn">${n.toLocaleString()}</b><span>terms, decided in ${ms(A.seconds)}</span></div>
+    <div><b class="tn">${pct(w('full'), 0)}</b><span>waiting, old rules</span></div>
+    <div class="k"><b class="tn">${pct(w('v2_safe'), 0)}</b><span>waiting, new rules</span></div>`;
   const s = $('#amix'); s.innerHTML = ''; const ww = W(s), L = 104, R = ww;
   [['full', 'Old rules'], ['v2_safe', 'New rules']].forEach(([p, nm], i) => {
     const y = 8 + i * 56; tx(s, 0, y + 21, nm, p === 'v2_safe' ? 'lblI' : 'lblS'); let x0 = L;
@@ -767,9 +725,9 @@ const renderAccount = () => {
   const chg = Object.entries(M).filter(([k]) => { const [a, b] = k.split('|'); return a !== b; }).sort((x, y) => y[1] - x[1]);
   const spendUp = chg.some(([k]) => ['RAISE', 'HARVEST'].includes(k.split('|')[1]));
   $('#achg').innerHTML = `<ul class="chg">${chg.slice(0, 4).map(([k, v]) => { const [a, b] = k.split('|'); return `<li><b>${v}</b><span class="fl">${badge(a)}${CHEV}${badge(b)}</span></li>`; }).join('')}</ul>
-    <p class="note" style="margin-top:12px">${spendUp ? '' : 'No term gets a higher bid earlier than before: the new rules act early only to cut losses. '}The other ${(n - chg.reduce((a, [, v]) => a + v, 0)).toLocaleString()} terms get the same decision from both.</p>`;
+    <p class="note" style="margin-top:12px">${spendUp ? '' : 'No bid goes up earlier than before. '}${(n - chg.reduce((a, [, v]) => a + v, 0)).toLocaleString()} terms unchanged.</p>`;
   $('#amat').innerHTML = `<div style="overflow-x:auto"><table class="tbl" style="max-width:860px"><thead><tr><th>Old rules ↓ new rules →</th>${acts.map(a => `<th>${ACT[a]}</th>`).join('')}</tr></thead><tbody>${acts.map(a => `<tr><td>${ACT[a]}</td>${acts.map(b => { const v = M[a + '|' + b] || 0; return `<td style="${a !== b && v ? 'color:var(--ink);font-weight:600' : ''}">${v || '·'}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>
-    <p class="note" style="margin-top:12px">Bold cells are changes. A rule set with no uncertainty checks would leave ${pct(w('no_uncertainty'), 0)} of terms waiting and act on everything else at once, including terms with a single click.</p>`;
+    <p class="note" style="margin-top:12px">Bold: a change.</p>`;
   if (!QUIET) $$('#akpi>div').forEach((d, i) => IN(d, i * 60));
   renderATable();
 };
@@ -777,7 +735,7 @@ const renderATable = () => {
   const A = S.account; if (!A) return; const q = $('#aq').value.toLowerCase(), all = $('#aall').checked;
   let rows = A.rows.filter(r => (!q || r.search_term.toLowerCase().includes(q) || (r.title || '').toLowerCase().includes(q)) && (all || r.a_full !== r.a_v2_safe));
   rows = rows.sort((a, b) => (b.clicks_8 || 0) - (a.clicks_8 || 0));
-  $('#acount').textContent = `${rows.length.toLocaleString()} ${all ? 'terms' : 'terms change'}${rows.length > 300 ? ', showing the 300 with most clicks' : ''}`;
+  $('#acount').textContent = `${rows.length.toLocaleString()} terms${rows.length > 300 ? ', top 300 by clicks' : ''}`;
   $('#atbl').innerHTML = `<thead><tr><th class="l">Search term</th><th class="l">Product</th><th>Clicks / sales</th><th>Bid</th><th class="l">Old rules</th><th class="l">New rules</th><th>New bid</th></tr></thead>
     <tbody>${rows.slice(0, 300).map(r => `<tr class="click" tabindex="0" data-i="${A.rows.indexOf(r)}" title="Open in Search term"><td class="t">${esc(r.search_term)}</td><td class="l t" style="color:var(--soft);max-width:340px">${esc(r.title)}</td><td>${r.clicks_8} / ${r.orders_8}</td><td>${usd(r.bid)}</td><td class="l">${badge(r.a_full)}</td><td class="l">${badge(r.a_v2_safe)}</td><td>${r.a_v2_safe === 'NEGATE' ? '<span class="muted">stopped</span>' : usd(r.b_v2_safe)}</td></tr>`).join('')}</tbody>`;
   $$('#atbl tbody tr').forEach(tr => { tr.onclick = () => openUnit(A.rows[+tr.dataset.i]); tr.onkeydown = e => { if (e.key === 'Enter') tr.click(); }; });
@@ -810,7 +768,6 @@ const startSim = async (opt = {}) => {
   const seeds = Array.from({ length: n }, (_, i) => s0 + i), run = S.run = { cancel: false, t0: Date.now(), done: 0, cached: 0 };
   S.jobRows = []; S.jobPaired = null; S.jobMeta = { scenario, seeds: [s0, s0 + n - 1] }; drawSim();
   lockRun(true); $('#sbar').style.width = '0';
-  const where = S.meta.hosted ? 'live on the hosted server' : 'live on this machine';
   const tick = () => { $('#sbar').style.width = (100 * run.done / n) + '%';
     $('#sstat').textContent = `${run.done} of ${n} store${n > 1 ? 's' : ''} done, ${((Date.now() - run.t0) / 1000).toFixed(0)} s`; };
   const clock = setInterval(tick, 1000); tick();
@@ -832,9 +789,9 @@ const startSim = async (opt = {}) => {
     try { S.jobPaired = (await api('/api/sim/paired', { rows: S.jobRows })).paired; } catch (e) { err = e; }
   }
   $('#sbar').style.width = (100 * run.done / n) + '%';
-  const viol = S.jobRows.filter(r => r.constraint_violations).length ? 'Bid limit violations found.' : 'No bid limit broken.';
+  const viol = S.jobRows.filter(r => r.constraint_violations).length ? 'Bid limits broken.' : 'No bid limit broken.';
   $('#sstat').textContent = err ? `Error: ${err.message}` : run.cancel ? `Cancelled after ${run.done} of ${n} stores.` :
-    `Done: ${n} store${n > 1 ? 's' : ''} in ${((Date.now() - run.t0) / 1000).toFixed(0)} s, ${run.cached === n ? 'precomputed with this same code when the site was built (Quick check runs live)' : run.cached ? `${n - run.cached} ${where}, ${run.cached} precomputed with this same code when the site was built` : where}. ${viol}`;
+    `${n} store${n > 1 ? 's' : ''} in ${((Date.now() - run.t0) / 1000).toFixed(0)} s${run.cached === n ? ', precomputed' : run.cached ? `, ${run.cached} precomputed` : ''}. ${viol}`;
   drawSim(); lockRun(false);
 };
 const means = rows => { const g = {}; rows.forEach(r => { (g[r.policy] = g[r.policy] || []).push(r); });
@@ -845,7 +802,7 @@ const dotFill = p => p === 'oracle' ? 'none' : p === 'v2_safe' ? 'var(--acc)' : 
 const drawSim = () => {
   const rows = S.jobRows || [], s = $('#sstrip'); s.innerHTML = ''; const ww = W(s), L = Math.min(190, ww * .28), R = ww - 72;
   const allPols = (S.meta?.policies || []).filter(p => rows.some(r => r.policy === p)), pols = allPols.filter(p => MAIN.includes(p));
-  if (!rows.length) { s.setAttribute('height', 60); tx(s, 0, 20, 'Results appear store by store as the simulator finishes them.', 'lblS'); $('#sscat').innerHTML = ''; $('#spair').innerHTML = ''; $('#sverdict').innerHTML = ''; renderMeans({}); return; }
+  if (!rows.length) { s.setAttribute('height', 60); tx(s, 0, 20, 'Results appear store by store.', 'lblS'); $('#sscat').innerHTML = ''; $('#spair').innerHTML = ''; $('#sverdict').innerHTML = ''; renderMeans({}); return; }
   const vals = rows.map(r => r.true_profit), lo = Math.min(-500, ...vals), hi = Math.max(2500, ...vals), x = v => L + (R - L) * (v - lo) / (hi - lo);
   const ticks = []; for (let v = Math.ceil(lo / 500) * 500; v <= hi; v += 500) ticks.push(v);
   const GH = 4 + pols.length * 40; s.setAttribute('height', GH + 48);
@@ -873,19 +830,19 @@ const drawSim = () => {
   lab.forEach(l => { tx(c, Math.min(l.x, cr - 4), l.y, PNAME[l.p], l.p === 'v2_safe' ? 'lblA' : 'lbl', l.x > cr - 120 ? 'end' : 'start'); });
   // paired
   const P = S.jobPaired && S.jobPaired.length && S.jobPaired[0].n < 2 ? null : S.jobPaired;
-  $('#spair').innerHTML = !P ? `<p class="empty">${rows.length && S.jobMeta && (S.jobMeta.seeds[1] - S.jobMeta.seeds[0]) >= 1 ? 'Computed when the run finishes.' : 'A paired test needs at least two stores. Run the full test to reproduce the slide.'}</p>` : !P.length ? '<p class="empty">v2_safe was not part of this run.</p>' :
+  $('#spair').innerHTML = !P ? `<p class="empty">${rows.length && S.jobMeta && (S.jobMeta.seeds[1] - S.jobMeta.seeds[0]) >= 1 ? 'Computed when the run finishes.' : 'Needs 2+ stores.'}</p>` : !P.length ? '<p class="empty">v2_safe was not part of this run.</p>' :
     `<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>New rules minus</th><th>Mean</th><th>95% CI</th><th>Wins</th><th>p (Holm)</th></tr></thead><tbody>${P.map(o => `<tr class="${o.lo > 0 ? 'k' : ''}"><td>${PNAME[o.other]}</td><td>${(o.mean_diff >= 0 ? '+' : '') + usd0(o.mean_diff)}</td><td>[${Math.round(o.lo)}, ${Math.round(o.hi)}]</td><td>${o.wins}/${o.n}</td><td>${o.p_holm == null ? '–' : o.p_holm < 0.001 ? '< 0.001' : o.p_holm.toFixed(3)}${o.lo < 0 && o.hi > 0 ? ', n.s.' : ''}</td></tr>`).join('')}</tbody></table></div>
-     <p class="note" style="margin-top:8px">Bold rows: the new rules are clearly ahead (the whole interval is above 0). Rule sets with negative rows earn more but make more wrong decisions; see the chart on the left.</p>`;
+     <p class="note" style="margin-top:8px">Bold: clearly ahead.</p>`;
   renderMeans(M);
 };
 const renderSimVerdict = (rows, M) => {
   const el = $('#sverdict'), v = M.v2_safe; if (!v) { el.innerHTML = ''; return; }
   const by = {}; rows.forEach(r => { (by[r.seed] = by[r.seed] || {})[r.policy] = r; });
   const seeds = Object.values(by), wins = o => seeds.filter(x => x.v2_safe && x[o] && x.v2_safe.true_profit > x[o].true_profit).length;
-  const k = [`<div class="k"><b class="tn">${usd0(v.profit)}</b><span>average profit per store with the new rules</span></div>`];
-  if (M.full) k.push(`<div><b class="tn">${(v.profit - M.full.profit >= 0 ? '+' : '') + usd0(v.profit - M.full.profit)}</b><span>more than the old rules, ahead in ${wins('full')} of ${seeds.length} store${seeds.length > 1 ? 's' : ''}</span></div>`);
-  if (M.full_asym && v.wrong != null && M.full_asym.wrong) k.push(`<div><b class="tn">${(M.full_asym.wrong / Math.max(1, v.wrong)).toFixed(1)}× fewer</b><span>wrong decisions than v1 aggressive, ${Math.round(v.wrong)} vs ${Math.round(M.full_asym.wrong)} per store</span></div>`);
-  if (M.oracle) k.push(`<div><b class="tn">${pct(v.profit / M.oracle.profit, 0)}</b><span>of the profit possible with perfect knowledge</span></div>`);
+  const k = [`<div class="k"><b class="tn">${usd0(v.profit)}</b><span>profit per store, new rules</span></div>`];
+  if (M.full) k.push(`<div><b class="tn">${(v.profit - M.full.profit >= 0 ? '+' : '') + usd0(v.profit - M.full.profit)}</b><span>vs old rules, ahead in ${wins('full')} of ${seeds.length}</span></div>`);
+  if (M.full_asym && v.wrong != null && M.full_asym.wrong) k.push(`<div><b class="tn">${(M.full_asym.wrong / Math.max(1, v.wrong)).toFixed(1)}× fewer</b><span>wrong decisions than v1 aggressive</span></div>`);
+  if (M.oracle) k.push(`<div><b class="tn">${pct(v.profit / M.oracle.profit, 0)}</b><span>of the perfect-knowledge profit</span></div>`);
   el.style.gridTemplateColumns = innerWidth > 1100 ? `repeat(${k.length},1fr)` : ''; el.innerHTML = k.join('');
 };
 const renderMeans = M => {
@@ -926,18 +883,18 @@ if (!['score', 'account', 'sim'].includes(location.hash.slice(1))) show('data');
       catch (e) { if (!transient(e) || tries >= 4) throw e; $('#stxt').textContent = 'Starting the server, about 20 s on a first visit…'; await new Promise(r => setTimeout(r, 2000)); }
     }
     S.meta = meta; S.committed = committed; meta.products.forEach(p => S.prods[p.product_id] = p);
-    $('#prod').innerHTML = meta.products.map(p => `<option value="${p.product_id}">${esc(p.title.slice(0, 70))}</option>`).join('');
+    $('#prod').innerHTML = meta.products.map(p => `<option value="${p.product_id}">${esc(p.title.slice(0, 52))}</option>`).join('');
     $('#sdot').classList.add('ok'); $('#stxt').textContent = 'Models ready'; $('#stip').title = `Forecaster ${meta.model}, relevance MiniLM, loaded in ${meta.load_seconds.toFixed(1)} s`;
     $('#fmeta').textContent = `${meta.products.length} products, ${meta.n_weeks} simulated weeks`;
     initPols();
     if (meta.hosted) {  // hosted: one slower vCPU, about 20 s a store; preset tests precomputed at build time
-      $('[data-sp="quick"] span:last-child').textContent = 'About 20 to 40 seconds';
-      if (meta.cached_stores) $('[data-sp="confirm"] span:last-child').textContent = 'A few seconds, precomputed with this code';
+      $('[data-sp="quick"] span:last-child').textContent = 'About 20 to 40 s';
+      if (meta.cached_stores) $('[data-sp="confirm"] span:last-child').textContent = 'A few seconds';
     }
     if (committed.by_rep?.length) {
       S.jobRows = committed.by_rep; S.jobMeta = { scenario: 'base', seeds: [3000, 3019], committed: true };
       S.jobPaired = committed.paired.map(o => { const [lo, hi] = String(o.ci95).replace(/[\[\]]/g, '').split(',').map(Number), [w, n] = String(o.wins).split('/').map(Number); return { other: o.v2_safe_minus, mean_diff: o.mean_diff, lo, hi, wins: w, n, p_holm: o.p_holm }; });
-      $('#sstat').textContent = 'Showing the committed 20-store test from the slides. Choose a test to run it.';
+      $('#sstat').textContent = 'Showing the 20-store test from the slides.';
     } else renderMeans({});
     const h = location.hash.slice(1); show(['score', 'account', 'sim'].includes(h) ? h : 'data');
   } catch (e) { $('#sdot').classList.remove('ok'); $('#stxt').textContent = /^(127\.0\.0\.1|localhost)$/.test(location.hostname) ? `Server not reachable (${e.message}). Start it with: uv run python frontend/server.py` : `Server not reachable (${e.message}). Reload the page in a moment.`; $('#stip').classList.add('show'); }
